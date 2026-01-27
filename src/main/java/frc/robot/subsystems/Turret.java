@@ -5,6 +5,8 @@ import static frc.robot.subsystems.Turret.Constants.*;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
@@ -20,6 +22,7 @@ import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Turret.Constants.TURRET_POSITIONS;
+import frc.robot.subsystems.Turret.Constants.TURRET_PROFILE_PARAMS;
 
 @LoggedObject
 public class Turret extends SubsystemBase implements BasePivot<TURRET_POSITIONS> {
@@ -35,6 +38,23 @@ public class Turret extends SubsystemBase implements BasePivot<TURRET_POSITIONS>
             }
         }
 
+        public static enum TURRET_PROFILE_PARAMS {
+            SLOW(0, 0, 0),
+            MEDIUM(0, 0, 0),
+            FAST(0, 0, 0);
+
+            public final AngularVelocity speed;
+            public final AngularAcceleration acceleration;
+            public final double jerk;
+
+            private TURRET_PROFILE_PARAMS(double speed, double acceleration, double jerk) {
+                this.speed = RadiansPerSecond.of(speed);
+                this.acceleration = RadiansPerSecondPerSecond.of(acceleration);
+                this.jerk = jerk;
+            }
+
+        }
+
         public static final int TURRET_MOTOR_ID = 0; // Turret motor ID
         public static final Current TURRET_CURRENT_LIMIT = Amps.of(30); // Current limit for turret motor
         public static final InvertedValue TURRET_MOTOR_INVERTED = InvertedValue.CounterClockwise_Positive; // Motor
@@ -45,9 +65,9 @@ public class Turret extends SubsystemBase implements BasePivot<TURRET_POSITIONS>
 
         public static final DCMotor GEAR_BOX = DCMotor.getKrakenX44(1);
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0); // VERY ROUGH ESTIMATE
-                                                                                                // of moment of inertia
-                                                                                                // of the turret rotation
-                                                                                                // mechanism
+                                                                                              // of moment of inertia
+                                                                                              // of the turret rotation
+                                                                                              // mechanism
         public static Angle simPosition = Radians.of(0.0); // Simulation position
 
         public static final double kS = 0.0;// Feedforward gain for overcoming static friction
@@ -57,7 +77,9 @@ public class Turret extends SubsystemBase implements BasePivot<TURRET_POSITIONS>
         public static final double kI = 0.0;// Integral gain for PID control
         public static final double kD = 0.0;// Derivative gain for PID control
         public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(0.0);// Maximum jerk for motion magic
-        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(0.0);// Maximum acceleration for motion magic
+        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(0.0);// Maximum
+                                                                                                     // acceleration for
+                                                                                                     // motion magic
 
         public static final Angle POSITION_TOLERANCE = Radians.of(0.1); // Tolerance for position control in Radians
     }
@@ -65,8 +87,19 @@ public class Turret extends SubsystemBase implements BasePivot<TURRET_POSITIONS>
     @Log
     private final TalonFX turretMotor = new TalonFX(TURRET_MOTOR_ID);
 
-    @Override
-    public double getPosition() {
+    @Log
+    private TURRET_PROFILE_PARAMS profileParams = TURRET_PROFILE_PARAMS.SLOW;
+
+    @Log
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+
+    @Log
+    private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(
+        Radians.of(0),
+        profileParams.speed,
+        profileParams.acceleration);
+
+    @Override public double getPosition() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getPosition'");
     }
