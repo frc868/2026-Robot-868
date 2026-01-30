@@ -8,11 +8,13 @@ import java.util.function.Supplier;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
+import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -38,11 +40,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
             SWERVE_CONSTANTS.COUPLING_RATIO = 54.0 / 16.0; // SDS MK5n
-            SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters) / SWERVE_CONSTANTS.DRIVE_GEARING;
+            SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
+                    / SWERVE_CONSTANTS.DRIVE_GEARING;
             SWERVE_CONSTANTS.STEER_ENCODER_ROTATIONS_TO_RADIANS = 2.0 * Math.PI / SWERVE_CONSTANTS.STEER_GEARING;
             SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE = Inches.of(4.0).times(Math.PI);
 
-            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(16.8); //TODO test
+            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(16.8); // TODO test
             SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(0.0); // TODO test
             SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RotationsPerSecond.of(0.0); // TODO test
             SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(0.0); // TODO test
@@ -56,7 +59,26 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01);
             SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
         }
+
+        public static final int FRONT_LEFT_DRIVE_MOTOR_ID = 0; // TODO
+        public static final int FRONT_LEFT_STEER_MOTOR_ID = 0; // TODO
+        public static final Angle FRONT_LEFT_OFFSET = Radians.of(0.0); // TODO
+
+        public static final int FRONT_RIGHT_DRIVE_MOTOR_ID = 0; // TODO
+        public static final int FRONT_RIGHT_STEER_MOTOR_ID = 0; // TODO
+        public static final Angle FRONT_RIGHT_OFFSET = Radians.of(0.0); // TODO
+
+        public static final int BACK_LEFT_DRIVE_MOTOR_ID = 0; // TODO
+        public static final int BACK_LEFT_STEER_MOTOR_ID = 0; // TODO
+        public static final Angle BACK_LEFT_OFFSET = Radians.of(0.0); // TODO
+
+        public static final int BACK_RIGHT_DRIVE_MOTOR_ID = 0; // TODO
+        public static final int BACK_RIGHT_STEER_MOTOR_ID = 0; // TODO
+        public static final Angle BACK_RIGHT_OFFSET = Radians.of(0.0); // TODO
     }
+
+    private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(0, 0, 0, getName(), false, false,
+            false, null, null);
 
     public Drivetrain() {
 
