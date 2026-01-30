@@ -1,4 +1,4 @@
 [submodule "houndutil"]
 	path = houndutil
-	url = https://github.com/frc868/houndutil/tree/2026
+	url = https://github.com/frc868/houndutil/
 	branch = 2026
