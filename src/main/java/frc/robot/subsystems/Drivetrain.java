@@ -5,19 +5,31 @@ import static edu.wpi.first.units.Units.*;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.hardware.Pigeon2;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
+import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
+
+import static frc.robot.subsystems.Drivetrain.Constants.*;
 
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public static final class Constants {
@@ -60,25 +72,90 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
         }
 
-        public static final int FRONT_LEFT_DRIVE_MOTOR_ID = 0; // TODO
-        public static final int FRONT_LEFT_STEER_MOTOR_ID = 0; // TODO
-        public static final Angle FRONT_LEFT_OFFSET = Radians.of(0.0); // TODO
+        /** Distance between left and right wheels */
+        public static final Distance TRACK_WIDTH = Inches.of(21.75);
+        /** Distance between front and back wheels */
+        public static final Distance WHEEL_BASE = Inches.of(21.75);
 
-        public static final int FRONT_RIGHT_DRIVE_MOTOR_ID = 0; // TODO
-        public static final int FRONT_RIGHT_STEER_MOTOR_ID = 0; // TODO
-        public static final Angle FRONT_RIGHT_OFFSET = Radians.of(0.0); // TODO
+        /** The constants for the swerve module at the front left corner of the bot */
+        public static final class FRONT_LEFT {
+            public static final int DRIVE_MOTOR_ID = 0; // TODO
+            public static final int STEER_MOTOR_ID = 0; // TODO
+            public static final int STEER_ENCODER_ID = 0; // TODO
+            public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
+        }
 
-        public static final int BACK_LEFT_DRIVE_MOTOR_ID = 0; // TODO
-        public static final int BACK_LEFT_STEER_MOTOR_ID = 0; // TODO
-        public static final Angle BACK_LEFT_OFFSET = Radians.of(0.0); // TODO
+        /** The constants for the swerve module at the front right corner of the bot */
+        public static final class FRONT_RIGHT {
+            public static final int DRIVE_MOTOR_ID = 0; // TODO
+            public static final int STEER_MOTOR_ID = 0; // TODO
+            public static final int STEER_ENCODER_ID = 0; // TODO
+            public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
+        }
 
-        public static final int BACK_RIGHT_DRIVE_MOTOR_ID = 0; // TODO
-        public static final int BACK_RIGHT_STEER_MOTOR_ID = 0; // TODO
-        public static final Angle BACK_RIGHT_OFFSET = Radians.of(0.0); // TODO
+        /** The constants for the swerve module at the back left corner of the bot */
+        public static final class BACK_LEFT {
+            public static final int DRIVE_MOTOR_ID = 0; // TODO
+            public static final int STEER_MOTOR_ID = 0; // TODO
+            public static final int STEER_ENCODER_ID = 0; // TODO
+            public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
+        }
+
+        /** The constants for the swerve module at the back right corner of the bot */
+        public static final class BACK_RIGHT {
+            public static final int DRIVE_MOTOR_ID = 0; // TODO
+            public static final int STEER_MOTOR_ID = 0; // TODO
+            public static final int STEER_ENCODER_ID = 0; // TODO
+            public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
+        }
+
+        public static final int PIGEON_ID = 0; // TODO
+
+        public static final boolean DRIVE_MOTORS_INVERTED = false; // TODO
+        public static final boolean STEER_MOTORS_INVERTED = false; // TODO
+        public static final boolean STEER_ENCODERS_INVERTED = false; // TODO
+
+        public static final String CAN_BUS = "canivore";
+
+        public static final DriveMode DRIVE_MODE = DriveMode.FIELD_ORIENTED;
+
+        public static final int ODOMETRY_THREAD_PRIORITY = 1;
+
+        public static final Translation2d[] SWERVE_MODULE_LOCATIONS = new Translation2d[] {
+                new Translation2d(WHEEL_BASE.in(Meters) / 2, TRACK_WIDTH.in(Meters) / 2),
+                new Translation2d(WHEEL_BASE.in(Meters) / 2, -TRACK_WIDTH.in(Meters) / 2),
+                new Translation2d(-WHEEL_BASE.in(Meters) / 2, TRACK_WIDTH.in(Meters) / 2),
+                new Translation2d(-WHEEL_BASE.in(Meters) / 2, -TRACK_WIDTH.in(Meters) / 2) };
+
+        public static final SwerveDriveKinematics KINEMATICS = new SwerveDriveKinematics(SWERVE_MODULE_LOCATIONS[0],
+                SWERVE_MODULE_LOCATIONS[1], SWERVE_MODULE_LOCATIONS[2], SWERVE_MODULE_LOCATIONS[3]);
+
+        public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config();
+        public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config();
+
     }
 
-    private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(0, 0, 0, getName(), false, false,
-            false, null, null);
+    private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(FRONT_LEFT.DRIVE_MOTOR_ID,
+            FRONT_LEFT.STEER_MOTOR_ID, FRONT_LEFT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
+            STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, FRONT_LEFT.ENCODER_OFFSET, SWERVE_CONSTANTS);
+
+    private final KrakenCoaxialSwerveModule frontRight = new KrakenCoaxialSwerveModule(FRONT_RIGHT.DRIVE_MOTOR_ID,
+            FRONT_RIGHT.STEER_MOTOR_ID, FRONT_RIGHT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
+            STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, FRONT_RIGHT.ENCODER_OFFSET, SWERVE_CONSTANTS);
+
+    private final KrakenCoaxialSwerveModule backLeft = new KrakenCoaxialSwerveModule(BACK_LEFT.DRIVE_MOTOR_ID,
+            BACK_LEFT.STEER_MOTOR_ID, BACK_LEFT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
+            STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, BACK_LEFT.ENCODER_OFFSET, SWERVE_CONSTANTS);
+
+    private final KrakenCoaxialSwerveModule backRight = new KrakenCoaxialSwerveModule(BACK_RIGHT.DRIVE_MOTOR_ID,
+            BACK_RIGHT.STEER_MOTOR_ID, BACK_RIGHT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
+            STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, BACK_RIGHT.ENCODER_OFFSET, SWERVE_CONSTANTS);
+
+    private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CAN_BUS);
+
+    private final KrakenSwerveDrive swerve = new KrakenSwerveDrive(frontLeft, frontRight, backLeft, backRight, pigeon,
+            DRIVE_MODE, KINEMATICS, SWERVE_CONSTANTS, this, DRIVE_SYSID_CONFIG, STEER_SYSID_CONFIG,
+            ODOMETRY_THREAD_PRIORITY);
 
     public Drivetrain() {
 
@@ -159,26 +236,22 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command sysIdDriveQuasistaticCommand(Direction direction) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'sysIdDriveQuasistaticCommand'");
+        return swerve.getSysIdDrive().quasistatic(direction).withName("drivetrain.sysIdDriveQuasistatic");
     }
 
     @Override
     public Command sysIdDriveDynamicCommand(Direction direction) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'sysIdDriveDynamicCommand'");
+        return swerve.getSysIdDrive().dynamic(direction).withName("drivetrain.sysIdDriveDynamic");
     }
 
     @Override
     public Command sysIdSteerQuasistaticCommand(Direction direction) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'sysIdSteerQuasistaticCommand'");
+        return swerve.getSysIdSteer().quasistatic(direction).withName("drivetrain.sysIdSteerQuasistatic");
     }
 
     @Override
     public Command sysIdSteerDynamicCommand(Direction direction) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'sysIdSteerDynamicCommand'");
+        return swerve.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdSteerDynamic");
     }
 
 }
