@@ -1,13 +1,25 @@
 package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.*;
+import static frc.robot.subsystems.Drivetrain.Constants.*;
+import static frc.robot.Constants.*;
 
+import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.pathplanner.lib.commands.FollowPathCommand;
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.GoalEndState;
+import com.pathplanner.lib.path.IdealStartingState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
@@ -25,12 +37,10 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Velocity;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.DeferredCommand;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -38,9 +48,6 @@ import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
 import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
 import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
 import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
-import static frc.robot.Constants.Controls.*;
-
-import static frc.robot.subsystems.Drivetrain.Constants.*;
 
 @LoggedObject
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
@@ -84,6 +91,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
         }
 
+        public static final double PATH_FOLLOWING_TRANSLATION_kP = 0.0;
+        public static final double PATH_FOLLOWING_ROTATION_kP = 0.0;
+
         public static final double THETA_kP = 0.0; // TODO
         public static final double THETA_kI = 0.0; // TODO
         public static final double THETA_kD = 0.0; // TODO
@@ -94,6 +104,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final Distance TRACK_WIDTH = Inches.of(21.75);
         /** Distance between front and back wheels */
         public static final Distance WHEEL_BASE = Inches.of(21.75);
+        /** The mass of the robot as a whole (bumpers, battery, everything) */
+        public static final Mass ROBOT_MASS = Pounds.of(0.0); // TODO
+        /**
+         * The moment of inertia of the robot as a whole (bumpers, battery, everything)
+         */
+        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(0.0); // TODO
+        /** The radius of a swerve module's wheel */
+        public static final Distance WHEEL_RADIUS = Inches.of(4.0);
+        /** The coefficient of friction of the drive wheel on the playing field */
+        public static final double WHEEL_COF = 0.0; // TODO
 
         /** The constants for the swerve module at the front left corner of the bot */
         public static final class FRONT_LEFT {
@@ -135,8 +155,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         public static final String CAN_BUS = "canivore";
 
-        public static final DriveMode DRIVE_MODE = DriveMode.FIELD_ORIENTED;
-
         public static final int ODOMETRY_THREAD_PRIORITY = 1;
 
         public static final Translation2d[] SWERVE_MODULE_LOCATIONS = new Translation2d[] {
@@ -151,7 +169,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config();
         public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config();
 
+        public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
+                new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
+                        DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
+                SWERVE_MODULE_LOCATIONS);
     }
+
+    public DriveMode DRIVE_MODE = DriveMode.FIELD_ORIENTED;
 
     /**
      * Whether to override the inputs of the driver for maintaining or turning to a
@@ -195,9 +219,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
             DoubleSupplier thetaSpeedSupplier) {
         // Initiate speed limiter ojects from SlewRateLimiter
-        SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
-        SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
-        SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
+        SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
+        SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
+        SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
 
         // Add a lambda making local variables related to the values
         return run(() -> {
@@ -205,13 +229,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             double ySpeed = ySpeedSupplier.getAsDouble();
             double thetaSpeed = thetaSpeedSupplier.getAsDouble();
 
-            xSpeed = MathUtil.applyDeadband(xSpeed, JOYSTICK_INPUT_DEADBAND);
-            ySpeed = MathUtil.applyDeadband(ySpeed, JOYSTICK_INPUT_DEADBAND);
-            thetaSpeed = MathUtil.applyDeadband(thetaSpeed, JOYSTICK_INPUT_DEADBAND);
+            xSpeed = MathUtil.applyDeadband(xSpeed, Controls.JOYSTICK_INPUT_DEADBAND);
+            ySpeed = MathUtil.applyDeadband(ySpeed, Controls.JOYSTICK_INPUT_DEADBAND);
+            thetaSpeed = MathUtil.applyDeadband(thetaSpeed, Controls.JOYSTICK_INPUT_DEADBAND);
 
-            xSpeed = Math.copySign(Math.pow(xSpeed, JOYSTICK_CURVE_EXP), xSpeed);
-            ySpeed = Math.copySign(Math.pow(ySpeed, JOYSTICK_CURVE_EXP), ySpeed);
-            thetaSpeed = Math.copySign(Math.pow(thetaSpeed, JOYSTICK_CURVE_EXP), thetaSpeed);
+            xSpeed = Math.copySign(Math.pow(xSpeed, Controls.JOYSTICK_CURVE_EXP), xSpeed);
+            ySpeed = Math.copySign(Math.pow(ySpeed, Controls.JOYSTICK_CURVE_EXP), ySpeed);
+            thetaSpeed = Math.copySign(Math.pow(thetaSpeed, Controls.JOYSTICK_CURVE_EXP), thetaSpeed);
 
             xSpeed = xSpeedLimiter.calculate(xSpeed);
             ySpeed = ySpeedLimiter.calculate(ySpeed);
@@ -221,7 +245,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             // so values will be in m/s
             xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
             ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-            thetaSpeed *= MAX_ANGULAR_VELOCITY; // In radians per second
+            thetaSpeed *= Controls.MAX_ANGULAR_VELOCITY; // In radians per second
 
             if (isControlledRotationEnabled) {
                 thetaSpeed = rotationController.calculate(swerve.getRotation().getRadians());
@@ -263,38 +287,52 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command followPathCommand(PathPlannerPath path) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'followPathCommand'");
+        return new FollowPathCommand(path, swerve::getPose, swerve::getChassisSpeeds, swerve::driveClosedLoop,
+                new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
+                        new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
+                ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
+                .andThen(() -> swerve.stop()).withName("drivetrain.followPathCommand");
     }
 
     @Override
     public Command driveDeltaCommand(Transform2d delta, PathConstraints constraints) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'driveDeltaCommand'");
+        return new DeferredCommand(() -> followPathCommand(
+                new PathPlannerPath(PathPlannerPath.waypointsFromPoses(swerve.getPose(), swerve.getPose().plus(delta)),
+                        constraints, new IdealStartingState(0.0, swerve.getRotation()),
+                        new GoalEndState(0.0, swerve.getRotation().plus(delta.getRotation())))),
+                Set.of(this));
     }
 
     @Override
     public Command setDriveModeCommand(DriveMode driveMode) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setDriveModeCommand'");
+        return runOnce(() -> {
+            DRIVE_MODE = driveMode;
+        });
     }
 
     @Override
     public Command resetGyroCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'resetGyroCommand'");
+        return runOnce(() -> {
+            swerve.resetGyro();
+        });
     }
 
     @Override
     public Command setDriveCurrentLimitCommand(int currentLimit) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setDriveCurrentLimitCommand'");
+        return runOnce(() -> {
+            swerve.setDriveCurrentLimits(currentLimit);
+        }).withName("drivetrain.setDriveCurrentLimit");
     }
 
     @Override
     public Command coastMotorsCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'coastMotorsCommand'");
+        return runOnce(() -> {
+            swerve.stop();
+        }).andThen(() -> {
+            swerve.setMotorNeutralModes(NeutralModeValue.Coast);
+        }).finallyDo(() -> {
+            swerve.setMotorNeutralModes(NeutralModeValue.Brake);
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("drivetrain.coastMotors");
     }
 
     @Override
