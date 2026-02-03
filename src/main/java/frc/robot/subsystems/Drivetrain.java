@@ -13,6 +13,8 @@ import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
 
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -28,6 +30,7 @@ import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
 import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
 import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
 import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
+import static frc.robot.Constants.Controls.*;
 
 import static frc.robot.subsystems.Drivetrain.Constants.*;
 
@@ -166,6 +169,44 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             DoubleSupplier thetaSpeedSupplier) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'teleopDriveCommand'");
+
+        //Initiate speed limiter ojects from SlewRateLimiter
+        SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
+        SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
+        SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
+
+        //Add a lambda making local variables related to the values
+
+        return run(() -> {
+            double xSpeed = xSpeedLimiter.getAsDouble();
+            double ySpeed = ySpeedLimiter.getAsDouble();
+            double thetaSpeed = thetaSpeedLimiter.getAsDouble();
+
+            xSpeed = MathUtil.applyDeadband(xSpeed, JOYSTICK_INPUT_DEADBAND);
+            ySpeed = MathUtil.applyDeadband(ySpeed, JOYSTICK_INPUT_DEADBAND);
+            thetaSpeed = MathUtil.applyDeadband(thetaSpeed, JOYSTICK_INPUT_DEADBAND);
+
+            xSpeed = Math.copySign(Math.pow(xSpeed, JOYSTICK_CURVE_EXP), xSpeed);
+            ySpeed = Math.copySign(Math.pow(ySpeed, JOYSTICK_CURVE_EXP), ySpeed);
+            thetaSpeed = Math.copySign(Math.pow(thetaSpeed, JOYSTICK_CURVE_EXP), thetaSpeed);
+
+            xSpeed = xSpeedLimiter.calculate(xSpeed);
+            ySpeed = ySpeedLimiter.calculate(ySpeed);
+            thetaSpeed = thetaSpeedLimiter.calculate(thetaSpeed);
+
+            //Values will show as between -1.0 and 1.0, so multiply by max driving velocity so values will be in m/s 
+            xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+            ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+            thetaSpeed *= MAX_ANGULAR_VELOCITY; //In radians per second
+
+            if(isControlledRotationEnabled){
+                thetaSpeed = rotationController.calculate(getRotation().getRadians());
+
+            }
+
+            drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED); //This whole line needs to be defined
+
+        }).withName("Drivetrain.TeleopDrive");
     }
 
     @Override
