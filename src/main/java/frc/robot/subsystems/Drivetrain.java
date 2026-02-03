@@ -11,17 +11,25 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Velocity;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -34,6 +42,7 @@ import static frc.robot.Constants.Controls.*;
 
 import static frc.robot.subsystems.Drivetrain.Constants.*;
 
+@LoggedObject
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public static final class Constants {
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
@@ -74,6 +83,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01);
             SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
         }
+
+        public static final double THETA_kP = 0.0; // TODO
+        public static final double THETA_kI = 0.0; // TODO
+        public static final double THETA_kD = 0.0; // TODO
+        public static final AngularVelocity THETA_MAX_VELOCITY = DegreesPerSecond.of(0.0); // TODO
+        public static final AngularAcceleration THETA_MAX_ACCELERATION = DegreesPerSecondPerSecond.of(0.0); // TODO
 
         /** Distance between left and right wheels */
         public static final Distance TRACK_WIDTH = Inches.of(21.75);
@@ -138,6 +153,18 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     }
 
+    /**
+     * Whether to override the inputs of the driver for maintaining or turning to a
+     * specific angle.
+     */
+    @Log(groups = "control")
+    private boolean isControlledRotationEnabled = false;
+
+    /** The PID controller for moving the robot as a whole */
+    @Log(groups = "control")
+    private final ProfiledPIDController rotationController = new ProfiledPIDController(
+            THETA_kP, THETA_kI, THETA_kD, new TrapezoidProfile.Constraints(0, 0));
+
     private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(FRONT_LEFT.DRIVE_MOTOR_ID,
             FRONT_LEFT.STEER_MOTOR_ID, FRONT_LEFT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
             STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, FRONT_LEFT.ENCODER_OFFSET, SWERVE_CONSTANTS);
@@ -167,20 +194,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Override
     public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
             DoubleSupplier thetaSpeedSupplier) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'teleopDriveCommand'");
-
-        //Initiate speed limiter ojects from SlewRateLimiter
+        // Initiate speed limiter ojects from SlewRateLimiter
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
         SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
         SlewRateLimiter thetaSpeedLimiter = new SlewRateLimiter(JOYSTICK_INPUT_RATE_LIMIT);
 
-        //Add a lambda making local variables related to the values
-
+        // Add a lambda making local variables related to the values
         return run(() -> {
-            double xSpeed = xSpeedLimiter.getAsDouble();
-            double ySpeed = ySpeedLimiter.getAsDouble();
-            double thetaSpeed = thetaSpeedLimiter.getAsDouble();
+            double xSpeed = xSpeedSupplier.getAsDouble();
+            double ySpeed = ySpeedSupplier.getAsDouble();
+            double thetaSpeed = thetaSpeedSupplier.getAsDouble();
 
             xSpeed = MathUtil.applyDeadband(xSpeed, JOYSTICK_INPUT_DEADBAND);
             ySpeed = MathUtil.applyDeadband(ySpeed, JOYSTICK_INPUT_DEADBAND);
@@ -194,19 +217,18 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             ySpeed = ySpeedLimiter.calculate(ySpeed);
             thetaSpeed = thetaSpeedLimiter.calculate(thetaSpeed);
 
-            //Values will show as between -1.0 and 1.0, so multiply by max driving velocity so values will be in m/s 
+            // Values will show as between -1.0 and 1.0, so multiply by max driving velocity
+            // so values will be in m/s
             xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
             ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-            thetaSpeed *= MAX_ANGULAR_VELOCITY; //In radians per second
+            thetaSpeed *= MAX_ANGULAR_VELOCITY; // In radians per second
 
-            if(isControlledRotationEnabled){
-                thetaSpeed = rotationController.calculate(getRotation().getRadians());
-
+            if (isControlledRotationEnabled) {
+                thetaSpeed = rotationController.calculate(swerve.getRotation().getRadians());
             }
 
-            drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED); //This whole line needs to be defined
-
-        }).withName("Drivetrain.TeleopDrive");
+            swerve.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
+        }).withName("drivetrain.teleopDrive");
     }
 
     @Override
