@@ -1,15 +1,28 @@
 package frc.robot.subsystems;
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.hardware.TalonFX;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positions>{
     public static class Constants{
+        public static final double CURRENT_LIMIT = 40;
+        public static final boolean StatorCurrentLimit = true;
         public enum Positions{
 
         }
+    }
+    private final TalonFX autoClimbMotor;
+    private final TalonFXConfiguration autoClimbMotorConfig;
+
+    public AutoClimb(){
+        autoClimbMotor = new TalonFX(0);
+        autoClimbMotorConfig = new TalonFXConfiguration();
+        autoClimbMotorConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
     }
 
     @Override
@@ -34,6 +47,7 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
 
     @Override
     public Command moveToPositionCommand(Supplier<Constants.Positions> goalPositionSupplier){
+        autoClimbMotor.setVoltage(12);
         throw new UnsupportedOperationException("sigma boy");
     }
 
