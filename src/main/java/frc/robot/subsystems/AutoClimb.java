@@ -3,15 +3,38 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.swerve.utility.WheelForceCalculator.Feedforwards;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj2.command.Command;
 
+import frc.robot.subsystems.AutoClimb.Constants.PID;
+import frc.robot.subsystems.AutoClimb.Constants.FeedForward;
+
+
 public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positions>{
     public static class Constants{
         public static final double CURRENT_LIMIT = 40;
-        public static final boolean StatorCurrentLimit = true;
+        public static final boolean STATOR_CURRENT_LIMIT_ENABLED = true;
+        public static final double GEAR_RATIO = 1.0;
+        public static final double RADIUS = 1.0;
+        public static final double ROTATIONS_TO_LINEAR_UNITS = GEAR_RATIO * 2 * Math.PI  * RADIUS;
+        public static final InvertedValue MOTOR_INVERSION = InvertedValue.Clockwise_Positive;
+
+        public static final class PID{
+            public static final double kP = 0.0;
+            public static final double kI = 0.0;
+            public static final double kD = 0.0;
+        }
+        public static final class FeedForward{
+            public static final double kG = 0.0;
+            public static final double kS = 0.0;
+            public static final double kV = 0.0;
+            public static final double kA = 0.0;
+        }
+
         public enum Positions{
 
         }
@@ -22,7 +45,24 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
     public AutoClimb(){
         autoClimbMotor = new TalonFX(0);
         autoClimbMotorConfig = new TalonFXConfiguration();
-        autoClimbMotorConfig.CurrentLimits.StatorCurrentLimit = Constants.CURRENT_LIMIT;
+        autoClimbMotorConfig.CurrentLimits
+            .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
+            .withStatorCurrentLimitEnable(Constants.STATOR_CURRENT_LIMIT_ENABLED);
+        autoClimbMotorConfig.MotorOutput
+            .withInverted(Constants.MOTOR_INVERSION);
+        autoClimbMotorConfig.Feedback.withSensorToMechanismRatio(Constants.ROTATIONS_TO_LINEAR_UNITS);
+
+        autoClimbMotorConfig.Slot0
+            .withKP(PID.kP)
+            .withKI(PID.kI)
+            .withKD(PID.kD)
+            .withKG(FeedForward.kG)
+            .withKS(FeedForward.kS)
+            .withKV(FeedForward.kV)
+            .withKA(FeedForward.kA);
+
+        autoClimbMotor.getConfigurator().apply(autoClimbMotorConfig);
+
     }
 
     @Override
