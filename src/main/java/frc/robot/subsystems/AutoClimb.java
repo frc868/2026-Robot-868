@@ -97,7 +97,7 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
     }
 
     public Command setVoltageCommand(double voltage){
-        return this.runOnce(()->setVoltage(voltage));
+        return this.runOnce(()->setVoltage(voltage)).withName("AutoClimb.setVoltageCommand");
     }
 
     @Override
@@ -105,7 +105,7 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
         //This should work with just moving to the motion magic object? (maybe idk)
         return this.run(()->{
             autoClimbMotor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.getPositionMeasure()));
-        });
+        }).withName("AutoClimb.moveToCurrentGoalCommand");
     }
 
     @Override
@@ -114,7 +114,7 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
             autoClimbMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().value));
         }).andThen(moveToCurrentGoalCommand()).until(
             ()->Math.abs(getPosition()-motionMagicVoltage.Position)<= Constants.TOLERANCE
-        );
+        ).withName("AutoClimb.moveToPositionCommand");
     }
 
     @Override
@@ -123,25 +123,26 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
             autoClimbMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get()));
         }).andThen(moveToCurrentGoalCommand()).until(
             ()->Math.abs(getPosition()-motionMagicVoltage.Position)<= Constants.TOLERANCE
-        );
+        ).withName("AutoClimb.moveToArbitraryPositionCommand");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Double> delta){
         double currentPosition = getPosition();
-        return moveToArbitraryPositionCommand(()->currentPosition+delta.get());
+        return moveToArbitraryPositionCommand(()->currentPosition+delta.get())
+            .withName("AutoClimb.movePositionDeltaCommand");
     }
 
     @Override
     public Command holdCurrentPositionCommand(){
         return this.runOnce(
             ()->autoClimbMotor.setControl(motionMagicVoltage.withPosition(getPosition())
-        )).andThen(moveToCurrentGoalCommand());
+        )).andThen(moveToCurrentGoalCommand()).withName("AutoClimb.holdCurrentPositionCommand");
     }
 
     @Override
     public Command resetPositionCommand(){
-        return this.runOnce(this::resetPosition);
+        return this.runOnce(this::resetPosition).withName("AutoClimb.resetPositionCommand");
     }
 
     @Override
@@ -149,7 +150,7 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
         return this.runEnd(
             ()->setVoltage(speed.get()/12.0),
             ()->setVoltage(0)
-        );
+        ).withName("AutoClimb.setOverridenSpeedCommand");
     }
 
     @Override
@@ -159,7 +160,8 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
         return this.runOnce(()->{
             autoClimbMotor.getConfigurator().refresh(newConfig);
             autoClimbMotor.getConfigurator().apply(newConfig);
-        }).andThen(setVoltageCommand(0).repeatedly());
+        }).andThen(setVoltageCommand(0).repeatedly())
+        .withName("AutoClimb.coastMotorsCommand");
     }
     
 }
