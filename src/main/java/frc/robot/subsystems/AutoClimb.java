@@ -6,9 +6,11 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.utility.WheelForceCalculator.Feedforwards;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
@@ -89,7 +91,13 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
 
     @Override
     public void setVoltage(double voltage){
-        autoClimbMotor.setControl(voltageOut.withOutput(voltage));
+        autoClimbMotor.setControl(voltageOut.withOutput(
+            MathUtil.clamp(voltage, -12, 12)
+        ));
+    }
+
+    public Command setVoltageCommand(double voltage){
+        return this.runOnce(()->setVoltage(voltage));
     }
 
     @Override
@@ -126,22 +134,32 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
 
     @Override
     public Command holdCurrentPositionCommand(){
-        throw new UnsupportedOperationException("ok im too bored to change the other messages");
+        return this.runOnce(
+            ()->autoClimbMotor.setControl(motionMagicVoltage.withPosition(getPosition())
+        )).andThen(moveToCurrentGoalCommand());
     }
 
     @Override
     public Command resetPositionCommand(){
-        throw new UnsupportedOperationException("ts aint implemented");
+        return this.runOnce(this::resetPosition);
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed){
-        throw new UnsupportedOperationException("ts aint implemented");
+        return this.runEnd(
+            ()->setVoltage(speed.get()/12.0),
+            ()->setVoltage(0)
+        );
     }
 
     @Override
     public Command coastMotorsCommand(){
-        throw new UnsupportedOperationException("ts aint implemented");
+        TalonFXConfiguration newConfig = autoClimbMotorConfig.clone();
+        newConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        return this.runOnce(()->{
+            autoClimbMotor.getConfigurator().refresh(newConfig);
+            autoClimbMotor.getConfigurator().apply(newConfig);
+        }).andThen(setVoltageCommand(0).repeatedly());
     }
     
 }
