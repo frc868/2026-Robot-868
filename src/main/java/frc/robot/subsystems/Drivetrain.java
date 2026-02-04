@@ -41,13 +41,10 @@ import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 @LoggedObject
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
@@ -91,8 +88,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
         }
 
-        public static final double PATH_FOLLOWING_TRANSLATION_kP = 0.0;
-        public static final double PATH_FOLLOWING_ROTATION_kP = 0.0;
+        public static final double PATH_FOLLOWING_TRANSLATION_kP = 0.0; // TODO
+        public static final double PATH_FOLLOWING_ROTATION_kP = 0.0; // TODO
 
         public static final double THETA_kP = 0.0; // TODO
         public static final double THETA_kI = 0.0; // TODO
@@ -257,8 +254,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command controlledRotateCommand(DoubleSupplier angle) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'controlledRotateCommand'");
+        return Commands.run(() -> {
+            if (!isControlledRotationEnabled) {
+                rotationController.reset(swerve.getRotation().getRadians());
+            }
+            isControlledRotationEnabled = true;
+            if (Utils.shouldFlipValueToRed())
+                rotationController.setGoal(angle.getAsDouble() + Math.PI);
+            else
+                rotationController.setGoal(angle.getAsDouble());
+        }).withName("drivetrain.controlledRotateCommand");
     }
 
     @Override
