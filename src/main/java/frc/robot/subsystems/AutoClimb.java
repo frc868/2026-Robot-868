@@ -2,6 +2,8 @@ package frc.robot.subsystems;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.swerve.utility.WheelForceCalculator.Feedforwards;
@@ -9,12 +11,12 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj2.command.Command;
-
+import edu.wpi.first.wpilibj2.command.Subsystem;
 import frc.robot.subsystems.AutoClimb.Constants.PID;
 import frc.robot.subsystems.AutoClimb.Constants.FeedForward;
 
 
-public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positions>{
+public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positions>, Subsystem{
     public static class Constants{
         public static final double CURRENT_LIMIT = 40;
         public static final boolean STATOR_CURRENT_LIMIT_ENABLED = true;
@@ -22,6 +24,7 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
         public static final double RADIUS = 1.0;
         public static final double ROTATIONS_TO_LINEAR_UNITS = GEAR_RATIO * 2 * Math.PI  * RADIUS;
         public static final InvertedValue MOTOR_INVERSION = InvertedValue.Clockwise_Positive;
+        private static final double TOLERANCE = 0.0;
 
         public static final class PID{
             public static final double kP = 0.0;
@@ -36,11 +39,20 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
         }
 
         public enum Positions{
+            LOW(0.0),
+            HIGH(1.0);
 
+            private double value;
+            Positions(double value){
+                this.value = value;
+            }
         }
     }
     private final TalonFX autoClimbMotor;
     private final TalonFXConfiguration autoClimbMotorConfig;
+
+    private final MotionMagicVoltage motionMagicVoltage = new MotionMagicVoltage(0).withEnableFOC(true);
+    private final VoltageOut voltageOut = new VoltageOut(0).withEnableFOC(true);
 
     public AutoClimb(){
         autoClimbMotor = new TalonFX(0);
@@ -67,38 +79,49 @@ public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positi
 
     @Override
     public double getPosition(){
-        throw new UnsupportedOperationException("son im crine");
+        return autoClimbMotor.getPosition().getValueAsDouble();
     }
 
     @Override
     public void resetPosition(){
-        throw new UnsupportedOperationException("ts aint implemented");
+        autoClimbMotor.setPosition(0);
     }
 
     @Override
     public void setVoltage(double voltage){
-        throw new UnsupportedOperationException("what r u even doing");
+        autoClimbMotor.setControl(voltageOut.withOutput(voltage));
     }
 
     @Override
     public Command moveToCurrentGoalCommand(){
-        throw new UnsupportedOperationException("flowkenuinely bugging");
+        //This should work with just moving to the motion magic object? (maybe idk)
+        return this.run(()->{
+            autoClimbMotor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.getPositionMeasure()));
+        });
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<Constants.Positions> goalPositionSupplier){
-        autoClimbMotor.setVoltage(12);
-        throw new UnsupportedOperationException("sigma boy");
+        return this.runOnce(()->{
+            autoClimbMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().value));
+        }).andThen(moveToCurrentGoalCommand()).until(
+            ()->Math.abs(getPosition()-motionMagicVoltage.Position)<= Constants.TOLERANCE
+        );
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier){
-        throw new UnsupportedOperationException("big 26");
+        return this.runOnce(()->{
+            autoClimbMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get()));
+        }).andThen(moveToCurrentGoalCommand()).until(
+            ()->Math.abs(getPosition()-motionMagicVoltage.Position)<= Constants.TOLERANCE
+        );
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Double> delta){
-        throw new UnsupportedOperationException("pe playlist when the");
+        double currentPosition = getPosition();
+        return moveToArbitraryPositionCommand(()->currentPosition+delta.get());
     }
 
     @Override
