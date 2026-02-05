@@ -31,6 +31,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -45,6 +46,11 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.Constants.Controls;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 @LoggedObject
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
@@ -188,6 +194,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     private final ProfiledPIDController rotationController = new ProfiledPIDController(
             THETA_kP, THETA_kI, THETA_kD, new TrapezoidProfile.Constraints(0, 0));
 
+     
+    private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD, XY_CONSTRAINTS);
+
     private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(FRONT_LEFT.DRIVE_MOTOR_ID,
             FRONT_LEFT.STEER_MOTOR_ID, FRONT_LEFT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
             STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, FRONT_LEFT.ENCODER_OFFSET, SWERVE_CONSTANTS);
@@ -291,6 +300,25 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public Command driveToPoseCommand(Supplier<Pose2d> pose) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'driveToPoseCommand'");
+        return runOnce(() -> {
+            Translation2d currentPosition = swerve.getPrecisePose().getTranslation();
+            Translation2d targetPosition = pose.get().getTranslation();
+
+            Translation2d toTarget = targetPosition.minus(currentPosition);
+            Rotation2d directionToTarget = toTarget.getAngle();
+
+            ChassisSpeeds currentSpeeds = swerve.getFieldRelativeSpeeds();
+
+            Translation2d currentVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond, currentSpeeds.vyMetersPerSecond);
+
+            double velocityTarget = -currentVelocity.getNorm() * Math.cos(currentVelocity.getAngle().minus(directionToTarget).getRadians()); //MAY SUBJECT TO CHANGE LATER
+            
+            rotationController.reset(toTarget.getNorm(), velocityTarget < 0 ? velocityTarget:0);
+            
+
+
+        })
+
     }
 
     @Override
