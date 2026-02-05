@@ -96,6 +96,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final double THETA_kD = 0.0; // TODO
         public static final AngularVelocity THETA_MAX_VELOCITY = DegreesPerSecond.of(0.0); // TODO
         public static final AngularAcceleration THETA_MAX_ACCELERATION = DegreesPerSecondPerSecond.of(0.0); // TODO
+        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.0);
+        public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.0);
 
         /** Distance between left and right wheels */
         public static final Distance TRACK_WIDTH = Inches.of(21.75);
@@ -209,12 +211,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             ODOMETRY_THREAD_PRIORITY);
 
     public Drivetrain() {
-
+        rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians), ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
+        rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
     }
 
     @Override
-    public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
-            DoubleSupplier thetaSpeedSupplier) {
+    public Command teleopDriveCommand(Supplier<LinearVelocity> xSpeedSupplier, Supplier<LinearVelocity> ySpeedSupplier,
+            Supplier<AngularVelocity> thetaSpeedSupplier) {
         // Initiate speed limiter ojects from SlewRateLimiter
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
         SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
@@ -222,9 +225,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         // Add a lambda making local variables related to the values
         return run(() -> {
-            double xSpeed = xSpeedSupplier.getAsDouble();
-            double ySpeed = ySpeedSupplier.getAsDouble();
-            double thetaSpeed = thetaSpeedSupplier.getAsDouble();
+            double xSpeed = xSpeedSupplier.in(MetersPerSecond);
+            double ySpeed = ySpeedSupplier.in(MetersPerSecond);
+            double thetaSpeed = thetaSpeedSupplier.in(RadiansPerSecond);
 
             xSpeed = MathUtil.applyDeadband(xSpeed, Controls.JOYSTICK_INPUT_DEADBAND);
             ySpeed = MathUtil.applyDeadband(ySpeed, Controls.JOYSTICK_INPUT_DEADBAND);
@@ -253,7 +256,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     @Override
-    public Command controlledRotateCommand(DoubleSupplier angle) {
+    public Command controlledRotateCommand(Supplier<Angle> angle) {
         return Commands.run(() -> {
             if (!isControlledRotationEnabled) {
                 rotationController.reset(swerve.getRotation().getRadians());
