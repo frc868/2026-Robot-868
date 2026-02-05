@@ -34,6 +34,7 @@ import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.units.measure.*;
@@ -183,7 +184,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 SWERVE_MODULE_LOCATIONS);
     }
 
-    public DriveMode DRIVE_MODE = DriveMode.FIELD_ORIENTED;
+    public DriveMode driveMode = DriveMode.FIELD_ORIENTED;
 
     @Log(groups = "control")
     private double driveToPoseDistance = 0.0;
@@ -228,7 +229,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CAN_BUS);
 
     private final KrakenSwerveDrive swerve = new KrakenSwerveDrive(frontLeft, frontRight, backLeft, backRight, pigeon,
-            DRIVE_MODE, KINEMATICS, SWERVE_CONSTANTS, this, DRIVE_SYSID_CONFIG, STEER_SYSID_CONFIG,
+            driveMode, KINEMATICS, SWERVE_CONSTANTS, this, DRIVE_SYSID_CONFIG, STEER_SYSID_CONFIG,
             ODOMETRY_THREAD_PRIORITY);
 
     public Drivetrain() {
@@ -292,20 +293,33 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command disableControlledRotateCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'disableControlledRotateCommand'");
+        return runOnce(() -> {
+            isControlledRotationEnabled = false;
+        }).withName("drivetrain.disableControlledRotateCommand");
     }
 
     @Override
     public Command wheelLockCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'wheelLockCommand'");
+        return run(() -> {
+            swerve.setStates(new SwerveModuleState[] {
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(45)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(-45)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(-45)),
+                    new SwerveModuleState(0, Rotation2d.fromDegrees(45))
+            });
+        }).withName("drivetrain.wheelLock");
     }
 
     @Override
     public Command turnWheelsToAngleCommand(Angle angle) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'turnWheelsToAngleCommand'");
+        return Commands.runOnce(() -> {
+            swerve.setStates(new SwerveModuleState[] {
+                    new SwerveModuleState(0, new Rotation2d(angle)),
+                    new SwerveModuleState(0, new Rotation2d(angle)),
+                    new SwerveModuleState(0, new Rotation2d(angle)),
+                    new SwerveModuleState(0, new Rotation2d(angle))
+            });
+        }).withName("drivetrain.turnWheelsToAngle");
     }
 
     @Override
@@ -387,7 +401,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Override
     public Command setDriveModeCommand(DriveMode driveMode) {
         return runOnce(() -> {
-            DRIVE_MODE = driveMode;
+            this.driveMode = driveMode;
         });
     }
 
