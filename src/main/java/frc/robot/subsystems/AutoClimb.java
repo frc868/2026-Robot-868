@@ -12,6 +12,7 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import frc.robot.subsystems.AutoClimb.Constants.PID;
 import frc.robot.subsystems.AutoClimb.Constants.FeedForward;
 
@@ -159,6 +160,7 @@ public class AutoClimb extends SubsystemBase implements BaseLinearMechanism<Auto
             autoClimbMotor.getConfigurator().refresh(newConfig);
             autoClimbMotor.getConfigurator().apply(newConfig);
         }).andThen(setVoltageCommand(0).repeatedly())
+        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
         .withName("AutoClimb.coastMotorsCommand");
     }
     
