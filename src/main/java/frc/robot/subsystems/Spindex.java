@@ -1,0 +1,100 @@
+package frc.robot.subsystems;
+
+import java.util.function.Supplier;
+
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
+
+import edu.wpi.first.wpilibj.motorcontrol.Talon;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+import frc.robot.subsystems.Spindex.Constants.FeedForward;
+import frc.robot.subsystems.Spindex.Constants.PID;
+
+
+public class Spindex extends SubsystemBase implements BaseFlywheel {
+    public static final class Constants {
+        public static final double CURRENT_LIMIT = 40;
+        public static final boolean STATOR_CURRENT_LIMIT_ENABLED = true;
+        public static final double GEAR_RATIO = 1.0;
+        public static final double INPUT_TO_RADIANS = GEAR_RATIO * 2 * Math.PI;
+        public static final InvertedValue MOTOR_INVERSION = InvertedValue.Clockwise_Positive;
+        public static final double TOLERANCE = 0.0;
+        public static final int CANID = 0;
+
+        public static final class PID {
+            public static final double kP = 0.0;
+            public static final double kI = 0.0;
+            public static final double kD = 0.0;
+        }
+
+        public static final class FeedForward {
+            public static final double kG = 0.0;
+            public static final double kS = 0.0;
+            public static final double kV = 0.0;
+            public static final double kA = 0.0;
+        }
+
+    }
+
+    private final TalonFX spindexMotor;
+    private final TalonFXConfiguration spindexConfig;
+    private final MotionMagicVelocityVoltage motionMagicVelocityVoltage = new MotionMagicVelocityVoltage(0).withEnableFOC(true);
+    private final VoltageOut voltageOut = new VoltageOut(0).withEnableFOC(true);
+
+    public Spindex(){
+        spindexMotor = new TalonFX(Constants.CANID);
+        spindexConfig = new TalonFXConfiguration();
+        spindexConfig.CurrentLimits
+            .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
+            .withStatorCurrentLimitEnable(Constants.STATOR_CURRENT_LIMIT_ENABLED);
+        spindexConfig.MotorOutput
+            .withInverted(Constants.MOTOR_INVERSION);
+        spindexConfig.Feedback.withSensorToMechanismRatio(Constants.INPUT_TO_RADIANS);
+
+        spindexConfig.Slot0
+            .withKP(PID.kP)
+            .withKI(PID.kI)
+            .withKD(PID.kD)
+            .withKG(FeedForward.kG)
+            .withKS(FeedForward.kS)
+            .withKV(FeedForward.kV)
+            .withKA(FeedForward.kA);
+
+        spindexMotor.getConfigurator().apply(spindexConfig);
+    }
+    
+    @Override
+    public double getVelocity() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public void setVoltage(double voltage) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Command spinAtVelocityCommand(Supplier<Double> goalVelocitySupplier) {
+        throw new UnsupportedOperationException();
+
+    }
+
+    @Override
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        throw new UnsupportedOperationException();
+
+    }
+
+    @Override
+    public Command coastMotorsCommand() {
+        throw new UnsupportedOperationException();
+
+    }
+
+}
