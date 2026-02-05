@@ -11,12 +11,12 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.AutoClimb.Constants.PID;
 import frc.robot.subsystems.AutoClimb.Constants.FeedForward;
 
 
-public class AutoClimb implements BaseLinearMechanism<AutoClimb.Constants.Positions>, Subsystem{
+public class AutoClimb extends SubsystemBase implements BaseLinearMechanism<AutoClimb.Constants.Positions>{
     public static class Constants{
         public static final double CURRENT_LIMIT = 40;
         public static final boolean STATOR_CURRENT_LIMIT_ENABLED = true;
