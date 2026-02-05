@@ -7,12 +7,14 @@ import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.motorcontrol.Talon;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import frc.robot.subsystems.Spindex.Constants.FeedForward;
 import frc.robot.subsystems.Spindex.Constants.PID;
 
@@ -71,30 +73,39 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     
     @Override
     public double getVelocity() {
-        throw new UnsupportedOperationException();
+        return spindexMotor.getVelocity().getValueAsDouble();
     }
 
     @Override
     public void setVoltage(double voltage) {
-        throw new UnsupportedOperationException();
+        spindexMotor.setControl(
+            voltageOut.withOutput(MathUtil.clamp(voltage, -12, 12))
+        );
     }
 
     @Override
     public Command spinAtVelocityCommand(Supplier<Double> goalVelocitySupplier) {
-        throw new UnsupportedOperationException();
-
+        return this.run(()->{
+            spindexMotor.setControl(
+                motionMagicVelocityVoltage.withVelocity(goalVelocitySupplier.get())
+            );
+        });
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        throw new UnsupportedOperationException();
-
+        return this.run(()->{setVoltage(speed.get()/12.0);});
     }
 
     @Override
     public Command coastMotorsCommand() {
-        throw new UnsupportedOperationException();
-
+        TalonFXConfiguration newConfig = spindexConfig.clone();
+        newConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        return this.runOnce(()->{
+            spindexMotor.getConfigurator().refresh(newConfig);
+            spindexMotor.getConfigurator().apply(newConfig);
+        }).andThen(this.run(()->setVoltage(0)).repeatedly()).
+        withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
     }
 
 }
