@@ -2,10 +2,8 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.*;
 import static frc.robot.subsystems.Drivetrain.Constants.*;
-import static frc.robot.Constants.*;
 
 import java.util.Set;
-import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
@@ -22,10 +20,10 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
+import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
-import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.SwerveConstants;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
@@ -40,9 +38,9 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -104,6 +102,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularAcceleration THETA_MAX_ACCELERATION = DegreesPerSecondPerSecond.of(0.0); // TODO
         public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.0);
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.0);
+
+
+        public static final double XY_kP = 0.0; // TODO
+        public static final double XY_kI = 0.0; // TODO
+        public static final double XY_kD = 0.0; // TODO
 
         /** Distance between left and right wheels */
         public static final Distance TRACK_WIDTH = Inches.of(21.75);
@@ -182,6 +185,15 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     public DriveMode DRIVE_MODE = DriveMode.FIELD_ORIENTED;
 
+    @Log(groups = "control")
+    private double driveToPoseDistance = 0.0;
+    @Log(groups = "control")
+    private double driveToPoseScalar = 0.0;
+
+
+    public static final double XY_FF_MIN_RANGE = 0.0; // what even are this
+    public static final double XY_FF_MAX_RANGE = 0.0; // what even are this
+
     /**
      * Whether to override the inputs of the driver for maintaining or turning to a
      * specific angle.
@@ -195,7 +207,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             THETA_kP, THETA_kI, THETA_kD, new TrapezoidProfile.Constraints(0, 0));
 
      
-    private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD, XY_CONSTRAINTS);
+    private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD, new TrapezoidProfile.Constraints(SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond), SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION.in(MetersPerSecondPerSecond)));
 
     private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(FRONT_LEFT.DRIVE_MOTOR_ID,
             FRONT_LEFT.STEER_MOTOR_ID, FRONT_LEFT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
@@ -234,9 +246,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         // Add a lambda making local variables related to the values
         return run(() -> {
-            double xSpeed = xSpeedSupplier.in(MetersPerSecond);
-            double ySpeed = ySpeedSupplier.in(MetersPerSecond);
-            double thetaSpeed = thetaSpeedSupplier.in(RadiansPerSecond);
+            double xSpeed = xSpeedSupplier.get().in(MetersPerSecond);
+            double ySpeed = ySpeedSupplier.get().in(MetersPerSecond);
+            double thetaSpeed = thetaSpeedSupplier.get().in(RadiansPerSecond);
 
             xSpeed = MathUtil.applyDeadband(xSpeed, Controls.JOYSTICK_INPUT_DEADBAND);
             ySpeed = MathUtil.applyDeadband(ySpeed, Controls.JOYSTICK_INPUT_DEADBAND);
@@ -272,9 +284,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             }
             isControlledRotationEnabled = true;
             if (Utils.shouldFlipValueToRed())
-                rotationController.setGoal(angle.getAsDouble() + Math.PI);
+                rotationController.setGoal(angle.get().in(Radians) + Math.PI);
             else
-                rotationController.setGoal(angle.getAsDouble());
+                rotationController.setGoal(angle.get().in(Radians));
         }).withName("drivetrain.controlledRotateCommand");
     }
 
@@ -291,34 +303,67 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     @Override
-    public Command turnWheelsToAngleCommand(double angle) {
+    public Command turnWheelsToAngleCommand(Angle angle) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'turnWheelsToAngleCommand'");
     }
 
     @Override
-    public Command driveToPoseCommand(Supplier<Pose2d> pose) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'driveToPoseCommand'");
+    public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
         return runOnce(() -> {
             Translation2d currentPosition = swerve.getPrecisePose().getTranslation();
-            Translation2d targetPosition = pose.get().getTranslation();
+            Translation2d targetPosition = poseSupplier.get().getTranslation();
 
             Translation2d toTarget = targetPosition.minus(currentPosition);
             Rotation2d directionToTarget = toTarget.getAngle();
 
             ChassisSpeeds currentSpeeds = swerve.getFieldRelativeSpeeds();
+            Translation2d currentVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond,
+                    currentSpeeds.vyMetersPerSecond);
 
-            Translation2d currentVelocity = new Translation2d(currentSpeeds.vxMetersPerSecond, currentSpeeds.vyMetersPerSecond);
+            double velocityTarget = -currentVelocity.getNorm() * Math.cos(
+                    currentVelocity.getAngle().minus(directionToTarget).getRadians());
 
-            double velocityTarget = -currentVelocity.getNorm() * Math.cos(currentVelocity.getAngle().minus(directionToTarget).getRadians()); //MAY SUBJECT TO CHANGE LATER
-            
-            rotationController.reset(toTarget.getNorm(), velocityTarget < 0 ? velocityTarget:0);
-            
+            driveController.reset(toTarget.getNorm(), velocityTarget < 0 ? velocityTarget : 0);
+            rotationController.reset(swerve.getPrecisePose().getRotation().getRadians());
+        }).andThen(run(() -> {
+            driveController.reset(swerve.getPrecisePose().getTranslation().getDistance(poseSupplier.get().getTranslation()),
+                    driveController.getSetpoint().velocity);
+            // using one controller (distance from pose) compared to two (x and y distance)
+            // so that we move in a straight line and not a curve
+            driveToPoseDistance = swerve.getPrecisePose().getTranslation().getDistance(poseSupplier.get().getTranslation());
 
+            // prevents fast swapping of feedforward back and forth around setpoint
+            double ffScaler = MathUtil.clamp(
+                    (driveToPoseDistance - XY_FF_MIN_RANGE) / (XY_FF_MAX_RANGE - XY_FF_MIN_RANGE),
+                    0.0,
+                    1.0);
 
-        })
+            driveToPoseScalar = driveController.getSetpoint().velocity * ffScaler + driveController.calculate(
+                    driveToPoseDistance, 0.0);
+            if (Utils.shouldFlipValueToRed()) {
+                driveToPoseScalar *= -1;
+            }
+            if (driveController.atGoal())
+                driveToPoseScalar = 0.0;
 
+            double thetaVelocity = rotationController.getSetpoint().velocity * ffScaler
+                    + rotationController.calculate(swerve.getPrecisePose().getRotation().getRadians(),
+                            poseSupplier.get().getRotation().getRadians());
+
+            Translation2d driveVelocity = new Pose2d(
+                    new Translation2d(),
+                    swerve.getPrecisePose().getTranslation().minus(poseSupplier.get().getTranslation()).getAngle())
+                    .transformBy(new Transform2d(driveToPoseScalar, 0, Rotation2d.kZero))
+                    .getTranslation();
+
+            swerve.driveClosedLoop(
+                    new ChassisSpeeds(
+                            driveVelocity.getX(),
+                            driveVelocity.getY(),
+                            thetaVelocity),
+                    DriveMode.FIELD_ORIENTED);
+        })).withName("drivetrain.driveToPose");
     }
 
     @Override
@@ -354,9 +399,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     @Override
-    public Command setDriveCurrentLimitCommand(int currentLimit) {
+    public Command setDriveCurrentLimitCommand(Current currentLimit) {
         return runOnce(() -> {
-            swerve.setDriveCurrentLimits(currentLimit);
+            swerve.setDriveCurrentLimits((int) currentLimit.in(Amps));
         }).withName("drivetrain.setDriveCurrentLimit");
     }
 
