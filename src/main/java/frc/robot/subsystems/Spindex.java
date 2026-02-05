@@ -89,12 +89,13 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
             spindexMotor.setControl(
                 motionMagicVelocityVoltage.withVelocity(goalVelocitySupplier.get())
             );
-        });
+        }).withName("Spindex.spinAtVelocityCommand");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return this.run(()->{setVoltage(speed.get()/12.0);});
+        return this.run(()->{setVoltage(speed.get()/12.0);})
+        .withName("Spindex.setOverridenSpeedCommand");
     }
 
     @Override
@@ -105,7 +106,8 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
             spindexMotor.getConfigurator().refresh(newConfig);
             spindexMotor.getConfigurator().apply(newConfig);
         }).andThen(this.run(()->setVoltage(0)).repeatedly()).
-        withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
+        .withName("Spindex.coastMotorsCommand");
     }
 
 }
