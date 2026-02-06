@@ -5,6 +5,7 @@ import static edu.wpi.first.units.Units.*;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -26,6 +27,7 @@ import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Turret.Constants.TURRET_PROFILE_PARAMS;
 
 import java.util.function.Supplier;
 
@@ -71,6 +73,7 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
         public static final DCMotor GEAR_BOX = DCMotor.getKrakenX60Foc(1);
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.01);
         public static final Distance ARM_LENGTH = Meters.of(0.5);
+        private static final double TOLERANCE = 0.05;
 
         // PID Gains
         // TO DO
@@ -103,7 +106,7 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
     private final MechanismLigament2d ligament;
 
     private final SysIdRoutine sysIdRoutine;
-    private final PIDController m_pid;
+    private final DynamicMotionMagicVoltage motionMagicVoltage = new DynamicMotionMagicVoltage(Radians.of(0), TURRET_PROFILE_PARAMS.MEDIUM.velocity, TURRET_PROFILE_PARAMS.MEDIUM.acceleration);
 
     public Turret() {
         turretMotor = new TalonFX(Constants.TURRET_MOTOR_ID, "Canivore");
@@ -113,7 +116,6 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
         accelerationSignal = turretMotor.getAcceleration();
         voltageSignal = turretMotor.getMotorVoltage();
 
-        m_pid = new PIDController(Constants.kP, Constants.kI, Constants.kD);
 
         positionTracker = new Mechanism2d(3, 3);
         ligament = positionTracker.getRoot("TurretCenter", 1.5, 1.5)
@@ -201,28 +203,25 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            double feedback = m_pid.calculate(getPosition().in(Rotations), m_currentGoal.in(Rotations));
-            setVoltage(Volts.of(feedback));
+            turretMotor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.getPositionMeasure()));
         });
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<Constants.TURRET_POSITIONS> goalPositionSupplier) {
         return run(() -> {
-            Angle goal = goalPositionSupplier.get().getAngle();
-            m_currentGoal = goal;
-            double feedback = m_pid.calculate(getPosition().in(Rotations), goal.in(Rotations));
-            setVoltage(Volts.of(feedback));
+            turretMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().value));
+        }).until(()->{
+            return Math.abs(getPosition().in(Radians)-goalPositionSupplier.get().value.in(Radians))<Constants.TOLERANCE;
         });
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return run(() -> {
-            Angle goal = goalPositionSupplier.get();
-            m_currentGoal = goal;
-            double feedback = m_pid.calculate(getPosition().in(Rotations), goal.in(Rotations));
-            setVoltage(Volts.of(feedback));
+            turretMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get()));
+        }).until(()->{
+            return Math.abs(getPosition().in(Radians)-goalPositionSupplier.get().in(Radians))<Constants.TOLERANCE;
         });
     }
 
@@ -232,21 +231,22 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
-        return runOnce(() -> m_currentGoal = getPosition().plus(delta.get()))
-               .andThen(moveToCurrentGoalCommand());
+        Angle startPos = getPosition();
+        return moveToArbitraryPositionCommand(()->delta.get().plus(startPos));
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> m_currentGoal = getPosition())
-               .andThen(moveToCurrentGoalCommand());
+        return this.runOnce(()->{
+            turretMotor.setControl(motionMagicVoltage.withPosition(getPosition()));
+        }).andThen(moveToCurrentGoalCommand());
     }
 
     @Override
     public Command resetPositionCommand() {
         return runOnce(() -> {
             resetPosition();
-            m_currentGoal = Radians.of(0);
+            turretMotor.setControl(motionMagicVoltage.withPosition(Radians.of(0)));
         });
     }
 
