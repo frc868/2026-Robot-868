@@ -1,4 +1,7 @@
 package frc.robot.subsystems;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Volts;
+
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -10,6 +13,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
@@ -79,8 +84,8 @@ public class AutoClimb extends SubsystemBase implements BaseLinearMechanism<Auto
     }
 
     @Override
-    public double getPosition(){
-        return autoClimbMotor.getPosition().getValueAsDouble();
+    public Distance getPosition(){
+        return Meters.of(autoClimbMotor.getPosition().getValueAsDouble());
     }
 
     @Override
@@ -89,13 +94,13 @@ public class AutoClimb extends SubsystemBase implements BaseLinearMechanism<Auto
     }
 
     @Override
-    public void setVoltage(double voltage){
+    public void setVoltage(Voltage voltage){
         autoClimbMotor.setControl(voltageOut.withOutput(
-            MathUtil.clamp(voltage, -12, 12)
+            MathUtil.clamp(voltage.in(Volts), -12, 12)
         ));
     }
 
-    public Command setVoltageCommand(double voltage){
+    public Command setVoltageCommand(Voltage voltage){
         return this.runOnce(()->setVoltage(voltage)).withName("AutoClimb.setVoltageCommand");
     }
 
@@ -103,7 +108,7 @@ public class AutoClimb extends SubsystemBase implements BaseLinearMechanism<Auto
     public Command moveToCurrentGoalCommand(){
         //This should work with just moving to the motion magic object? (maybe idk)
         return this.run(()->{
-            autoClimbMotor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.getPositionMeasure()));
+            autoClimbMotor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.Position));
         }).withName("AutoClimb.moveToCurrentGoalCommand");
     }
 
@@ -112,30 +117,30 @@ public class AutoClimb extends SubsystemBase implements BaseLinearMechanism<Auto
         return this.runOnce(()->{
             autoClimbMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().value));
         }).andThen(moveToCurrentGoalCommand()).until(
-            ()->Math.abs(getPosition()-motionMagicVoltage.Position)<= Constants.TOLERANCE
+            ()->Math.abs(getPosition().in(Meters)-motionMagicVoltage.Position)<= Constants.TOLERANCE
         ).withName("AutoClimb.moveToPositionCommand");
     }
 
     @Override
-    public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier){
+    public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier){
         return this.runOnce(()->{
-            autoClimbMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get()));
+            autoClimbMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().in(Meters)));
         }).andThen(moveToCurrentGoalCommand()).until(
-            ()->Math.abs(getPosition()-motionMagicVoltage.Position)<= Constants.TOLERANCE
+            ()->Math.abs(getPosition().in(Meters)-motionMagicVoltage.Position)<= Constants.TOLERANCE
         ).withName("AutoClimb.moveToArbitraryPositionCommand");
     }
 
     @Override
-    public Command movePositionDeltaCommand(Supplier<Double> delta){
-        double currentPosition = getPosition();
-        return moveToArbitraryPositionCommand(()->currentPosition+delta.get())
+    public Command movePositionDeltaCommand(Supplier<Distance> delta){
+        Distance currentPosition = getPosition();
+        return moveToArbitraryPositionCommand(()->currentPosition.plus(delta.get()))
             .withName("AutoClimb.movePositionDeltaCommand");
     }
 
     @Override
     public Command holdCurrentPositionCommand(){
         return this.runOnce(
-            ()->autoClimbMotor.setControl(motionMagicVoltage.withPosition(getPosition())
+            ()->autoClimbMotor.setControl(motionMagicVoltage.withPosition(getPosition().in(Meters))
         )).andThen(moveToCurrentGoalCommand()).withName("AutoClimb.holdCurrentPositionCommand");
     }
 
@@ -147,8 +152,8 @@ public class AutoClimb extends SubsystemBase implements BaseLinearMechanism<Auto
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed){
         return this.runEnd(
-            ()->setVoltage(speed.get()/12.0),
-            ()->setVoltage(0)
+            ()->setVoltage(Volts.of(speed.get()/12.0)),
+            ()->setVoltage(Volts.of(0))
         ).withName("AutoClimb.setOverridenSpeedCommand");
     }
 
@@ -159,7 +164,7 @@ public class AutoClimb extends SubsystemBase implements BaseLinearMechanism<Auto
         return this.runOnce(()->{
             autoClimbMotor.getConfigurator().refresh(newConfig);
             autoClimbMotor.getConfigurator().apply(newConfig);
-        }).andThen(setVoltageCommand(0).repeatedly())
+        }).andThen(setVoltageCommand(Volts.of(0)).repeatedly())
         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
         .withName("AutoClimb.coastMotorsCommand");
     }
