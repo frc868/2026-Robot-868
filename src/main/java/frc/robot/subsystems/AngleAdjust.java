@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
@@ -23,10 +24,11 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
                 this.value=value;
             }
         }
+        
     }
 
     @Override
-    public double getPosition() {
+    public Angle getPosition() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getPosition'");
     }
@@ -38,7 +40,7 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
     }
 
     @Override
-    public void setVoltage(double voltage) {
+    public void setVoltage(Voltage voltage) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'setVoltage'");
     }
@@ -56,13 +58,13 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
     }
 
     @Override
-    public Command moveToArbitraryPositionCommand(Supplier<Double> goalPositionSupplier) {
+    public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'moveToArbitraryPositionCommand'");
     }
 
     @Override
-    public Command movePositionDeltaCommand(Supplier<Double> delta) {
+    public Command movePositionDeltaCommand(Supplier<Angle> delta) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'movePositionDeltaCommand'");
     }
