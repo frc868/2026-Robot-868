@@ -6,6 +6,7 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -96,7 +97,6 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
 
     private final TalonFX turretMotor;
     private final VoltageOut m_voltageSetter = new VoltageOut(0);
-    private Angle m_currentGoal = Radians.of(0);
 
     private final StatusSignal<Angle> positionSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
@@ -107,7 +107,7 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
     private final MechanismLigament2d ligament;
 
     private final SysIdRoutine sysIdRoutine;
-    private final DynamicMotionMagicVoltage motionMagicVoltage = new DynamicMotionMagicVoltage(Radians.of(0), TURRET_PROFILE_PARAMS.MEDIUM.velocity, TURRET_PROFILE_PARAMS.MEDIUM.acceleration);
+    private final MotionMagicVoltage motionMagicVoltage = new MotionMagicVoltage(Radians.of(0));
     private TalonFXConfiguration config = new TalonFXConfiguration();
 
     public Turret() {
