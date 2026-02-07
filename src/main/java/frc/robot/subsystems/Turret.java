@@ -25,6 +25,7 @@ import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.subsystems.Turret.Constants.TURRET_PROFILE_PARAMS;
@@ -107,6 +108,7 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
 
     private final SysIdRoutine sysIdRoutine;
     private final DynamicMotionMagicVoltage motionMagicVoltage = new DynamicMotionMagicVoltage(Radians.of(0), TURRET_PROFILE_PARAMS.MEDIUM.velocity, TURRET_PROFILE_PARAMS.MEDIUM.acceleration);
+    private TalonFXConfiguration config = new TalonFXConfiguration();
 
     public Turret() {
         turretMotor = new TalonFX(Constants.TURRET_MOTOR_ID, "Canivore");
@@ -130,7 +132,6 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
             )
         );
 
-        TalonFXConfiguration config = new TalonFXConfiguration();
         config.MotorOutput
             .withInverted(Constants.TURRET_MOTOR_INVERTED)
             .withNeutralMode(NeutralModeValue.Brake);
@@ -257,6 +258,12 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
 
     @Override
     public Command coastMotorsCommand() {
-        return run(() -> turretMotor.setControl(new NeutralOut()));
+        TalonFXConfiguration newConfig = config.clone();
+        newConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        return this.runOnce(()->{
+            turretMotor.getConfigurator().refresh(newConfig);
+            turretMotor.getConfigurator().apply(newConfig);
+        }).andThen(this.run(()->setVoltage(Volts.of(0))))
+        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
     }
 }
