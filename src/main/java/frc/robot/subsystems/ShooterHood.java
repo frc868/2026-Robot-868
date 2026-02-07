@@ -1,8 +1,6 @@
 package frc.robot.subsystems;
-import static edu.wpi.first.units.Units.Radian;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Volts;
-import static frc.robot.subsystems.AngleAdjust.Constants.*;
 
 import java.util.function.Supplier;
 
@@ -20,11 +18,11 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.AngleAdjust.Constants.FeedForward;
-import frc.robot.subsystems.AngleAdjust.Constants.PID;
-import frc.robot.subsystems.AngleAdjust.Constants.POSITIONS;
+import frc.robot.subsystems.ShooterHood.Constants.FeedForward;
+import frc.robot.subsystems.ShooterHood.Constants.PID;
+import frc.robot.subsystems.ShooterHood.Constants.POSITIONS;
 
-public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
+public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
     public static final class Constants {
         public static final double CURRENT_LIMIT = 40;
         public static final boolean STATOR_CURRENT_LIMIT_ENABLED = true;
@@ -57,23 +55,23 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
         
     }
 
-    private final TalonFX angleAdjustMotor;
-    private final TalonFXConfiguration angleAdjustConfig;
+    private final TalonFX shooterHoodMotor;
+    private final TalonFXConfiguration shooterHoodConfig;
 
     private final MotionMagicVoltage motionMagicVoltage = new MotionMagicVoltage(0).withEnableFOC(true);
     private final VoltageOut voltageOut = new VoltageOut(0).withEnableFOC(true);
 
-    public AngleAdjust(){
-        angleAdjustMotor = new TalonFX(0);
-        angleAdjustConfig = new TalonFXConfiguration();
-        angleAdjustConfig.CurrentLimits
+    public ShooterHood(){
+        shooterHoodMotor = new TalonFX(0);
+        shooterHoodConfig = new TalonFXConfiguration();
+        shooterHoodConfig.CurrentLimits
             .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
             .withStatorCurrentLimitEnable(Constants.STATOR_CURRENT_LIMIT_ENABLED);
-        angleAdjustConfig.MotorOutput
+        shooterHoodConfig.MotorOutput
             .withInverted(Constants.MOTOR_INVERSION);
-        angleAdjustConfig.Feedback.withSensorToMechanismRatio(Constants.MOTOR_ROTATIONS_TO_RADIANS);
+        shooterHoodConfig.Feedback.withSensorToMechanismRatio(Constants.MOTOR_ROTATIONS_TO_RADIANS);
 
-        angleAdjustConfig.Slot0
+        shooterHoodConfig.Slot0
             .withKP(PID.kP)
             .withKI(PID.kI)
             .withKD(PID.kD)
@@ -82,24 +80,24 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
             .withKV(FeedForward.kV)
             .withKA(FeedForward.kA);
 
-        angleAdjustMotor.getConfigurator().apply(angleAdjustConfig);
+        shooterHoodMotor.getConfigurator().apply(shooterHoodConfig);
     }
 
 
     @Override
     public Angle getPosition() {
-        return angleAdjustMotor.getPosition().getValue();
+        return shooterHoodMotor.getPosition().getValue();
     }
 
     @Override
     public void resetPosition() {
-        angleAdjustMotor.setPosition(Radians.of(0));
-        angleAdjustMotor.setControl(motionMagicVoltage.withPosition(Radians.of(0)));
+        shooterHoodMotor.setPosition(Radians.of(0));
+        shooterHoodMotor.setControl(motionMagicVoltage.withPosition(Radians.of(0)));
     }
 
     @Override
     public void setVoltage(Voltage voltage) {
-        angleAdjustMotor.setControl(voltageOut.withOutput(
+        shooterHoodMotor.setControl(voltageOut.withOutput(
             MathUtil.clamp(voltage.in(Volts),-12,12)
         ));
     }
@@ -107,14 +105,14 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
     @Override
     public Command moveToCurrentGoalCommand() {
         return this.run(()->{
-            angleAdjustMotor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.getPositionMeasure()));
+            shooterHoodMotor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.getPositionMeasure()));
         });
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITIONS> goalPositionSupplier) {
         return this.runOnce(()->{
-            angleAdjustMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().value));
+            shooterHoodMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().value));
         }).andThen(moveToCurrentGoalCommand()).until(
             ()->Math.abs(getPosition().in(Radians)-motionMagicVoltage.Position)<= Constants.TOLERANCE
         );
@@ -123,7 +121,7 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return this.runOnce(()->{
-            angleAdjustMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get()));
+            shooterHoodMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get()));
         }).andThen(moveToCurrentGoalCommand()).until(
             ()->Math.abs(getPosition().in(Radians)-motionMagicVoltage.Position)<= Constants.TOLERANCE
         );
@@ -138,7 +136,7 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
     @Override
     public Command holdCurrentPositionCommand() {
         return this.runOnce(
-            ()->angleAdjustMotor.setControl(motionMagicVoltage.withPosition(getPosition())
+            ()->shooterHoodMotor.setControl(motionMagicVoltage.withPosition(getPosition())
         )).andThen(moveToCurrentGoalCommand());
     }
 
@@ -157,11 +155,11 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITIONS>{
 
     @Override
     public Command coastMotorsCommand() {
-        TalonFXConfiguration newConfig = angleAdjustConfig.clone();
+        TalonFXConfiguration newConfig = shooterHoodConfig.clone();
         newConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         return this.runOnce(()->{
-            angleAdjustMotor.getConfigurator().refresh(newConfig);
-            angleAdjustMotor.getConfigurator().apply(newConfig);
+            shooterHoodMotor.getConfigurator().refresh(newConfig);
+            shooterHoodMotor.getConfigurator().apply(newConfig);
         }).andThen(this.run(()->setVoltage(Volts.of(0))))
         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
     }
