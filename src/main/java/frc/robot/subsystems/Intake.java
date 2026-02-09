@@ -26,11 +26,11 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.annotations.Log;
-import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject; // FIXME remove unused imports
 
-public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_POSITIONS>{
+public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_POSITIONS>{ // FIXME should also extend BaseIntake
     public static final class Constants {
-        public static enum INTAKE_POSITIONS{
+        public static enum INTAKE_POSITIONS{ // FIXME rename POSITIONS
             EXTENDED(Meters.of(0.3)),  // 30cm extended
             RETRACTED(Meters.of(0.0)); // Fully retracted
 
@@ -41,19 +41,19 @@ public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_
             }
         }
 
-        public static final int INTAKE_MOTOR_ID = 15;
-        public static final int LEFT_LINEAR_MOTOR_ID = 16;
-        public static final int RIGHT_LINEAR_MOTOR_ID = 17;
+        public static final int INTAKE_MOTOR_ID = 15; // FIXME rename ROLLER_CAN_ID
+        public static final int LEFT_LINEAR_MOTOR_ID = 16; // FIXME rename LEFT_CAN_ID
+        public static final int RIGHT_LINEAR_MOTOR_ID = 17; // FIXME rename RIGHT_CAN_ID
 
-        public static final Current INTAKE_CURRENT_LIMIT = Amps.of(30);
-        public static final Current LEFT_LINEAR_CURRENT_LIMIT = Amps.of(30);
-        public static final Current RIGHT_LINEAR_CURRENT_LIMIT = Amps.of(30);
+        public static final Current INTAKE_CURRENT_LIMIT = Amps.of(30); // FIXME rename ROLLER_CURRENT_LIMIT
+        public static final Current LEFT_LINEAR_CURRENT_LIMIT = Amps.of(30); // FIXME rename LEFT_CURRENT_LIMIT
+        public static final Current RIGHT_LINEAR_CURRENT_LIMIT = Amps.of(30); // FIXME rename RIGHT_CURRENT_LIMIT
 
-        public static final InvertedValue INTAKE_MOTOR_INVERTED = InvertedValue.Clockwise_Positive;
-        public static final InvertedValue LEFT_LINEAR_MOTOR_INVERTED = InvertedValue.CounterClockwise_Positive;
-        public static final InvertedValue RIGHT_LINEAR_MOTOR_INVERTED = InvertedValue.Clockwise_Positive;
+        public static final InvertedValue INTAKE_MOTOR_INVERTED = InvertedValue.Clockwise_Positive; // FIXME rename ROLLER_INVERSION
+        public static final InvertedValue LEFT_LINEAR_MOTOR_INVERTED = InvertedValue.CounterClockwise_Positive; // FIXME rename LEFT_INVERSION
+        public static final InvertedValue RIGHT_LINEAR_MOTOR_INVERTED = InvertedValue.Clockwise_Positive; // FIXME rename RIGHT_INVERSION
 
-        public static final double MOTOR_TO_MECHANISM_RATIO = 0.01; // 100:1 gear ratio for linear actuator
+        public static final double MOTOR_TO_MECHANISM_RATIO = 0.01; // 100:1 gear ratio for linear actuator // FIXME rename ENCODER_ROTATIONS_TO_RADIANS
         public static final DCMotor GEAR_BOX = DCMotor.getKrakenX44(1);
 
         public static final double kS = 0.1;// Feedforward gain for overcoming static friction
@@ -71,16 +71,16 @@ public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_
     }
 
     // Motor controllers
-    private final TalonFX intakeMotor;
-    private final TalonFX leftLinearMotor;
-    private final TalonFX rightLinearMotor;
+    private final TalonFX intakeMotor; // FIXME rename rollerMotor
+    private final TalonFX leftLinearMotor; // FIXME rename leftMotor
+    private final TalonFX rightLinearMotor; // FIXME rename rightMotor
     
     // PID controllers for independent linear actuator control
-    private final PIDController leftLinearPID;
-    private final PIDController rightLinearPID;
+    private final PIDController leftLinearPID; // FIXME do not use WPILib PID or Feedforward, but rather use MotionMagic
+    private final PIDController rightLinearPID; // FIXME do not use WPILib PID or Feedforward, but rather use MotionMagic
     
     // Feedforward controller
-    private final SimpleMotorFeedforward feedforward;
+    private final SimpleMotorFeedforward feedforward; // FIXME do not use WPILib PID or Feedforward, but rather use MotionMagic
     
     // Goal position tracking
     private Distance currentGoal;
@@ -105,7 +105,7 @@ public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_
         currentGoal = INTAKE_POSITIONS.RETRACTED.value;
     }
     
-    private void configureMotors() {
+    private void configureMotors() { // FIXME please configure motors in the constructor instead and delete this method
         // Configure intake motor
         TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
         intakeConfig.CurrentLimits.SupplyCurrentLimit = INTAKE_CURRENT_LIMIT.in(Amps);
@@ -150,7 +150,7 @@ public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_
     @Override
     public void resetPosition() {
         // Reset both linear motor encoders to zero (typically done at a known hard stop)
-        leftLinearMotor.setPosition(0);
+        leftLinearMotor.setPosition(0); // FIXME the ZERO position should be set in the enum in constants
         rightLinearMotor.setPosition(0);
         
         // Reset PID controllers to prevent integral windup
@@ -167,14 +167,14 @@ public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_
         double voltageValue = Math.max(-12.0, Math.min(12.0, voltage.in(Volts)));
         
         // Apply voltage to both linear actuator motors
-        leftLinearMotor.setVoltage(voltageValue);
+        leftLinearMotor.setVoltage(voltageValue); // FIXME use a VoltageOut instead of .setVoltage
         rightLinearMotor.setVoltage(voltageValue);
     }
     
     /**
      * Sets independent voltages to each linear motor (for PID control)
      */
-    private void setLinearMotorVoltages(double leftVoltage, double rightVoltage) {
+    private void setLinearMotorVoltages(double leftVoltage, double rightVoltage) { // FIXME please use houndutil's implemented setVoltage method
         // Clamp voltages for safety
         leftVoltage = Math.max(-12.0, Math.min(12.0, leftVoltage));
         rightVoltage = Math.max(-12.0, Math.min(12.0, rightVoltage));
@@ -323,3 +323,7 @@ public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_
         }, this);
     }
 }
+
+// FIXME please generally add javadocs to every class, method, and variable EXCEPT those overriden from houndutil
+
+// FIXME before submitting your PR please right click and select "Format Document"
