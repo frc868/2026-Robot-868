@@ -26,7 +26,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         public static final double GEAR_RATIO = 1.0;
         public static final double INPUT_TO_RADIANS = GEAR_RATIO * 2 * Math.PI; // FIXME rename ENCODER_ROTATIONS_TO_RADIANS
         public static final InvertedValue MOTOR_INVERSION = InvertedValue.Clockwise_Positive; // FIXME rename INVERSION
-        public static final double TOLERANCE = 0.0; // FIXME should be Angle, not double
+        public static final double TOLERANCE = 0.0; // FIXME should be AngularVelocity, not double
         public static final int CANID = 0; // FIXME rename CAN_ID
 
         public static final class PID {
