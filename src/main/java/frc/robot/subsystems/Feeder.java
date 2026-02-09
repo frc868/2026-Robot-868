@@ -60,12 +60,12 @@ public class Feeder extends SubsystemBase { // FIXME should implement BaseIntake
 
     // FIXME once BaseIntake is implemented, please override the houndutil command
     public Command feedInCommand(){
-        return new RunCommand(() -> feederMotor.setVoltage(SPIN_VOLTAGES.FORWARD.value), this); // FIXME please use .setControl(VoltageOut.withOutput()) instead
+        return new RunCommand(() -> feederMotor.setVoltage(SPIN_VOLTAGES.FORWARD.value), this); // FIXME please use .setControl(VoltageOut.withOutput()) instead AND be sure to enable FOC
     } // FIXME instead of using RunCommand, simply use return run(()- > {code})
 
     // FIXME once BaseIntake is implemented, please override the houndutil command
     public Command feedOutCommand(){
-        return new RunCommand(() -> feederMotor.setVoltage(SPIN_VOLTAGES.BACKWARD.value), this); // FIXME please use .setControl(VoltageOut.withOutput()) instead
+        return new RunCommand(() -> feederMotor.setVoltage(SPIN_VOLTAGES.BACKWARD.value), this); // FIXME please use .setControl(VoltageOut.withOutput()) instead AND be sure to enable FOC
     } // FIXME instead of using RunCommand, simply use return run(()- > {code})
 
     // FIXME once BaseIntake is implemented AND you've pulled the lastest houndutil version, please override the houndutil command
