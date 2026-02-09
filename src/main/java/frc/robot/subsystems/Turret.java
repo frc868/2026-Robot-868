@@ -5,9 +5,7 @@ import static edu.wpi.first.units.Units.*;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
-import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -15,9 +13,13 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import com.techhounds.houndutil.houndlog.annotations.Tunable;
+import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -29,7 +31,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Turret.Constants.TURRET_PROFILE_PARAMS;
 
 import java.util.function.Supplier;
 
@@ -94,9 +95,20 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
         public static double x1 = 5.0;
         public static double z1 = 5.0;
     }
-
+    @Log
     private final TalonFX turretMotor;
     private final VoltageOut m_voltageSetter = new VoltageOut(0);
+
+    @Log 
+    private Pose3d robotPose = new Pose3d(1,1,0, new Rotation3d());
+    @Log 
+    private Pose3d turretPose = new Pose3d(-0.155,0.13,0.292, new Rotation3d());
+    @Log 
+    private Pose3d intakePose = new Pose3d(0,0.008,0, new Rotation3d());
+    @Log 
+    private Pose3d spindexPose = new Pose3d(0.0254,0.0235,0.12, new Rotation3d());
+    @Log 
+    private Pose3d climberPose = new Pose3d(0,0.00,0, new Rotation3d());
 
     private final StatusSignal<Angle> positionSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
@@ -266,4 +278,6 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
         }).andThen(this.run(()->setVoltage(Volts.of(0))))
         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
     }
+
+
 }
