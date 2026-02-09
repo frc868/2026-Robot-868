@@ -18,18 +18,18 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.ShooterHood.Constants.FeedForward;
-import frc.robot.subsystems.ShooterHood.Constants.PID;
-import frc.robot.subsystems.ShooterHood.Constants.POSITIONS;
+import frc.robot.subsystems.Shooter.Constants.FeedForward;
+import frc.robot.subsystems.Shooter.Constants.PID;
+import frc.robot.subsystems.Shooter.Constants.POSITIONS;
 
-public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
+public class Shooter extends SubsystemBase implements BasePivot<POSITIONS>{
     public static final class Constants {
-        public static final double CURRENT_LIMIT = 40; // FIXME should be Current, not double
-        public static final boolean STATOR_CURRENT_LIMIT_ENABLED = true; // FIXME should not be a constant but rather hard coded in config
+        public static final Current CURRENT_LIMIT = 40; // FIXME should be Current, not double
         public static final double GEAR_RATIO = 1.0;
-        public static final double MOTOR_ROTATIONS_TO_RADIANS = GEAR_RATIO * 2 * Math.PI; // FIXME rename ENCODER_ROTATIONS_TO_RADIANS
-        public static final InvertedValue MOTOR_INVERSION = InvertedValue.Clockwise_Positive; // FIXME rename INVERSION
-        private static final double TOLERANCE = 0.0; // FIXME should be Angle, not double
+        public static final double ENCODER_ROTATIONS_TO_RADIANS = GEAR_RATIO * 2 * Math.PI; // FIXME rename ENCODER_ROTATIONS_TO_RADIANS
+        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive; // FIXME rename INVERSION
+        private static final Angle TOLERANCE = 0.0; // FIXME should be Angle, not double
+        private static final int CAN_ID = 0;
 
         public static final class PID{
             public static final double kP = 0.0; // TODO
@@ -55,23 +55,23 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
         
     }
 
-    private final TalonFX shooterHoodMotor; // FIXME only one motor so rename motor
-    private final TalonFXConfiguration shooterHoodConfig; // FIXME only one motor so rename motorConfig
+    private final TalonFX Motor; // FIXME only one motor so rename motor
+    private final TalonFXConfiguration shooterConfig; // FIXME only one motor so rename motorConfig
 
-    private final MotionMagicVoltage motionMagicVoltage = new MotionMagicVoltage(0).withEnableFOC(true); // FIXME rename positionRequest
-    private final VoltageOut voltageOut = new VoltageOut(0).withEnableFOC(true); // FIXME rename voltageRequest
+    private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true); // FIXME rename positionRequest
+    private final VoltageOut voltageRequest = new voltageOut(0).withEnableFOC(true); // FIXME rename voltageRequest
 
-    public ShooterHood(){
-        shooterHoodMotor = new TalonFX(0); // FIXME should NOT be hardcoded but rather set in constants (variable name CAN_ID)
-        shooterHoodConfig = new TalonFXConfiguration();
-        shooterHoodConfig.CurrentLimits
+    public Shooter(){
+        Motor = new TalonFX(CAN_ID); // FIXME should NOT be hardcoded but rather set in constants (variable name CAN_ID)
+        shooterConfig = new TalonFXConfiguration();
+        shooterConfig.CurrentLimits
             .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
-            .withStatorCurrentLimitEnable(Constants.STATOR_CURRENT_LIMIT_ENABLED);
-        shooterHoodConfig.MotorOutput
+            .withStatorCurrentLimitEnable(true);
+        shooterConfig.MotorOutput
             .withInverted(Constants.MOTOR_INVERSION);
-        shooterHoodConfig.Feedback.withSensorToMechanismRatio(Constants.MOTOR_ROTATIONS_TO_RADIANS);
+        shooterConfig.Feedback.withSensorToMechanismRatio(Constants.MOTOR_ROTATIONS_TO_RADIANS);
 
-        shooterHoodConfig.Slot0
+        shooterConfig.Slot0
             .withKP(PID.kP)
             .withKI(PID.kI)
             .withKD(PID.kD)
@@ -80,39 +80,39 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
             .withKV(FeedForward.kV)
             .withKA(FeedForward.kA);
 
-        shooterHoodMotor.getConfigurator().apply(shooterHoodConfig);
+        Motor.getConfigurator().apply(shooterConfig);
     }
 
 
     @Override
     public Angle getPosition() {
-        return shooterHoodMotor.getPosition().getValue();
+        return Motor.getPosition().getValue();
     }
 
     @Override
     public void resetPosition() {
-        shooterHoodMotor.setPosition(Radians.of(0)); // ZERO should be a position in the enum in constants
-        shooterHoodMotor.setControl(motionMagicVoltage.withPosition(Radians.of(0))); 
+        Motor.setPosition(ZERO_POSITION); // ZERO should be a position in the enum in constants
+        Motor.setControl(motionMagicVoltage.withPosition(Radians.of(0))); 
     }
 
     @Override
     public void setVoltage(Voltage voltage) {
-        shooterHoodMotor.setControl(voltageOut.withOutput(
+        Motor.setControl(voltageOut.withOutput(
             MathUtil.clamp(voltage.in(Volts),-12,12)
         ));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        return this.run(()->{ // FIXME you shouldn't need 'this' here
-            shooterHoodMotor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.getPositionMeasure()));
+        return run(()->{ // FIXME you shouldn't need 'this' here
+            Motor.setControl(motionMagicVoltage.withPosition(motionMagicVoltage.getPositionMeasure()));
         });
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITIONS> goalPositionSupplier) {
         return this.runOnce(()->{ // FIXME you shouldn't need 'this' here
-            shooterHoodMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().value));
+            Motor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get().value));
         }).andThen(moveToCurrentGoalCommand()).until(
             ()->Math.abs(getPosition().in(Radians)-motionMagicVoltage.Position)<= Constants.TOLERANCE // FIXME this doesn't *look* right but maybe I'm crazy. there has to be a way to set MotionMagic's tolerance and a boolean for when it's at the goal
         );
@@ -121,7 +121,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return this.runOnce(()->{ // FIXME you shouldn't need 'this' here
-            shooterHoodMotor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get()));
+            Motor.setControl(motionMagicVoltage.withPosition(goalPositionSupplier.get()));
         }).andThen(moveToCurrentGoalCommand()).until(
             ()->Math.abs(getPosition().in(Radians)-motionMagicVoltage.Position)<= Constants.TOLERANCE // FIXME this doesn't *look* right but maybe I'm crazy. there has to be a way to set MotionMagic's tolerance and a boolean for when it's at the goal
         );
@@ -136,7 +136,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
     @Override
     public Command holdCurrentPositionCommand() {
         return this.runOnce(
-            ()->shooterHoodMotor.setControl(motionMagicVoltage.withPosition(getPosition())
+            ()->Motor.setControl(motionMagicVoltage.withPosition(getPosition())
         )).andThen(moveToCurrentGoalCommand());
     }
 
@@ -155,11 +155,11 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
 
     @Override
     public Command coastMotorsCommand() {
-        TalonFXConfiguration newConfig = shooterHoodConfig.clone();
+        TalonFXConfiguration newConfig = shooterConfig.clone();
         newConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         return this.runOnce(()->{
-            shooterHoodMotor.getConfigurator().refresh(newConfig);
-            shooterHoodMotor.getConfigurator().apply(newConfig);
+            Motor.getConfigurator().refresh(newConfig);
+            Motor.getConfigurator().apply(newConfig);
         }).andThen(this.run(()->setVoltage(Volts.of(0))))
         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
     }
