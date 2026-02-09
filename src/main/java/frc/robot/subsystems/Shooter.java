@@ -31,31 +31,31 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Shooter extends SubsystemBase implements BaseFlywheel{
 
     public static final class Constants{
-        public static final int SHOOTER_ID_LEFT = 0;
-        public static final int SHOOTER_ID_RIGHT = 1;
+        public static final int SHOOTER_ID_LEFT = 0; // FIXME rename LEFT_CAN_ID
+        public static final int SHOOTER_ID_RIGHT = 1; // FIXME rename RIGHT_CAN_ID
 
         
-        public static final InvertedValue SHOOTER_INVERSION = InvertedValue.Clockwise_Positive;
+        public static final InvertedValue SHOOTER_INVERSION = InvertedValue.Clockwise_Positive; // FIXME inversion
 
-        public static final double SENSOR_TO_MECHANSIM_RATIO = 0.0;
+        public static final double SENSOR_TO_MECHANSIM_RATIO = 0.0; // FIXME rename ENCODER_ROTATIONS_TO_RADIANS
 
-        public static final Current SHOOTER_CURRENT_LIMIT = Amps.of(30);
+        public static final Current SHOOTER_CURRENT_LIMIT = Amps.of(30); // FIXME rename CURRENT_LIMIT
 
-        public static final double kS = 0.0;
-        public static final double kV = 0.0;
-        public static final double kA = 0.0;
-        public static final double kP = 0.0;
-        public static final double kI = 0.0;
-        public static final double kD = 0.0;
+        public static final double kS = 0.0; // TODO
+        public static final double kV = 0.0; // TODO
+        public static final double kA = 0.0; // TODO
+        public static final double kP = 0.0; // TODO
+        public static final double kI = 0.0; // TODO
+        public static final double kD = 0.0; // TODO
 
         public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(0);
 
     }
 
-    private TalonFX shooterLeftMotor;
-    private TalonFX shooterRightMotor;
+    private TalonFX shooterLeftMotor; // FIXME leftMotor
+    private TalonFX shooterRightMotor; // FIXME rightMotor
 
-    private final VoltageOut voltageOut = new VoltageOut(0.0).withEnableFOC(true);
+    private final VoltageOut voltageOut = new VoltageOut(0.0).withEnableFOC(true); // FIXME rename voltageRequest
 
     
     private final StatusSignal<AngularVelocity> velocitySignal;
@@ -63,7 +63,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
     private final StatusSignal<Voltage> voltageSignal;
 
 
-    private final MotionMagicVelocityVoltage shooterControl = new MotionMagicVelocityVoltage(0).withEnableFOC(true);
+    private final MotionMagicVelocityVoltage shooterControl = new MotionMagicVelocityVoltage(0).withEnableFOC(true); // FIXME rename velocityRequest
     @Log
     private AngularVelocity currentGoalSpeed = RadiansPerSecond.of(0);
     
@@ -88,19 +88,19 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
         .withKP(kP).withKI(kI).withKD(kD);
         shooterMotorConfig.MotionMagic
         .withMotionMagicCruiseVelocity(MAX_VELOCITY)
-        .withMotionMagicAcceleration(null);
+        .withMotionMagicAcceleration(null); // FIXME please add MAX_ACCELERATION as a constant
         
         shooterMotorConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        shooterLeftMotor = new TalonFX(SHOOTER_ID_LEFT,"canivore");
+        shooterLeftMotor = new TalonFX(SHOOTER_ID_LEFT,"canivore"); // FIXME please make CAN_BUS a constant
         shooterLeftMotor.getConfigurator().apply(shooterMotorConfig);
         
         
-        shooterRightMotor = new TalonFX(SHOOTER_ID_RIGHT,"canivore");
+        shooterRightMotor = new TalonFX(SHOOTER_ID_RIGHT,"canivore"); // FIXME please make CAN_BUS a constant
         shooterRightMotor.getConfigurator().apply(shooterMotorConfig);
 
 
-        shooterRightMotor.setControl(new Follower(SHOOTER_ID_LEFT, MotorAlignmentValue.Aligned));
+        shooterRightMotor.setControl(new Follower(SHOOTER_ID_LEFT, MotorAlignmentValue.Aligned)); // FIXME should not be aligned
 
         velocitySignal = shooterLeftMotor.getVelocity();
         accelerationSignal = shooterLeftMotor.getAcceleration();
@@ -130,8 +130,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
     }
     @Override
     public Command coastMotorsCommand() {
-        return Commands.none();
+        return Commands.none(); // FIXME please implement this m8
     }
 
     
 }
+
+// FIXME please generally add javadocs to every class, method, and variable EXCEPT those overriden from houndutil
+
+// FIXME before submitting your PR please right click and select "Format Document"
