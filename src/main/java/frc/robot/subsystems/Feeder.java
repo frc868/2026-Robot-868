@@ -22,7 +22,7 @@ import java.util.function.DoubleSupplier; // FIXME remove unused imports
 // FIXME add logged object
 public class Feeder extends SubsystemBase { // FIXME should implement BaseIntake
     public static final class Constants {
-        public static enum SPIN_VOLTAGES {
+        public static enum SPIN_VOLTAGES { // FIXME this enum can be removed
             FORWARD(8.0),
             BACKWARD(-8.0);
 
@@ -38,7 +38,7 @@ public class Feeder extends SubsystemBase { // FIXME should implement BaseIntake
         public static final Current FEEDER_CURRENT_LIMIT = Amps.of(30); // Current limit for feeder motor
         // FIXME rename to CURRENT_LIMIT
         public static final InvertedValue FEEDER_MOTOR_INVERTED = InvertedValue.CounterClockwise_Positive; // Motor Direction
-        // FIXME rename to MOTOR_INVERSION
+        // FIXME rename to INVERSION
 
         //public static final double MOTOR_TO_MECHANISM_RADIANS = 0;
         // FIXME this can be removed as this subsystem has no motion control
@@ -79,5 +79,7 @@ public class Feeder extends SubsystemBase { // FIXME should implement BaseIntake
     } // FIXME instead of using RunCommand, simply use return run(()- > {code})
 
 }
+
+// FIXME please generally add javadocs to every class, method, and variable EXCEPT those overriden from houndutil
 
 // FIXME before submitting your PR please right click and select "Format Document"
