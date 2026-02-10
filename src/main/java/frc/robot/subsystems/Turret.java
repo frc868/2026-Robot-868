@@ -270,7 +270,7 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
 
     @Override
     public Command coastMotorsCommand() {
-        TalonFXConfiguration newConfig = config.clone();
+        TalonFXConfiguration newConfig = config.clone(); // FIXME you don't need a config, just use motor.setNeutralMode()
         newConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         return this.runOnce(()->{
             turretMotor.getConfigurator().refresh(newConfig);
