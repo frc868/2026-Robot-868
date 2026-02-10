@@ -21,7 +21,7 @@ import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import frc.robot.subsystems.ClimbOutside.Constants.PID;
 import frc.robot.subsystems.ClimbOutside.Constants.FeedForward;
 
-
+// FIXME I can't be bothered to retype everything and this is copy pasted anyway so just fix Inside then paste it here
 public class ClimbOutside extends SubsystemBase implements BaseLinearMechanism<ClimbOutside.Constants.Positions>{
     public static class Constants{
         public static final double CURRENT_LIMIT = 40;
