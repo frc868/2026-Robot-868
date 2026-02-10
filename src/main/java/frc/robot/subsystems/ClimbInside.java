@@ -32,7 +32,7 @@ public class ClimbInside extends SubsystemBase implements BaseLinearMechanism<Cl
         public static final InvertedValue MOTOR_INVERSION = InvertedValue.Clockwise_Positive; // FIXME rename INVERSION
         private static final double TOLERANCE = 0.0; // FIXME should be a Distance
 
-        public static final class PID{
+        public static final class PID{ // FIXME please move motion control gains to constants rather than a subclass
             public static final double kP = 0.0;
             public static final double kI = 0.0;
             public static final double kD = 0.0;
