@@ -29,7 +29,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         public static final double TOLERANCE = 0.0; // FIXME should be AngularVelocity, not double
         public static final int CANID = 0; // FIXME rename CAN_ID
 
-        public static final class PID {
+        public static final class PID { // FIXME please put motion control gains in constants rather than in their own subclass
             public static final double kP = 0.0; // TODO
             public static final double kI = 0.0; // TODO
             public static final double kD = 0.0; // TODO
