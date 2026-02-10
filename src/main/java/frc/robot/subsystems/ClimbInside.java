@@ -56,8 +56,8 @@ public class ClimbInside extends SubsystemBase implements BaseLinearMechanism<Po
 
     private final TalonFX motor;
 
-    private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true); 
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true); 
+    private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0).withEnableFOC(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true);
 
     public ClimbInside() {
 
@@ -102,6 +102,7 @@ public class ClimbInside extends SubsystemBase implements BaseLinearMechanism<Po
 
     /**
      * Creates a command that runs the motor at a set voltage
+     * 
      * @param voltage Voltage to run the motor at
      * @return A command that runs the motor at the provided voltage
      */
@@ -122,8 +123,8 @@ public class ClimbInside extends SubsystemBase implements BaseLinearMechanism<Po
             motor.setControl(positionRequest.withPosition(goalPositionSupplier.get().value));
         }).andThen(moveToCurrentGoalCommand()).until(
                 () -> EqualsUtil.epsilonEquals(getPosition().in(Meters), positionRequest.Position,
-                        Constants.TOLERANCE.in(Meters)) 
-        ).withName("climbInside.moveToPositionCommand"); // FIXME camelcase climbInside
+                        Constants.TOLERANCE.in(Meters)))
+                .withName("climbInside.moveToPositionCommand"); // FIXME camelcase climbInside
     }
 
     @Override
@@ -133,21 +134,21 @@ public class ClimbInside extends SubsystemBase implements BaseLinearMechanism<Po
         }).andThen(moveToCurrentGoalCommand()).until(
                 () -> EqualsUtil.epsilonEquals(getPosition().in(Meters), positionRequest.Position,
                         Constants.TOLERANCE.in(Meters)))
-                .withName("climbInside.moveToArbitraryPositionCommand"); 
+                .withName("climbInside.moveToArbitraryPositionCommand");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
         Distance startPos = Meters.of(positionRequest.Position);
         return moveToArbitraryPositionCommand(() -> startPos.plus(delta.get()))
-                .withName("climbInside.movePositionDeltaCommand"); 
+                .withName("climbInside.movePositionDeltaCommand");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(
                 () -> motor.setControl(positionRequest.withPosition(getPosition().in(Meters))))
-                .andThen(moveToCurrentGoalCommand()).withName("climbInside.holdCurrentPositionCommand"); 
+                .andThen(moveToCurrentGoalCommand()).withName("climbInside.holdCurrentPositionCommand");
     }
 
     @Override
@@ -168,7 +169,7 @@ public class ClimbInside extends SubsystemBase implements BaseLinearMechanism<Po
             motor.setNeutralMode(NeutralModeValue.Coast);
         }).andThen(setVoltageCommand(Volts.of(0)).repeatedly())
                 .withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
-                .withName("climbInside.coastMotorsCommand"); 
+                .withName("climbInside.coastMotorsCommand");
     }
 
 }
