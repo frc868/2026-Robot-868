@@ -58,6 +58,7 @@ public class Intake extends SubsystemBase implements BaseLinearMechanism<INTAKE_
 
         public static final double kS = 0.1;// Feedforward gain for overcoming static friction
         public static final double kV = 2.0;// Feedforward gain for maintaining velocity
+        // FIXME you will likely need a kG too because the intake is not parallel to the ground
         public static final double kA = 0.2;// Feedforward gain for maintaining acceleration
         public static final double kP = 8.0;// Proportional gain for PID control
         public static final double kI = 0.0;// Integral gain for PID control
