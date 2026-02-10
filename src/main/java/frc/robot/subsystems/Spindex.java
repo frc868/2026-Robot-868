@@ -99,10 +99,10 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     }
 
     @Override
-    public Command coastMotorsCommand() { // note from Quinn that you should delete - I have no idea what's going on here but if you check it and it looks right I'll trust it lol
+    public Command coastMotorsCommand() { // FIXME you don't need a config, just use motor.setNeutralMode()
         TalonFXConfiguration newConfig = spindexConfig.clone();
         newConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-        return this.runOnce(()->{
+        return this.runOnce(()->{ // FIXME you shouldn't need 'this' here
             spindexMotor.getConfigurator().refresh(newConfig);
             spindexMotor.getConfigurator().apply(newConfig);
         }).andThen(this.run(()->setVoltage(0)).repeatedly()).
