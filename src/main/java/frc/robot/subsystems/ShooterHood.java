@@ -113,7 +113,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITIONS> goalPositionSupplier) {
-        return this.runOnce(()->{ // FIXME you shouldn't need 'this' here
+        return runOnce(()->{ // FIXME you shouldn't need 'this' here
             Motor.setControl(positionRequest.withPosition(goalPositionSupplier.get().value));
         }).andThen(moveToCurrentGoalCommand()).until(
             ()->Math.abs(getPosition().in(Radians)-positionRequest.Position)<= Constants.TOLERANCE.in(Radians) // FIXME this doesn't *look* right but maybe I'm crazy. there has to be a way to set MotionMagic's tolerance and a boolean for when it's at the goal
@@ -122,7 +122,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return this.runOnce(()->{ // FIXME you shouldn't need 'this' here
+        return runOnce(()->{ // FIXME you shouldn't need 'this' here
             Motor.setControl(positionRequest.withPosition(goalPositionSupplier.get()));
         }).andThen(moveToCurrentGoalCommand()).until(
             ()->Math.abs(getPosition().in(Radians)-positionRequest.Position)<= Constants.TOLERANCE.in(Radians) // FIXME this doesn't *look* right but maybe I'm crazy. there has to be a way to set MotionMagic's tolerance and a boolean for when it's at the goal
@@ -144,7 +144,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITIONS>{
 
     @Override
     public Command resetPositionCommand() {
-        return this.runOnce(this::resetPosition); // FIXME you shouldn't need 'this' here
+        return runOnce(this::resetPosition); // FIXME you shouldn't need 'this' here
     }
 
     @Override
