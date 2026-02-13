@@ -18,6 +18,7 @@ import com.pathplanner.lib.path.GoalEndState;
 import com.pathplanner.lib.path.IdealStartingState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
+import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
@@ -25,6 +26,7 @@ import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule.Swerve
 import com.techhounds.houndutil.houndlib.swerve.KrakenSwerveDrive;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
@@ -35,9 +37,11 @@ import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
@@ -57,19 +61,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public static final class Constants {
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
-            SWERVE_CONSTANTS.DRIVE_kP = 0.0;
-            SWERVE_CONSTANTS.DRIVE_kI = 0.0;
-            SWERVE_CONSTANTS.DRIVE_kD = 0.0;
-            SWERVE_CONSTANTS.DRIVE_kS = 0.0;
-            SWERVE_CONSTANTS.DRIVE_kV = 0.0;
-            SWERVE_CONSTANTS.DRIVE_kA = 0.0;
+            SWERVE_CONSTANTS.DRIVE_kP = 0; // TODO
+            SWERVE_CONSTANTS.DRIVE_kI = 0.0; // TODO
+            SWERVE_CONSTANTS.DRIVE_kD = 0.0; // TODO
+            SWERVE_CONSTANTS.DRIVE_kS = 0.12246; // TODO
+            SWERVE_CONSTANTS.DRIVE_kV = 0.60644; // TODO
+            SWERVE_CONSTANTS.DRIVE_kA = 0.057917; // TODO
 
-            SWERVE_CONSTANTS.STEER_kP = 0.0;
-            SWERVE_CONSTANTS.STEER_kI = 0.0;
-            SWERVE_CONSTANTS.STEER_kD = 0.0;
-            SWERVE_CONSTANTS.STEER_kS = 0.0;
-            SWERVE_CONSTANTS.STEER_kV = 0.0;
-            SWERVE_CONSTANTS.STEER_kA = 0.0;
+            SWERVE_CONSTANTS.STEER_kP = 100.0; // TODO
+            SWERVE_CONSTANTS.STEER_kI = 0.0; // TODO
+            SWERVE_CONSTANTS.STEER_kD = 1.0; // TODO
+            SWERVE_CONSTANTS.STEER_kS = 0; // TODO
+            SWERVE_CONSTANTS.STEER_kV = 0; // TODO
+            SWERVE_CONSTANTS.STEER_kA = 0; // TODO
 
             SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
@@ -80,7 +84,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
             SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(16.8); // TODO test
-            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(0.0); // TODO test
+            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(1.0); // TODO test
             SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RotationsPerSecond.of(0.0); // TODO test
             SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(0.0); // TODO test
 
@@ -97,18 +101,17 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final double PATH_FOLLOWING_TRANSLATION_kP = 0.0; // TODO
         public static final double PATH_FOLLOWING_ROTATION_kP = 0.0; // TODO
 
-        public static final double THETA_kP = 0.0; // TODO
-        public static final double THETA_kI = 0.0; // TODO
-        public static final double THETA_kD = 0.0; // TODO
-        public static final AngularVelocity THETA_MAX_VELOCITY = DegreesPerSecond.of(0.0); // TODO
-        public static final AngularAcceleration THETA_MAX_ACCELERATION = DegreesPerSecondPerSecond.of(0.0); // TODO
-        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.0);
-        public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.0);
+        public static final double THETA_kP = 8; // TODO
+        public static final double THETA_kI = 0; // TODO
+        public static final double THETA_kD = 0.5; // TODO
+        public static final AngularVelocity THETA_MAX_VELOCITY = RadiansPerSecond.of(10.0); // TODO
+        public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0); // TODO
+        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.5);
+        public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
 
-
-        public static final double XY_kP = 0.0; // TODO
-        public static final double XY_kI = 0.0; // TODO
-        public static final double XY_kD = 0.0; // TODO
+        public static final double XY_kP = 8; // TODO
+        public static final double XY_kI = 0; // TODO
+        public static final double XY_kD = 0.05; // TODO
 
         /** Distance between left and right wheels */
         public static final Distance TRACK_WIDTH = Inches.of(21.75);
@@ -127,34 +130,34 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         /** The constants for the swerve module at the front left corner of the bot */
         public static final class FRONT_LEFT {
-            public static final int DRIVE_MOTOR_ID = 0; // TODO
-            public static final int STEER_MOTOR_ID = 0; // TODO
+            public static final int DRIVE_MOTOR_ID = 16; // TODO
+            public static final int STEER_MOTOR_ID = 17; // TODO
             public static final int STEER_ENCODER_ID = 0; // TODO
             public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
         }
 
         /** The constants for the swerve module at the front right corner of the bot */
         public static final class FRONT_RIGHT {
-            public static final int DRIVE_MOTOR_ID = 0; // TODO
-            public static final int STEER_MOTOR_ID = 0; // TODO
-            public static final int STEER_ENCODER_ID = 0; // TODO
-            public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
+            public static final int DRIVE_MOTOR_ID = 15; // TODO
+            public static final int STEER_MOTOR_ID = 14; // TODO
+            public static final int STEER_ENCODER_ID = 1; // TODO
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.0); // TODO
         }
 
         /** The constants for the swerve module at the back left corner of the bot */
         public static final class BACK_LEFT {
-            public static final int DRIVE_MOTOR_ID = 0; // TODO
-            public static final int STEER_MOTOR_ID = 0; // TODO
-            public static final int STEER_ENCODER_ID = 0; // TODO
-            public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
+            public static final int DRIVE_MOTOR_ID = 3; // TODO
+            public static final int STEER_MOTOR_ID = 2; // TODO
+            public static final int STEER_ENCODER_ID = 2; // TODO
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.0); // TODO
         }
 
         /** The constants for the swerve module at the back right corner of the bot */
         public static final class BACK_RIGHT {
-            public static final int DRIVE_MOTOR_ID = 0; // TODO
-            public static final int STEER_MOTOR_ID = 0; // TODO
-            public static final int STEER_ENCODER_ID = 0; // TODO
-            public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
+            public static final int DRIVE_MOTOR_ID = 5; // TODO
+            public static final int STEER_MOTOR_ID = 6; // TODO
+            public static final int STEER_ENCODER_ID = 3; // TODO
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.0); // TODO
         }
 
         public static final int PIGEON_ID = 0; // TODO
@@ -192,7 +195,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Log(groups = "control")
     private double driveToPoseScalar = 0.0;
 
-
     public static final double XY_FF_MIN_RANGE = 0.0; // what even are this
     public static final double XY_FF_MAX_RANGE = 0.0; // what even are this
 
@@ -206,41 +208,82 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     /** The PID controller for moving the robot as a whole */
     @Log(groups = "control")
     private final ProfiledPIDController rotationController = new ProfiledPIDController(
-            THETA_kP, THETA_kI, THETA_kD, new TrapezoidProfile.Constraints(0, 0));
+            THETA_kP, THETA_kI, THETA_kD, new TrapezoidProfile.Constraints(THETA_MAX_VELOCITY.in(RadiansPerSecond),
+                    THETA_MAX_ACCELERATION.in(RadiansPerSecondPerSecond)));
 
-     
-    private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD, new TrapezoidProfile.Constraints(SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond), SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION.in(MetersPerSecondPerSecond)));
+    @Log(groups = "control")
+    private final ProfiledPIDController driveController = new ProfiledPIDController(XY_kP, XY_kI, XY_kD,
+            new TrapezoidProfile.Constraints(SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond),
+                    SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION.in(MetersPerSecondPerSecond)));
 
+    @Log(groups = "modules")
     private final KrakenCoaxialSwerveModule frontLeft = new KrakenCoaxialSwerveModule(FRONT_LEFT.DRIVE_MOTOR_ID,
             FRONT_LEFT.STEER_MOTOR_ID, FRONT_LEFT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
             STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, FRONT_LEFT.ENCODER_OFFSET, SWERVE_CONSTANTS);
 
+    @Log(groups = "modules")
     private final KrakenCoaxialSwerveModule frontRight = new KrakenCoaxialSwerveModule(FRONT_RIGHT.DRIVE_MOTOR_ID,
             FRONT_RIGHT.STEER_MOTOR_ID, FRONT_RIGHT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
             STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, FRONT_RIGHT.ENCODER_OFFSET, SWERVE_CONSTANTS);
 
+    @Log(groups = "modules")
     private final KrakenCoaxialSwerveModule backLeft = new KrakenCoaxialSwerveModule(BACK_LEFT.DRIVE_MOTOR_ID,
             BACK_LEFT.STEER_MOTOR_ID, BACK_LEFT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
             STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, BACK_LEFT.ENCODER_OFFSET, SWERVE_CONSTANTS);
 
+    @Log(groups = "modules")
     private final KrakenCoaxialSwerveModule backRight = new KrakenCoaxialSwerveModule(BACK_RIGHT.DRIVE_MOTOR_ID,
             BACK_RIGHT.STEER_MOTOR_ID, BACK_RIGHT.STEER_ENCODER_ID, CAN_BUS, DRIVE_MOTORS_INVERTED,
             STEER_MOTORS_INVERTED, STEER_ENCODERS_INVERTED, BACK_RIGHT.ENCODER_OFFSET, SWERVE_CONSTANTS);
 
+    @Log
+    @SendableLog(name = "pigeonSendable")
     private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CAN_BUS);
 
+    @Log
     private final KrakenSwerveDrive swerve = new KrakenSwerveDrive(frontLeft, frontRight, backLeft, backRight, pigeon,
             driveMode, KINEMATICS, SWERVE_CONSTANTS, this, DRIVE_SYSID_CONFIG, STEER_SYSID_CONFIG,
             ODOMETRY_THREAD_PRIORITY);
 
+    private SwerveModulePosition[] lastModulePositions = swerve.getModulePositions();
+
     public Drivetrain() {
-        rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians), ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
+        rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
+                ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
         rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
+
+        driveController.setTolerance(0.05, 0.05);
+    }
+
+    @Override
+    public void periodic() {
+        swerve.drawRobotOnField(AutoManager.getInstance().getField());
+    }
+
+    /**
+     * Updates simulation-specific variables.
+     */
+    @Override
+    public void simulationPeriodic() {
+        SwerveModulePosition[] currentPositions = swerve.getModulePositions();
+        SwerveModulePosition[] deltas = new SwerveModulePosition[4];
+
+        for (int i = 0; i < 4; i++) {
+            deltas[i] = new SwerveModulePosition(
+                    currentPositions[i].distanceMeters - lastModulePositions[i].distanceMeters,
+                    currentPositions[i].angle);
+        }
+
+        pigeon.getSimState().setRawYaw(pigeon.getYaw().getValueAsDouble() +
+                Units.radiansToDegrees(KINEMATICS.toTwist2d(deltas).dtheta));
+
+        lastModulePositions = currentPositions;
     }
 
     @Override
     public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
             DoubleSupplier thetaSpeedSupplier) {
+
         // Initiate speed limiter ojects from SlewRateLimiter
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
         SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
@@ -268,7 +311,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             // so values will be in m/s
             xSpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
             ySpeed *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-            thetaSpeed *= Controls.MAX_ANGULAR_VELOCITY; // In radians per second
+            thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond);
 
             if (isControlledRotationEnabled) {
                 thetaSpeed = rotationController.calculate(swerve.getRotation().getRadians());
@@ -342,11 +385,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             driveController.reset(toTarget.getNorm(), velocityTarget < 0 ? velocityTarget : 0);
             rotationController.reset(swerve.getPrecisePose().getRotation().getRadians());
         }).andThen(run(() -> {
-            driveController.reset(swerve.getPrecisePose().getTranslation().getDistance(poseSupplier.get().getTranslation()),
+            driveController.reset(
+                    swerve.getPrecisePose().getTranslation().getDistance(poseSupplier.get().getTranslation()),
                     driveController.getSetpoint().velocity);
             // using one controller (distance from pose) compared to two (x and y distance)
             // so that we move in a straight line and not a curve
-            driveToPoseDistance = swerve.getPrecisePose().getTranslation().getDistance(poseSupplier.get().getTranslation());
+            driveToPoseDistance = swerve.getPrecisePose().getTranslation()
+                    .getDistance(poseSupplier.get().getTranslation());
 
             // prevents fast swapping of feedforward back and forth around setpoint
             double ffScaler = MathUtil.clamp(
