@@ -107,22 +107,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         rightMotor = new TalonFX(RIGHT_CAN_ID);
         
         // Configure motors
-        configureMotors();
-        
-        // Initialize PID controllers with independent tuning for each actuator
-        leftLinearPID = new PIDController(kP, kI, kD);
-        rightLinearPID = new PIDController(kP, kI, kD);
-        
-        // Initialize feedforward
-        feedforward = new SimpleMotorFeedforward(kS, kV, kA);
-        
-        // Start at retracted position
-        currentGoal = POSITIONS.RETRACTED.value;
-    }
-    
-
-    private void configureMotors() { // FIXME please configure motors in the constructor instead and delete this method      
-        //Intake motor config
+       //Intake motor config
 
         TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
         intakeConfig.CurrentLimits.SupplyCurrentLimit = ROLLER_CURRENT_LIMIT.in(Amps);
@@ -159,6 +144,16 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         //Right motor config
         rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
 
+        
+        // Initialize PID controllers with independent tuning for each actuator
+        leftLinearPID = new PIDController(kP, kI, kD);
+        rightLinearPID = new PIDController(kP, kI, kD);
+        
+        // Initialize feedforward
+        feedforward = new SimpleMotorFeedforward(kS, kV, kA);
+        
+        // Start at retracted position
+        currentGoal = POSITIONS.RETRACTED.value;
     }
 
 
