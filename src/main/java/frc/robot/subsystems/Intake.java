@@ -3,6 +3,7 @@ package frc.robot.subsystems;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearAcceleration;
@@ -23,9 +24,15 @@ import java.util.function.Supplier;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.controls.DutyCycleOut;
+import com.ctre.phoenix6.controls.Follower;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism; 
-import com.techhounds.houndutil.houndlib.subsystems.BaseIntake; 
+import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
+import com.ctre.phoenix6.controls.VoltageOut; 
  // FIXME remove unused imports
 
 public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMechanism<POSITIONS>{
@@ -38,6 +45,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
             private POSITIONS(Distance value){
                 this.value = value;
+            }
+
+            public Distance getValue(){
+                return value;
             }
         }
 
@@ -86,6 +97,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     // Goal position tracking
     private Distance currentGoal;
 
+    //VoltageOut variable
+    private VoltageOut voltageRequest = new VoltageOut(0);
+
     public Intake() {
         // Initialize motor controllers
         rollerMotor = new TalonFX(ROLLER_CAN_ID);
@@ -106,31 +120,47 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         currentGoal = POSITIONS.RETRACTED.value;
     }
     
-    private void configureMotors() { // FIXME please configure motors in the constructor instead and delete this method
-        // Configure intake motor
+
+    private void configureMotors() { // FIXME please configure motors in the constructor instead and delete this method      
+        //Intake motor config
+
         TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
         intakeConfig.CurrentLimits.SupplyCurrentLimit = ROLLER_CURRENT_LIMIT.in(Amps);
         intakeConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
         intakeConfig.MotorOutput.Inverted = ROLLER_INVERSION;
         intakeConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+
         rollerMotor.getConfigurator().apply(intakeConfig);
-        
-        // Configure left linear motor
-        TalonFXConfiguration leftLinearConfig = new TalonFXConfiguration();
+
+        //Left motor config using MotionMagic
+
+        var leftLinearConfig = new TalonFXConfiguration();
+        var slot0Configs = leftLinearConfig.Slot0;
+        slot0Configs.kP = kP;
+        slot0Configs.kI = kI;
+        slot0Configs.kD = kD;
+        slot0Configs.kS = kS;
+        slot0Configs.kV = kV;
+        slot0Configs.kA = kS;
+        slot0Configs.kS = kS;
+
+        var motionMagicConfigs = leftLinearConfig.MotionMagic;
+        motionMagicConfigs.MotionMagicCruiseVelocity = 0;
+        motionMagicConfigs.MotionMagicAcceleration = 0;
+        motionMagicConfigs.MotionMagicJerk = 0;
+
         leftLinearConfig.CurrentLimits.SupplyCurrentLimit = LEFT_CURRENT_LIMIT.in(Amps);
         leftLinearConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
         leftLinearConfig.MotorOutput.Inverted = LEFT_INVERSION;
         leftLinearConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+
         leftMotor.getConfigurator().apply(leftLinearConfig);
         
-        // Configure right linear motor
-        TalonFXConfiguration rightLinearConfig = new TalonFXConfiguration();
-        rightLinearConfig.CurrentLimits.SupplyCurrentLimit = RIGHT_CURRENT_LIMIT.in(Amps);
-        rightLinearConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
-        rightLinearConfig.MotorOutput.Inverted = RIGHT_INVERSION;
-        rightLinearConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        rightMotor.getConfigurator().apply(rightLinearConfig);
+        //Right motor config
+        rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
+
     }
+
 
     @Override
     public Distance getPosition(){
@@ -150,9 +180,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public void resetPosition() {
-        // Reset both linear motor encoders to zero (typically done at a known hard stop)
-        leftMotor.setPosition(0); // FIXME the ZERO position should be set in the enum in constants
-        rightMotor.setPosition(0);
+        // Reset both linear motor encoders to zero (typically done at a known hard stop
+        
+        leftMotor.setPosition(POSITIONS.RETRACTED.getValue().in(Units.Meters)); 
+        rightMotor.setPosition(POSITIONS.RETRACTED.getValue().in(Units.Meters));
         
         // Reset PID controllers to prevent integral windup
         leftLinearPID.reset();
@@ -168,8 +199,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         double voltageValue = Math.max(-12.0, Math.min(12.0, voltage.in(Volts)));
         
         // Apply voltage to both linear actuator motors
-        leftMotor.setVoltage(voltageValue); // FIXME use a VoltageOut instead of .setVoltage
-        rightMotor.setVoltage(voltageValue);
+        leftMotor.setControl(voltageRequest.withOutput(voltageValue));
+        rightMotor.setControl(voltageRequest.withOutput(voltageValue));
     }
     
     /**
@@ -334,7 +365,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     public Command reverseRollersCommand() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'reverseRollersCommand'");
-    }
+    }  
 }
 
 // FIXME please generally add javadocs to every class, method, and variable EXCEPT those overriden from houndutil
