@@ -61,19 +61,20 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public static final class Constants {
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
-            SWERVE_CONSTANTS.DRIVE_kP = 0; // TODO
+            SWERVE_CONSTANTS.DRIVE_kP = 0.12; // TODO
             SWERVE_CONSTANTS.DRIVE_kI = 0.0; // TODO
             SWERVE_CONSTANTS.DRIVE_kD = 0.0; // TODO
-            SWERVE_CONSTANTS.DRIVE_kS = 0.12246; // TODO
-            SWERVE_CONSTANTS.DRIVE_kV = 0.60644; // TODO
-            SWERVE_CONSTANTS.DRIVE_kA = 0.057917; // TODO
+            SWERVE_CONSTANTS.DRIVE_kS = 0.0; // TODO
+            SWERVE_CONSTANTS.DRIVE_kV = 2.4; // TODO
+            SWERVE_CONSTANTS.DRIVE_kA = 0.3; // TODO
 
             SWERVE_CONSTANTS.STEER_kP = 100.0; // TODO
             SWERVE_CONSTANTS.STEER_kI = 0.0; // TODO
-            SWERVE_CONSTANTS.STEER_kD = 1.0; // TODO
-            SWERVE_CONSTANTS.STEER_kS = 0; // TODO
-            SWERVE_CONSTANTS.STEER_kV = 0; // TODO
-            SWERVE_CONSTANTS.STEER_kA = 0; // TODO
+            SWERVE_CONSTANTS.STEER_kD = 0.4; // TODO
+            SWERVE_CONSTANTS.STEER_kS = 0.0; // TODO
+            SWERVE_CONSTANTS.STEER_kV = 0.0; // TODO
+            SWERVE_CONSTANTS.STEER_kA = 0.0; // TODO
+
 
             SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
@@ -85,8 +86,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
             SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(16.8); // TODO test
             SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(1.0); // TODO test
-            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RotationsPerSecond.of(0.0); // TODO test
-            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RotationsPerSecondPerSecond.of(0.0); // TODO test
+            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200 * Math.PI); // TODO test
+            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI); // TODO test
 
             SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
             SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
@@ -301,7 +302,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
             xSpeed = Math.copySign(Math.pow(xSpeed, Controls.JOYSTICK_CURVE_EXP), xSpeed);
             ySpeed = Math.copySign(Math.pow(ySpeed, Controls.JOYSTICK_CURVE_EXP), ySpeed);
-            thetaSpeed = Math.copySign(Math.pow(thetaSpeed, Controls.JOYSTICK_CURVE_EXP), thetaSpeed);
+            thetaSpeed = Math.copySign(Math.pow(thetaSpeed, Controls.JOYSTICK_ROT_CURVE_EXP), thetaSpeed);
 
             xSpeed = xSpeedLimiter.calculate(xSpeed);
             ySpeed = ySpeedLimiter.calculate(ySpeed);

@@ -9,6 +9,5 @@ public class Constants {
         public static final double JOYSTICK_CURVE_EXP = 2.0;
         public static final double JOYSTICK_ROT_CURVE_EXP = 2.0;
         public static final double JOYSTICK_ROT_LIMIT = 0.8;
-        public static final double AUTO_DRIVE_ADOPTIVE_SCALE_FACTOR = 0.5;
     }
 }
