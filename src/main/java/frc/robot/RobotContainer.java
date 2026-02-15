@@ -13,6 +13,7 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Turret;
@@ -21,6 +22,8 @@ public class RobotContainer {
   @Log(groups = "subsystems")
   Turret turret = new Turret();
 
+  @Log(groups = "components")
+    private Supplier<Pose3d> componentPoses = () -> turret.getArmPose();
 
   public RobotContainer() {
     configureBindings();
@@ -29,10 +32,15 @@ public class RobotContainer {
     DriverStation.startDataLog(DataLogManager.getLog());
     DataLogManager.start();
     SignalLogger.enableAutoLogging(false);
-
+    if (RobotBase.isSimulation()) {
+      DriverStation.silenceJoystickConnectionWarning(true);
+    }
+    
   }
 
-  private void configureBindings() {}
+  private void configureBindings() {
+    Controls.configureControls(turret);
+  }
   
 
   public Command getAutonomousCommand() {

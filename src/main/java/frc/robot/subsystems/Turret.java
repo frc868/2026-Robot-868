@@ -1,6 +1,15 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.*;
+import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.KilogramSquareMeters;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
+import static edu.wpi.first.units.Units.Volts;
+
+import java.util.function.Supplier;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
@@ -10,19 +19,24 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
-import com.techhounds.houndutil.houndlog.annotations.Tunable;
-import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.units.measure.*;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.MomentOfInertia;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
 import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
 import edu.wpi.first.wpilibj.util.Color;
@@ -32,17 +46,16 @@ import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
-import java.util.function.Supplier;
-
 @LoggedObject
 public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.TURRET_POSITIONS> {
 
     public static final class Constants {
-        public static final double GEAR_RATIO = 1.0; 
+        public static final double GEAR_RATIO = 9.0; 
 
         public static enum TURRET_POSITIONS {
+            MIN_POSITION(Radians.of(-1.5*Math.PI)),
             ZERO_POSITION(Radians.of(0)),
-            FINAL_POSITION(Radians.of(Math.PI));
+            MAX_POSITION(Radians.of(1.5*Math.PI));
 
             public final Angle value;
 
@@ -69,23 +82,24 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
             }
         }
 
-        public static final int TURRET_MOTOR_ID = 0; 
+        public static final int TURRET_MOTOR_ID = 3; 
         public static final Current TURRET_CURRENT_LIMIT = Amps.of(30);
         public static final InvertedValue TURRET_MOTOR_INVERTED = InvertedValue.CounterClockwise_Positive;
 
         public static final DCMotor GEAR_BOX = DCMotor.getKrakenX60Foc(1);
-        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.01);
+        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.1);
         public static final Distance ARM_LENGTH = Meters.of(0.5);
-        private static final double TOLERANCE = 0.05;
+        private static final double TOLERANCE = 0.0001;
 
+    
         // PID Gains
         // TO DO
-        public static final double kS = 0.0;
-        public static final double kV = 0.0;
-        public static final double kA = 0.0;
-        public static final double kP = 0.1;
+        public static final double kS = 0.08;
+        public static final double kV = 0.18;
+        public static final double kA = 0.02;
+        public static final double kP = 5.0;
         public static final double kI = 0.0;
-        public static final double kD = 0.0;
+        public static final double kD = 0.12;
 
         // Vision Constants
         //TO DO
@@ -97,6 +111,7 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
     }
     @Log
     private final TalonFX turretMotor;
+    private final TalonFXSimState turretSimState;
     private final VoltageOut m_voltageSetter = new VoltageOut(0);
 
     @Log 
@@ -122,9 +137,13 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
     private final MotionMagicVoltage motionMagicVoltage = new MotionMagicVoltage(Radians.of(0));
     private TalonFXConfiguration config = new TalonFXConfiguration();
 
+    private SingleJointedArmSim turretSim;
+
+    @Log
+    private double simPos = 0.0;
+
     public Turret() {
         turretMotor = new TalonFX(Constants.TURRET_MOTOR_ID, "Canivore");
-
         positionSignal = turretMotor.getPosition();
         velocitySignal = turretMotor.getVelocity();
         accelerationSignal = turretMotor.getAcceleration();
@@ -149,19 +168,34 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
             .withNeutralMode(NeutralModeValue.Brake);
         
         config.Feedback.withSensorToMechanismRatio(Constants.GEAR_RATIO);
-
-        if (RobotBase.isReal()) {
+        config.CurrentLimits
+            .withStatorCurrentLimit(Constants.TURRET_CURRENT_LIMIT.in(Amps))
+            .withStatorCurrentLimitEnable(true);
+        if (RobotBase.isSimulation()) {
             config.CurrentLimits
-                .withStatorCurrentLimit(Constants.TURRET_CURRENT_LIMIT.in(Amps))
-                .withStatorCurrentLimitEnable(true);
+                .withSupplyCurrentLimitEnable(false)
+                .withStatorCurrentLimitEnable(false);
         }
 
         config.Slot0.withKS(Constants.kS).withKV(Constants.kV).withKA(Constants.kA)
                     .withKP(Constants.kP).withKI(Constants.kI).withKD(Constants.kD);
+        config.MotionMagic.withMotionMagicCruiseVelocity(Constants.TURRET_PROFILE_PARAMS.FAST.velocity)
+                          .withMotionMagicAcceleration(Constants.TURRET_PROFILE_PARAMS.FAST.acceleration);
 
         turretMotor.getConfigurator().apply(config);
-
+        turretSimState = new TalonFXSimState(turretMotor);
         BaseStatusSignal.setUpdateFrequencyForAll(100, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
+        
+        turretSim = new SingleJointedArmSim(
+        Constants.GEAR_BOX, 
+        Constants.GEAR_RATIO, 
+        Constants.MOMENT_OF_INERTIA.in(KilogramSquareMeters), 
+        Constants.ARM_LENGTH.in(Meters), 
+        Constants.TURRET_POSITIONS.MIN_POSITION.value.in(Radians),
+        Constants.TURRET_POSITIONS.MAX_POSITION.value.in(Radians),
+        false,
+        Constants.TURRET_POSITIONS.ZERO_POSITION.value.in(Radians)
+    );
     }
 
     /**
@@ -279,5 +313,23 @@ public class Turret extends SubsystemBase implements BasePivot<Turret.Constants.
         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
     }
 
+    @Override
+    public void simulationPeriodic() {
+        // set the input (the voltage of the motor)
+        turretSim.setInputVoltage(turretMotor.getMotorVoltage().getValueAsDouble());
+        // update the sim
+        turretSim.update(0.020);
+        simPos = turretSim.getAngleRads();
+        
+        turretSimState.setRawRotorPosition(Radians.of(turretSim.getAngleRads()*Constants.GEAR_RATIO));
+        turretSimState.setRotorVelocity(RadiansPerSecond.of(turretSim.getVelocityRadPerSec()*Constants.GEAR_RATIO));
+    }
 
+    @Log(groups = "components")
+    public Pose3d getArmPose(){
+        return new Pose3d(-0.155,
+        0.13,
+        0.292,
+        new Rotation3d(0,0,simPos));
+    }
 }
