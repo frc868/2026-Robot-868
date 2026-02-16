@@ -20,7 +20,100 @@
         0,
         0.242
     ],
-    "cameras": [],
+    "cameras": [
+        {
+            "name": "backLeftBack",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -10
+                },
+                {
+                    "axis": "z",
+                    "degrees": 170
+                }
+            ],
+            "position": [
+                -0.34,
+                -0.34,
+                0.56
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 55
+        },
+        {
+            "name": "backLeftLeft",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -10
+                },
+                {
+                    "axis": "z",
+                    "degrees": -45
+                }
+            ],
+            "position": [
+                -0.34,
+                -0.34,
+                0.56
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 55
+        },
+        {
+            "name": "backRightBack",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -10
+                },
+                {
+                    "axis": "z",
+                    "degrees": 190
+                }
+            ],
+            "position": [
+                0.34,
+                -0.34,
+                0.56
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 55
+        },
+        {
+            "name": "backRightRight",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -10
+                },
+                {
+                    "axis": "z",
+                    "degrees": 45
+                }
+            ],
+            "position": [
+                0.34,
+                -0.34,
+                0.56
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 55
+        }
+    ],
     "components": [
         {
             "zeroedRotations": [

@@ -14,10 +14,13 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Vision;
 
 public class RobotContainer {
     @Log(groups = "subsystems")
     Drivetrain drivetrain = new Drivetrain();
+    @Log(groups = "subsystems")
+    Vision vision = new Vision();
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
@@ -25,6 +28,13 @@ public class RobotContainer {
         DriverStation.startDataLog(DataLogManager.getLog());
         DataLogManager.start();
         SignalLogger.enableAutoLogging(false);
+
+        vision.setSimPoseSupplier(drivetrain.swerve::getSimPose);
+        vision.setPoseEstimator(drivetrain.swerve.getPoseEstimator());
+        vision.setChassisSpeedsSupplier(drivetrain.swerve::getChassisSpeeds);
+        vision.setHeadingSupplier(drivetrain.swerve::getRotation);
+        vision.setVisionMeasurementConsumer(drivetrain.swerve::addVisionMeasurement);
+        vision.setPreciseVisionMeasurementConsumer(drivetrain.swerve::addPreciseVisionMeasurement);
 
         configureBindings();
     }

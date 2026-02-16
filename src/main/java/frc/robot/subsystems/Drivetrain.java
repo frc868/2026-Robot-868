@@ -56,8 +56,8 @@ import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
 import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
 import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
-@LoggedObject
 /** The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve modules, each with an X60 to drive and an X44 to steer */
+@LoggedObject
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     /** The unchanging variables for the robot's drivetrain */
     public static final class Constants {
@@ -291,7 +291,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     /** The swerve drive object composed of four coaxial swerve modules. New for 2026 */
     @Log
-    private final KrakenSwerveDrive swerve = new KrakenSwerveDrive(frontLeft, frontRight, backLeft, backRight, pigeon,
+    public final KrakenSwerveDrive swerve = new KrakenSwerveDrive(frontLeft, frontRight, backLeft, backRight, pigeon,
             driveMode, KINEMATICS, SWERVE_CONSTANTS, this, DRIVE_SYSID_CONFIG, STEER_SYSID_CONFIG,
             ODOMETRY_THREAD_PRIORITY);
 
