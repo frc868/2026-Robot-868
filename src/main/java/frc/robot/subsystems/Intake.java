@@ -26,10 +26,12 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism; 
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.ctre.phoenix6.controls.VoltageOut; 
@@ -126,13 +128,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         slot0Configs.kD = kD;
         slot0Configs.kS = kS;
         slot0Configs.kV = kV;
-        slot0Configs.kA = kS;
-        slot0Configs.kS = kS;
+        slot0Configs.kA = kA;
+        slot0Configs.kG = kG;
+        slot0Configs.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
         var motionMagicConfigs = leftLinearConfig.MotionMagic;
-        motionMagicConfigs.MotionMagicCruiseVelocity = 0;
-        motionMagicConfigs.MotionMagicAcceleration = 0;
-        motionMagicConfigs.MotionMagicJerk = 0;
+        motionMagicConfigs.MotionMagicCruiseVelocity = 0; //TODO
+        motionMagicConfigs.MotionMagicAcceleration = 0; //TODO
+        motionMagicConfigs.MotionMagicJerk = 0; //TODO
 
         leftLinearConfig.CurrentLimits.SupplyCurrentLimit = LEFT_CURRENT_LIMIT.in(Amps);
         leftLinearConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
@@ -143,14 +146,6 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         
         //Right motor config
         rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
-
-        
-        // Initialize PID controllers with independent tuning for each actuator
-        leftLinearPID = new PIDController(kP, kI, kD);
-        rightLinearPID = new PIDController(kP, kI, kD);
-        
-        // Initialize feedforward
-        feedforward = new SimpleMotorFeedforward(kS, kV, kA);
         
         // Start at retracted position
         currentGoal = POSITIONS.RETRACTED.value;
@@ -201,7 +196,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /**
      * Sets independent voltages to each linear motor (for PID control)
      */
-    private void setLinearMotorVoltages(double leftVoltage, double rightVoltage) { // FIXME please use houndutil's implemented setVoltage method
+    private void setLinearMotorVoltages(double leftVoltage, double rightVoltage) {
         // Clamp voltages for safety
         leftVoltage = Math.max(-12.0, Math.min(12.0, leftVoltage));
         rightVoltage = Math.max(-12.0, Math.min(12.0, rightVoltage));
@@ -227,6 +222,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             double rightPosition = rightMotor.getRotorPosition().getValueAsDouble() * ENCODER_ROTATIONS_TO_RADIANS;
             
             double targetPosition = currentGoal.in(Meters);
+
+
+
             
             // Calculate PID outputs independently for each motor to prevent misalignment
             double leftPIDOutput = leftLinearPID.calculate(leftPosition, targetPosition);
@@ -244,9 +242,12 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             // Combine PID and feedforward outputs
             double leftVoltage = leftPIDOutput + feedforwardOutput;
             double rightVoltage = rightPIDOutput + feedforwardOutput;
-            
-            // Apply voltages to motors
-            setLinearMotorVoltages(leftVoltage, rightVoltage);
+
+            // create a velocity closed-loop request, voltage output, slot 0 configs
+            final VelocityVoltage voltageRequest = new VelocityVoltage(0).withSlot(0);
+
+            // set velocity to 8 rps, add 0.5 V to overcome gravity
+            leftMotor.setControl(voltageRequest.withVelocity(leftVoltage).withFeedForward(0.5));
             
         }, this);
     }
