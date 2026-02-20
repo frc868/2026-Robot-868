@@ -61,6 +61,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         public static final Current ROLLER_CURRENT_LIMIT = Amps.of(30); 
         public static final Current LEFT_CURRENT_LIMIT = Amps.of(30); 
         public static final Current RIGHT_CURRENT_LIMIT = Amps.of(30); 
+        public static final double STALL_VELOCITY = 10;
 
         public static final InvertedValue ROLLER_INVERSION = InvertedValue.Clockwise_Positive; 
         public static final InvertedValue LEFT_INVERSION = InvertedValue.CounterClockwise_Positive; 
@@ -262,6 +263,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         .until(() -> atPosition(currentGoal));
     }
 
+    public boolean stallChecker(){
+        return (((leftMotor.getStatorCurrent()).getValueAsDouble()>(Constants.LEFT_CURRENT_LIMIT.in(Amps)))&&((leftMotor.getVelocity()).getValueAsDouble())<Constants.STALL_VELOCITY);
+    }
+
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
         return new RunCommand(() -> {
@@ -354,6 +359,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Override
     public Command runRollersCommand() {
         // TODO Auto-generated method stub
+        
         throw new UnsupportedOperationException("Unimplemented method 'runRollersCommand'");
     }
 
