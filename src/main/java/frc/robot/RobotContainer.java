@@ -9,6 +9,8 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -21,6 +23,19 @@ public class RobotContainer {
     Drivetrain drivetrain = new Drivetrain();
     @Log(groups = "subsystems")
     Vision vision = new Vision();
+    
+    @Log(groups = "components")
+    private Pose3d shooter = new Pose3d(-0.15439183211053 , 0.12445935779643, 0.32385, new Rotation3d());
+    @Log(groups = "components")
+    private Pose3d shooterHood = new Pose3d(-0.26375192215133, 0.12451491472789, 0.43833387412632, new Rotation3d());
+    @Log(groups = "components")
+    private Pose3d intake = new Pose3d(0.3415501645, -0.00974660326693, 0.27139436637091, new Rotation3d());
+    @Log(groups = "components")
+    private Pose3d spindex = new Pose3d(0.03625566865973, 0.01565339673307, 0.1333514, new Rotation3d());
+    @Log(groups = "components")
+    private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());
+    @Log(groups = "components")
+    private Pose3d climberOutside = new Pose3d(-0.23136033961920, -0.09357930326688, .25, new Rotation3d());
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
