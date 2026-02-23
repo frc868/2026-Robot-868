@@ -12,6 +12,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -116,7 +117,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     /** The SysId routine of the turret */
     private final SysIdRoutine sysIdRoutine;
 
-    /** THe position for the turret to target */
+    /** The position for the turret to target */
     private Angle goalPosition = Radians.of(0.0);
 
     /** The controller to request a position */
@@ -126,7 +127,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
     /** The simulation representation of the turret */
-    private SingleJointedArmSim sim = new SingleJointedArmSim(
+    private final SingleJointedArmSim sim = new SingleJointedArmSim(
             MOTOR_GEARBOX_REPR,
             GEAR_RATIO,
             MOMENT_OF_INERTIA.in(KilogramSquareMeters),
@@ -136,8 +137,11 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             false,
             POSITION.ZERO.value.in(Radians));
 
+    /** The tracker for each subsystem's position */
+    private final PositionTracker positionTracker;
+
     /** Initialize the turret */
-    public Turret() {
+    public Turret(PositionTracker positionTracker) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
 
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
@@ -173,6 +177,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         SignalManager.register(
                 CAN_BUS,
                 positionSignal, velocitySignal, accelerationSignal, voltageSignal);
+
+        this.positionTracker = positionTracker;
+
+        positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
     }
 
     /**

@@ -5,6 +5,7 @@
 package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
+import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 
@@ -19,12 +20,15 @@ import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
 
 public class RobotContainer {
+    /** The robot's subsystem position tracker */
+    PositionTracker positionTracker = new PositionTracker();
+
     @Log(groups = "subsystems")
     Drivetrain drivetrain = new Drivetrain();
     @Log(groups = "subsystems")
     Vision vision = new Vision();
     @Log(groups = "subsystems")
-    Turret turret = new Turret();
+    Turret turret = new Turret(positionTracker);
     
     @Log(groups = "components")
     private Pose3d shooterHood = new Pose3d(-0.26375192215133, 0.12451491472789, 0.43833387412632, new Rotation3d());
