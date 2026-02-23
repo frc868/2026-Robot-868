@@ -1,0 +1,265 @@
+package frc.robot.subsystems;
+
+import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.KilogramSquareMeters;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
+import static edu.wpi.first.units.Units.Volts;
+import static frc.robot.subsystems.ShooterHood.Constants.*;
+
+import java.util.function.Supplier;
+
+import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.PositionTracker;
+import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.MomentOfInertia;
+import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+/** The adjusting hood of the robot's shooter */
+@LoggedObject
+public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
+    /** The unchanging variables of this mechanism */
+    public static final class Constants {
+        /** The set positions the hood */
+        public static enum POSITION {
+            ZERO(Radians.of(0.0)),
+            MIN(Radians.of(0.0)),
+            MAX(Radians.of(Math.PI / 2));
+
+            public final Angle value;
+
+            private POSITION(Angle value) {
+                this.value = value;
+            }
+        }
+
+        /** The current limit of the motor */
+        public static final Current CURRENT_LIMIT = Amps.of(40);
+
+        /** The gear ratio between the motor and the hood */
+        public static final double GEAR_RATIO = 49 / 4;
+        /** The direction the motor should spin with positive voltage */
+        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+
+        /** The CAN ID of the motor */
+        public static final int CAN_ID = 22;
+        /** The CAN bus the motor is on */
+        public static final String CAN_BUS = "canivore";
+
+        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44Foc(1);
+        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(.01);
+        public static final Distance ARM_LENGTH = Meters.of(.25);
+
+        /** The P gain for the hood adjusting */
+        public static final double kP = 35.0;
+        /** The I gain for the hood adjusting */
+        public static final double kI = 0.0;
+        /** The D gain for the hood adjusting */
+        public static final double kD = 2.0;
+
+        /** The G gain for the hood adjusting */
+        public static final double kG = 0.55;
+        /** The S gain for the hood adjusting */
+        public static final double kS = 0.05;
+        /** The V gain for the hood adjusting */
+        public static final double kV = 1.2;
+        /** The A gain for the hood adjusting */
+        public static final double kA = 0.08;
+
+        /** The acceptable distance from the goal position */
+        public static final Angle TOLERANCE = Degrees.of(1.0);
+        /** The cruise velocity for motion profiling */
+        public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
+        /** The acceleration for motion profiling */
+        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(12);
+    }
+
+    /** The position for the hood to target */
+    @Log
+    private Angle goalPosition = Radians.of(0.0);
+
+    /** The motor that drives the hood */
+    @Log
+    private final TalonFX motor;
+
+    /** A signal containing the angle of the hood */
+    private final StatusSignal<Angle> positionSignal;
+    /** A signal containing the velocity of the hood */
+    private final StatusSignal<AngularVelocity> velocitySignal;
+    /** A signal containing the acceleration of the hood */
+    private final StatusSignal<AngularAcceleration> accelerationSignal;
+    /** A signal containing the applied voltage of the hood */
+    private final StatusSignal<Voltage> voltageSignal;
+
+    /** The controller to request a position */
+    private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,
+            MAX_ACCELERATION).withEnableFOC(true).withUseTimesync(true);
+    /** The controller to set a voltage */
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+
+    /** The tracker for each subsystem's position */
+    private final PositionTracker positionTracker;
+
+    /** The simulation representation of the hood */
+    private final SingleJointedArmSim sim = new SingleJointedArmSim(
+            MOTOR_GEARBOX_REPR,
+            GEAR_RATIO,
+            MOMENT_OF_INERTIA.in(KilogramSquareMeters),
+            ARM_LENGTH.in(Meters),
+            POSITION.MIN.value.in(Radians),
+            POSITION.MAX.value.in(Radians),
+            true,
+            POSITION.ZERO.value.in(Radians));
+
+    /** Initialize the shooter hood */
+    public ShooterHood(PositionTracker positionTracker) {
+        motor = new TalonFX(CAN_ID, CAN_BUS);
+
+        TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
+        if (RobotBase.isReal()) {
+            motorConfig.CurrentLimits
+                    .withStatorCurrentLimit(CURRENT_LIMIT)
+                    .withStatorCurrentLimitEnable(true);
+        }
+        motorConfig.MotorOutput
+                .withInverted(INVERSION);
+        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+
+        motorConfig.Slot0.withKP(kP).withKI(kI).withKD(kD).withKG(kG).withKS(kS).withKV(kV).withKA(kA);
+
+        motor.getConfigurator().apply(motorConfig);
+
+        positionSignal = motor.getPosition();
+        velocitySignal = motor.getVelocity();
+        accelerationSignal = motor.getAcceleration();
+        voltageSignal = motor.getMotorVoltage();
+
+        SignalManager.register(
+                CAN_BUS,
+                positionSignal, velocitySignal, accelerationSignal, voltageSignal);
+
+        this.positionTracker = positionTracker;
+
+        positionTracker.addPositionSupplier("shooterHood", () -> getPosition().in(Radians));
+    }
+
+    /** Update simulation specific stuff */
+    @Override
+    public void simulationPeriodic() {
+        sim.setInputVoltage(motor.getSimState().getMotorVoltage());
+        sim.update(0.020);
+
+        motor.getSimState().setRawRotorPosition(sim.getAngleRads() / (2 * Math.PI) * GEAR_RATIO);
+        motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / (2 * Math.PI) * GEAR_RATIO);
+    }
+
+    @Override
+    public Angle getPosition() {
+        return positionSignal.getValue();
+    }
+
+    @Override
+    public void resetPosition() {
+        motor.setPosition((POSITION.ZERO.value));
+    }
+
+    @Override
+    public void setVoltage(Voltage voltage) {
+        motor.setControl(voltageRequest.withOutput(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12))));
+    }
+
+    @Override
+    public Command moveToCurrentGoalCommand() {
+        return run(() -> {
+            motor.setControl(positionRequest.withPosition(goalPosition));
+        }).withName("shooterHood.moveToCurrentGoal");
+    }
+
+    @Override
+    public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get().value;
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToPosition");
+    }
+
+    @Override
+    public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get();
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
+    }
+
+    @Override
+    public Command movePositionDeltaCommand(Supplier<Angle> delta) {
+        return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get()))
+                .withName("shooterHood.moveToPositionDelta");
+    }
+
+    @Override
+    public Command holdCurrentPositionCommand() {
+        return runOnce(() -> {
+            goalPosition = getPosition();
+        }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.holdCurrentPosition");
+    }
+
+    @Override
+    public Command resetPositionCommand() {
+        return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
+    }
+
+    @Override
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(
+                () -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> setVoltage(Volts.of(0))).withName("shooterHood.setOverridenSpeed");
+    }
+
+    @Override
+    public Command coastMotorsCommand() {
+        return runEnd(() -> {
+            motor.stopMotor();
+            motor.setNeutralMode(NeutralModeValue.Coast);
+        }, () -> {
+            motor.setNeutralMode(NeutralModeValue.Brake);
+
+            goalPosition = getPosition();
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooterHood.coastMotors");
+    }
+
+    /**
+     * A method to return whether the hood is at its target position
+     * 
+     * @return true if yes, false otherwise
+     */
+    @Log
+    public boolean atGoal() {
+        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
+    }
+}
