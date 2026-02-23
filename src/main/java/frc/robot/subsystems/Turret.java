@@ -18,6 +18,7 @@ import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -118,6 +119,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     private final SysIdRoutine sysIdRoutine;
 
     /** The position for the turret to target */
+    @Log
     private Angle goalPosition = Radians.of(0.0);
 
     /** The controller to request a position */
@@ -236,7 +238,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public void setVoltage(Voltage voltage) {
-        motor.setControl(voltageRequest.withOutput(voltage));
+        motor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
     }
 
     @Override
