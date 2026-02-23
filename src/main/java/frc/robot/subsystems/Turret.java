@@ -17,6 +17,8 @@ import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -51,7 +53,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double GEAR_RATIO = 9.0;
 
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 3;
+        public static final int CAN_ID = 8;
         /** THe CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
         /** The current limit of the motor */
@@ -69,7 +71,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
          */
         public static final Distance ARM_LENGTH = Meters.of(0.5);
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(0.0001);
+        public static final Angle TOLERANCE = Degrees.of(10);
 
         /** The S gain for the turret rotation */
         public static final double kS = 0.08;
@@ -85,9 +87,9 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kD = 0.12;
 
         /** The cruise velocity for motion profiling */
-        public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(0.0);
+        public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
         /** The acceleration for motion profiling */
-        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(0.0);
+        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(12);
 
         // // Vision Constants
         // // TODO
@@ -113,8 +115,12 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /** The SysId routine of the turret */
     private final SysIdRoutine sysIdRoutine;
+
+    /** THe position for the turret to target */
+    private Angle goalPosition = Radians.of(0.0);
+
     /** The controller to request a position */
-    private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(Radians.of(0), MAX_VELOCITY,
+    private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,
             MAX_ACCELERATION).withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a voltage */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
@@ -205,13 +211,14 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         sim.setInputVoltage(motor.getSimState().getMotorVoltage());
         sim.update(0.020);
 
-        motor.getSimState().setRawRotorPosition(sim.getAngleRads() / ((2 * Math.PI) * GEAR_RATIO));
-        motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / ((2 * Math.PI) * GEAR_RATIO));
+        motor.getSimState().setRawRotorPosition(sim.getAngleRads() / (2 * Math.PI) * GEAR_RATIO);
+        motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / (2 * Math.PI) * GEAR_RATIO);
     }
 
     @Override
     public Angle getPosition() {
-        return positionSignal.refresh().getValue();
+        // no refresh because SignalManager refreshes it every loop
+        return positionSignal.getValue();
     }
 
     @Override
@@ -227,22 +234,22 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            motor.setControl(positionRequest.withPosition(positionRequest.getPositionMeasure()));
-        });
+            motor.setControl(positionRequest.withPosition(goalPosition));
+        }).withName("turret.moveToCurrentGoal");
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
-        return run(() -> {
-            motor.setControl(positionRequest.withPosition(goalPositionSupplier.get().value));
-        }).until(() -> atGoal());
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get().value;
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("turret.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return run(() -> {
-            motor.setControl(positionRequest.withPosition(goalPositionSupplier.get()));
-        }).until(() -> atGoal());
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get();
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("turret.moveToArbitraryPosition");
     }
 
     // public Command trackVisionTargetCommand() {
@@ -251,26 +258,26 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
-        return moveToArbitraryPositionCommand(() -> delta.get().plus(Rotations.of(positionRequest.Position)));
+        return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get())).withName("turret.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
         return runOnce(() -> {
-            motor.setControl(positionRequest.withPosition(getPosition()));
-        }).andThen(moveToCurrentGoalCommand());
+            goalPosition = getPosition();
+        }).andThen(moveToCurrentGoalCommand()).withName("turret.holdCurrentPosition");
     }
 
     @Override
     public Command resetPositionCommand() {
         return runOnce(() -> {
             resetPosition();
-        });
+        }).withName("turret.resetPosition");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> setVoltage(Volts.of(0)));
+        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> setVoltage(Volts.of(0))).withName("turret.setOverridenSpeed");
     }
 
     @Override
@@ -280,7 +287,9 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             motor.setNeutralMode(NeutralModeValue.Coast);
         }, () -> {
             motor.setNeutralMode(NeutralModeValue.Brake);
-        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+            goalPosition = getPosition();
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("turret.coastMotors");
     }
 
     /**
@@ -290,6 +299,11 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      */
     @Log
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition(), Rotations.of(positionRequest.Position), TOLERANCE);
+        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
+    }
+
+    @Log(groups = "components")
+    public Pose3d getComponentPose() {
+        return new Pose3d(-0.15439183211053 , 0.12445935779643, 0.32385, new Rotation3d(Radians.of(0), Radians.of(0), getPosition()));
     }
 }

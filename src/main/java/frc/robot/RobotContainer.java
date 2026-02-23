@@ -5,7 +5,6 @@
 package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
-import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 
@@ -16,6 +15,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
 
 public class RobotContainer {
@@ -23,9 +23,9 @@ public class RobotContainer {
     Drivetrain drivetrain = new Drivetrain();
     @Log(groups = "subsystems")
     Vision vision = new Vision();
+    @Log(groups = "subsystems")
+    Turret turret = new Turret();
     
-    @Log(groups = "components")
-    private Pose3d shooter = new Pose3d(-0.15439183211053 , 0.12445935779643, 0.32385, new Rotation3d());
     @Log(groups = "components")
     private Pose3d shooterHood = new Pose3d(-0.26375192215133, 0.12451491472789, 0.43833387412632, new Rotation3d());
     @Log(groups = "components")
@@ -55,12 +55,7 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        CommandVirpilJoystick joystick = new CommandVirpilJoystick(0);
-
-        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
-                () -> -joystick.getTwist()));
-
-        joystick.redButton().whileTrue(drivetrain.wheelLockCommand());
+        Controls.configureControls(drivetrain, vision, turret);
     }
 
     public Command getAutonomousCommand() {

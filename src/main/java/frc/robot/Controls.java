@@ -1,17 +1,25 @@
 package frc.robot;
 
-import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.Degrees;
 
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
+
+import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Turret;
+import frc.robot.subsystems.Vision;
 
 public class Controls {
-    public static void configureControls(Turret turret){ {
-        CommandXboxController controller = new CommandXboxController(0);
-        
-        turret.setDefaultCommand(turret.moveToArbitraryPositionCommand(()->Radians.of(-2.0)));
+    public static void configureControls(Drivetrain drivetrain, Vision vision, Turret turret){ {
+        CommandVirpilJoystick joystick = new CommandVirpilJoystick(0);
 
-        controller.a().whileTrue(turret.moveToArbitraryPositionCommand(()->Radians.of(2)));
+        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
+                () -> -joystick.getTwist()));
+
+        joystick.redButton().whileTrue(drivetrain.wheelLockCommand());
+
+        joystick.blackThumbButton().onTrue(turret.movePositionDeltaCommand(() -> Degrees.of(90)));
+
+        joystick.pinkieButton().onTrue(turret.movePositionDeltaCommand(() -> Degrees.of(-90)));
     }
 }
 }
