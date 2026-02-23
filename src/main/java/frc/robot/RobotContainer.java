@@ -4,13 +4,10 @@
 
 package frc.robot;
 
-import java.util.function.Supplier;
-
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -21,9 +18,6 @@ import frc.robot.subsystems.Turret;
 public class RobotContainer {
   @Log(groups = "subsystems")
   Turret turret = new Turret();
-
-  @Log(groups = "components")
-    private Supplier<Pose3d> componentPoses = () -> turret.getArmPose();
 
   public RobotContainer() {
     configureBindings();
