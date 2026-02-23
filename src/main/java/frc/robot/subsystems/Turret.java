@@ -1,0 +1,295 @@
+package frc.robot.subsystems;
+
+import static edu.wpi.first.units.Units.*;
+
+import java.util.function.Supplier;
+
+import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Turret.Constants.POSITION;
+
+import static frc.robot.subsystems.Turret.Constants.*;
+
+/** The rotating turret of the robot */
+@LoggedObject
+public class Turret extends SubsystemBase implements BasePivot<POSITION> {
+    /** The unchanging variables of this mechanism */
+    public static final class Constants {
+        /** The set positions the turret */
+        public static enum POSITION {
+            ZERO(Radians.of(0)),
+            MIN(Radians.of(-1.5 * Math.PI)),
+            MAX(Radians.of(1.5 * Math.PI));
+
+            public final Angle value;
+
+            private POSITION(Angle value) {
+                this.value = value;
+            }
+        }
+
+        /** The gear ratio between the motor and the turret */
+        public static final double GEAR_RATIO = 9.0;
+
+        /** The CAN ID of the motor */
+        public static final int CAN_ID = 3;
+        /** THe CAN bus the motor is on */
+        public static final String CAN_BUS = "canivore";
+        /** The current limit of the motor */
+        public static final Current CURRENT_LIMIT = Amps.of(30);
+        /** The direction the motor should spin with positive voltage */
+        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
+
+        /** A representation of the motor's gearbox */
+        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
+        /** The moment of inertia of the turret spinning */
+        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.1);
+        /**
+         * The distance from the edge of center of rotation to the furthest point on the
+         * shooter
+         */
+        public static final Distance ARM_LENGTH = Meters.of(0.5);
+        /** The acceptable distance from the goal position */
+        public static final Angle TOLERANCE = Degrees.of(0.0001);
+
+        /** The S gain for the turret rotation */
+        public static final double kS = 0.08;
+        /** The V gain for the turret rotation */
+        public static final double kV = 0.18;
+        /** The A gain for the turret rotation */
+        public static final double kA = 0.02;
+        /** The P gain for the turret rotation */
+        public static final double kP = 5.0;
+        /** The I gain for the turret rotation */
+        public static final double kI = 0.0;
+        /** The D gain for the turret rotation */
+        public static final double kD = 0.12;
+
+        /** The cruise velocity for motion profiling */
+        public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(0.0);
+        /** The acceleration for motion profiling */
+        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(0.0);
+
+        // // Vision Constants
+        // // TODO
+        // public static double v0 = 10.0;
+        // public static double vx = 0.0;
+        // public static double vz = 0.0;
+        // public static double x1 = 5.0;
+        // public static double z1 = 5.0;
+    }
+
+    /** The motor that drives the turret */
+    @Log
+    private final TalonFX motor;
+
+    /** A signal containing the angle of the turret */
+    private final StatusSignal<Angle> positionSignal;
+    /** A signal containing the velocity of the turret */
+    private final StatusSignal<AngularVelocity> velocitySignal;
+    /** A signal containing the acceleration of the turret */
+    private final StatusSignal<AngularAcceleration> accelerationSignal;
+    /** A signal containing the applied voltage of the turret */
+    private final StatusSignal<Voltage> voltageSignal;
+
+    /** The SysId routine of the turret */
+    private final SysIdRoutine sysIdRoutine;
+    /** The controller to request a position */
+    private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(Radians.of(0), MAX_VELOCITY,
+            MAX_ACCELERATION).withEnableFOC(true).withUseTimesync(true);
+    /** The controller to set a voltage */
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+
+    /** The simulation representation of the turret */
+    private SingleJointedArmSim sim = new SingleJointedArmSim(
+            MOTOR_GEARBOX_REPR,
+            GEAR_RATIO,
+            MOMENT_OF_INERTIA.in(KilogramSquareMeters),
+            ARM_LENGTH.in(Meters),
+            POSITION.MIN.value.in(Radians),
+            POSITION.MAX.value.in(Radians),
+            false,
+            POSITION.ZERO.value.in(Radians));
+
+    /** Initialize the turret */
+    public Turret() {
+        motor = new TalonFX(CAN_ID, CAN_BUS);
+
+        TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(),
+                new SysIdRoutine.Mechanism(
+                        (Voltage volts) -> setVoltage(volts),
+                        null,
+                        this));
+
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
+
+        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+
+        if (RobotBase.isReal()) {
+            motorConfig.CurrentLimits
+                    .withStatorCurrentLimit(CURRENT_LIMIT.in(Amps))
+                    .withStatorCurrentLimitEnable(true);
+        }
+
+        motorConfig.Slot0.withKS(kS).withKV(kV).withKA(kA).withKP(kP).withKI(kI).withKD(kD);
+
+        motor.getConfigurator().apply(motorConfig);
+
+        positionSignal = motor.getPosition();
+        velocitySignal = motor.getVelocity();
+        accelerationSignal = motor.getAcceleration();
+        voltageSignal = motor.getMotorVoltage();
+
+        SignalManager.register(
+                CAN_BUS,
+                positionSignal, velocitySignal, accelerationSignal, voltageSignal);
+    }
+
+    /**
+     * Turret formula don't worry about it
+     */
+    // public Angle getVisionTargetAngle() {
+    // double v0 = v0;
+    // double vx = vx;
+    // double vz = vz;
+    // double x1 = x1;
+    // double z1 = z1;
+
+    // double d2 = Math.pow(x1, 2) + Math.pow(z1, 2);
+    // double d = Math.sqrt(d2);
+    // double cross = (vx * z1) - (vz * x1);
+
+    // double v_term = Math.pow(v0, 2) - (Math.pow(cross, 2) / d2);
+
+    // // Safety check for imaginary numbers (target moving too fast)
+    // if (v_term < 0)
+    // return getPosition();
+
+    // double v_mag = Math.sqrt(v_term);
+
+    // double y = (v_mag * (z1 / d)) + ((cross * x1) / d2);
+    // double x = (v_mag * (x1 / d)) - ((cross * z1) / d2);
+
+    // return Radians.of(Math.atan2(y, x));
+    // }
+
+    // I AM WORRIED ABOUT IT
+
+    /** Update simulation specific stuff */
+    @Override
+    public void simulationPeriodic() {
+        sim.setInputVoltage(motor.getSimState().getMotorVoltage());
+        sim.update(0.020);
+
+        motor.getSimState().setRawRotorPosition(sim.getAngleRads() / ((2 * Math.PI) * GEAR_RATIO));
+        motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / ((2 * Math.PI) * GEAR_RATIO));
+    }
+
+    @Override
+    public Angle getPosition() {
+        return positionSignal.refresh().getValue();
+    }
+
+    @Override
+    public void resetPosition() {
+        motor.setPosition(POSITION.ZERO.value);
+    }
+
+    @Override
+    public void setVoltage(Voltage voltage) {
+        motor.setControl(voltageRequest.withOutput(voltage));
+    }
+
+    @Override
+    public Command moveToCurrentGoalCommand() {
+        return run(() -> {
+            motor.setControl(positionRequest.withPosition(positionRequest.getPositionMeasure()));
+        });
+    }
+
+    @Override
+    public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
+        return run(() -> {
+            motor.setControl(positionRequest.withPosition(goalPositionSupplier.get().value));
+        }).until(() -> atGoal());
+    }
+
+    @Override
+    public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
+        return run(() -> {
+            motor.setControl(positionRequest.withPosition(goalPositionSupplier.get()));
+        }).until(() -> atGoal());
+    }
+
+    // public Command trackVisionTargetCommand() {
+    // return moveToArbitraryPositionCommand(this::getVisionTargetAngle);
+    // }
+
+    @Override
+    public Command movePositionDeltaCommand(Supplier<Angle> delta) {
+        return moveToArbitraryPositionCommand(() -> delta.get().plus(Rotations.of(positionRequest.Position)));
+    }
+
+    @Override
+    public Command holdCurrentPositionCommand() {
+        return runOnce(() -> {
+            motor.setControl(positionRequest.withPosition(getPosition()));
+        }).andThen(moveToCurrentGoalCommand());
+    }
+
+    @Override
+    public Command resetPositionCommand() {
+        return runOnce(() -> {
+            resetPosition();
+        });
+    }
+
+    @Override
+    public Command setOverridenSpeedCommand(Supplier<Double> speed) {
+        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> setVoltage(Volts.of(0)));
+    }
+
+    @Override
+    public Command coastMotorsCommand() {
+        return runEnd(() -> {
+            motor.stopMotor();
+            motor.setNeutralMode(NeutralModeValue.Coast);
+        }, () -> {
+            motor.setNeutralMode(NeutralModeValue.Brake);
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+    }
+
+    /**
+     * A method to return whether the turret is at its target position
+     * 
+     * @return true if yes, false otherwise
+     */
+    @Log
+    public boolean atGoal() {
+        return EqualsUtil.epsilonEquals(getPosition(), Rotations.of(positionRequest.Position), TOLERANCE);
+    }
+}
