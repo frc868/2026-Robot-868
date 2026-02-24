@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.Shooter.Constants.CAN_BUS;
 import static frc.robot.subsystems.Shooter.Constants.CURRENT_LIMIT;
 import static frc.robot.subsystems.Shooter.Constants.LEFT_CAN_ID;
@@ -44,6 +45,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 @LoggedObject
@@ -79,9 +81,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
 
     }
     @Log
-    private TalonFX shooterLeftMotor; // FIXME leftMotor
+    private TalonFX leftMotor;
     @Log
-    private TalonFX shooterRightMotor; // FIXME rightMotor
+    private TalonFX rightMotor;
     private TalonFXSimState shooterSimStateLeft;
     private TalonFXSimState shooterSimStateRight;
 
@@ -128,21 +130,21 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
         
         shooterMotorConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        shooterLeftMotor = new TalonFX(LEFT_CAN_ID,CAN_BUS);
-        shooterLeftMotor.getConfigurator().apply(shooterMotorConfig);
+        leftMotor = new TalonFX(LEFT_CAN_ID,CAN_BUS);
+        leftMotor.getConfigurator().apply(shooterMotorConfig);
         
         
-        shooterRightMotor = new TalonFX(RIGHT_CAN_ID,CAN_BUS);
-        shooterRightMotor.getConfigurator().apply(shooterMotorConfig);
+        rightMotor = new TalonFX(RIGHT_CAN_ID,CAN_BUS);
+        rightMotor.getConfigurator().apply(shooterMotorConfig);
 
-        shooterRightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
+        rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
 
-        shooterSimStateLeft = new TalonFXSimState(shooterLeftMotor);
-        shooterSimStateRight = new TalonFXSimState(shooterRightMotor);
+        shooterSimStateLeft = new TalonFXSimState(leftMotor);
+        shooterSimStateRight = new TalonFXSimState(rightMotor);
 
-        velocitySignal = shooterLeftMotor.getVelocity();
-        accelerationSignal = shooterLeftMotor.getAcceleration();
-        voltageSignal = shooterLeftMotor.getMotorVoltage();
+        velocitySignal = leftMotor.getVelocity();
+        accelerationSignal = leftMotor.getAcceleration();
+        voltageSignal = leftMotor.getMotorVoltage();
 
         shooterSim = new FlywheelSim(
             LinearSystemId.createFlywheelSystem(
@@ -158,30 +160,41 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
     }
     @Override
     public void setVoltage(Voltage voltage) {
-        shooterLeftMotor.setControl(voltageRequest.withOutput(voltage));
+        leftMotor.setControl(voltageRequest.withOutput(voltage));
     }
     @Override
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
         return run(() ->{
             currentGoalSpeed = goalVelocitySupplier.get();
-            shooterLeftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
+            leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
         }
         );
     }
     
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return run(()->shooterLeftMotor.set(speed.get()));
+        return run(()->leftMotor.set(speed.get()));
     }
     @Override
     public Command coastMotorsCommand() {
-        return Commands.none(); // FIXME please implement this m8
+        return new RunCommand(() -> {
+            // Set motors to coast mode and stop applying voltage
+            leftMotor.setNeutralMode(NeutralModeValue.Coast);
+            rightMotor.setNeutralMode(NeutralModeValue.Coast);
+            setVoltage(Volts.of(0));
+        }, this)
+        .finallyDo(() -> {
+            // Restore brake mode when command ends
+            leftMotor.setNeutralMode(NeutralModeValue.Brake);
+            rightMotor.setNeutralMode(NeutralModeValue.Brake);
+        })
+        .withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming);
     }
 
     @Override
     public void simulationPeriodic() {
         // set the input (the voltage of the motor)
-        shooterSim.setInputVoltage(shooterLeftMotor.getMotorVoltage().getValueAsDouble());
+        shooterSim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
         // update the sim
         shooterSim.update(0.020);
         simSpeed = shooterSim.getAngularVelocityRadPerSec();
