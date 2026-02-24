@@ -268,7 +268,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
-        return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get())).withName("turret.moveToPositionDelta");
+        return moveToArbitraryPositionCommand(() -> goalPosition.plus(delta.get()))
+                .withName("turret.moveToPositionDelta");
     }
 
     @Override
@@ -287,7 +288,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> setVoltage(Volts.of(0))).withName("turret.setOverridenSpeed");
+        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> setVoltage(Volts.of(0)))
+                .withName("turret.setOverridenSpeed");
     }
 
     @Override
@@ -312,8 +314,14 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
     }
 
+    /**
+     * Get the pose of the turret
+     * 
+     * @return the pose
+     */
     @Log(groups = "components")
     public Pose3d getComponentPose() {
-        return new Pose3d(-0.15439183211053 , 0.12445935779643, 0.32385, new Rotation3d(Radians.of(0), Radians.of(0), getPosition()));
+        return new Pose3d(-0.15439183211053, 0.12445935779643, 0.32385,
+                new Rotation3d(Radians.of(0), Radians.of(0), getPosition()));
     }
 }

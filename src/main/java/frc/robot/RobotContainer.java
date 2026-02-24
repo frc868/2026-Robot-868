@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
 
@@ -29,9 +30,9 @@ public class RobotContainer {
     Vision vision = new Vision();
     @Log(groups = "subsystems")
     Turret turret = new Turret(positionTracker);
+    @Log(groups = "subsystems")
+    ShooterHood shooterHood = new ShooterHood(positionTracker);
     
-    @Log(groups = "components")
-    private Pose3d shooterHood = new Pose3d(-0.26375192215133, 0.12451491472789, 0.43833387412632, new Rotation3d());
     @Log(groups = "components")
     private Pose3d intake = new Pose3d(0.3415501645, -0.00974660326693, 0.27139436637091, new Rotation3d());
     @Log(groups = "components")
@@ -59,7 +60,7 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        Controls.configureControls(drivetrain, vision, turret);
+        Controls.configureControls(drivetrain, vision, turret, shooterHood);
     }
 
     public Command getAutonomousCommand() {

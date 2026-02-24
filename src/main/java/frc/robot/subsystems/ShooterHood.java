@@ -27,6 +27,9 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
@@ -40,6 +43,7 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 
 /** The adjusting hood of the robot's shooter */
 @LoggedObject
@@ -148,6 +152,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                     .withStatorCurrentLimit(CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
+
         motorConfig.MotorOutput
                 .withInverted(INVERSION);
         motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
@@ -261,5 +266,18 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     @Log
     public boolean atGoal() {
         return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
+    }
+
+    /**
+     * Get the pose of the hood
+     * 
+     * @return the pose
+     */
+    @Log(groups = "components")
+    public Pose3d getComponentPose() {
+        return new Pose3d(-0.15439183211053, 0.12445935779643, 0.32385,
+                new Rotation3d(0, 0, positionTracker.getPosition("turret")))
+                .transformBy(new Transform3d(-0.10936124320449, 0.0, 0.11448387412632,
+                        new Rotation3d(Radians.zero(), getPosition(), Radians.zero())));
     }
 }
