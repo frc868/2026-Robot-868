@@ -4,10 +4,11 @@ import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
-import static frc.robot.subsystems.Shooter.Constants.SHOOTER_CURRENT_LIMIT;
-import static frc.robot.subsystems.Shooter.Constants.SHOOTER_ID_LEFT;
-import static frc.robot.subsystems.Shooter.Constants.SHOOTER_ID_RIGHT;
-import static frc.robot.subsystems.Shooter.Constants.SHOOTER_INVERSION;
+import static frc.robot.subsystems.Shooter.Constants.CAN_BUS;
+import static frc.robot.subsystems.Shooter.Constants.CURRENT_LIMIT;
+import static frc.robot.subsystems.Shooter.Constants.LEFT_CAN_ID;
+import static frc.robot.subsystems.Shooter.Constants.RIGHT_CAN_ID;
+import static frc.robot.subsystems.Shooter.Constants.INVERSION;
 import static frc.robot.subsystems.Shooter.Constants.kA;
 import static frc.robot.subsystems.Shooter.Constants.kD;
 import static frc.robot.subsystems.Shooter.Constants.kI;
@@ -50,15 +51,16 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
 
     public static final class Constants{
         
-        public static final int SHOOTER_ID_LEFT = 0; // FIXME rename LEFT_CAN_ID
-        public static final int SHOOTER_ID_RIGHT = 1; // FIXME rename RIGHT_CAN_ID
+        public static final int LEFT_CAN_ID = 0;
+        public static final int RIGHT_CAN_ID = 1;
+        public static final String CAN_BUS = "canivore";
 
         
-        public static final InvertedValue SHOOTER_INVERSION = InvertedValue.Clockwise_Positive; // FIXME inversion
+        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
         public static final double ENCODER_ROTATIONS_TO_RADIANS = 2.5;
 
-        public static final Current SHOOTER_CURRENT_LIMIT = Amps.of(30); // FIXME rename CURRENT_LIMIT
+        public static final Current CURRENT_LIMIT = Amps.of(30);
 
         public static final DCMotor GEAR_BOX = DCMotor.getKrakenX60Foc(2);
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.005);
@@ -83,14 +85,14 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
     private TalonFXSimState shooterSimStateLeft;
     private TalonFXSimState shooterSimStateRight;
 
-    private final VoltageOut voltageOut = new VoltageOut(0.0).withEnableFOC(true); // FIXME rename voltageRequest
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true); 
 
     
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<AngularAcceleration> accelerationSignal;
     private final StatusSignal<Voltage> voltageSignal;
 
-    private final MotionMagicVelocityVoltage shooterControl = new MotionMagicVelocityVoltage(0).withEnableFOC(true); // FIXME rename velocityRequest
+    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true);
     
     @Log
     private AngularVelocity currentGoalSpeed = RadiansPerSecond.of(0);
@@ -103,12 +105,12 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
 
         shooterMotorConfig.MotorOutput
         .withNeutralMode(NeutralModeValue.Coast)
-        .withInverted(SHOOTER_INVERSION);
+        .withInverted(INVERSION);
 
         shooterMotorConfig.Feedback.withSensorToMechanismRatio(Constants.ENCODER_ROTATIONS_TO_RADIANS);
 
         shooterMotorConfig.CurrentLimits
-            .withStatorCurrentLimit(SHOOTER_CURRENT_LIMIT.in(Amps))
+            .withStatorCurrentLimit(CURRENT_LIMIT.in(Amps))
             .withStatorCurrentLimitEnable(true);
         
         if(RobotBase.isSimulation()){
@@ -126,14 +128,14 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
         
         shooterMotorConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        shooterLeftMotor = new TalonFX(SHOOTER_ID_LEFT,"canivore"); // FIXME please make CAN_BUS a constant
+        shooterLeftMotor = new TalonFX(LEFT_CAN_ID,CAN_BUS);
         shooterLeftMotor.getConfigurator().apply(shooterMotorConfig);
         
         
-        shooterRightMotor = new TalonFX(SHOOTER_ID_RIGHT,"canivore"); // FIXME please make CAN_BUS a constant
+        shooterRightMotor = new TalonFX(RIGHT_CAN_ID,CAN_BUS);
         shooterRightMotor.getConfigurator().apply(shooterMotorConfig);
 
-        shooterRightMotor.setControl(new Follower(SHOOTER_ID_LEFT, MotorAlignmentValue.Opposed));
+        shooterRightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
 
         shooterSimStateLeft = new TalonFXSimState(shooterLeftMotor);
         shooterSimStateRight = new TalonFXSimState(shooterRightMotor);
@@ -156,13 +158,13 @@ public class Shooter extends SubsystemBase implements BaseFlywheel{
     }
     @Override
     public void setVoltage(Voltage voltage) {
-        shooterLeftMotor.setControl(voltageOut.withOutput(voltage));
+        shooterLeftMotor.setControl(voltageRequest.withOutput(voltage));
     }
     @Override
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
         return run(() ->{
             currentGoalSpeed = goalVelocitySupplier.get();
-            shooterLeftMotor.setControl(shooterControl.withVelocity(goalVelocitySupplier.get()));
+            shooterLeftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
         }
         );
     }
