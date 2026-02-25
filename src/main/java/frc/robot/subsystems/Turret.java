@@ -52,7 +52,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 9.0;
+        public static final double GEAR_RATIO = 9 / 1;
 
         /** The CAN ID of the motor */
         public static final int CAN_ID = 8;
@@ -66,32 +66,32 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         /** A representation of the motor's gearbox */
         public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
         /** The moment of inertia of the turret spinning */
-        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.1);
+        public static final Mass MASS = Pounds.of(8.107);
         /**
          * The distance from the edge of center of rotation to the furthest point on the
          * shooter
          */
-        public static final Distance ARM_LENGTH = Meters.of(0.5);
+        public static final Distance ARM_LENGTH = Meters.of(0.15);
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(10);
+        public static final Angle TOLERANCE = Degrees.of(1);
 
         /** The S gain for the turret rotation */
-        public static final double kS = 0.08;
+        public static final double kS = 0.0;
         /** The V gain for the turret rotation */
-        public static final double kV = 0.18;
+        public static final double kV = 0.12;
         /** The A gain for the turret rotation */
-        public static final double kA = 0.02;
+        public static final double kA = 0.015;
         /** The P gain for the turret rotation */
-        public static final double kP = 5.0;
+        public static final double kP = 65.0;
         /** The I gain for the turret rotation */
         public static final double kI = 0.0;
         /** The D gain for the turret rotation */
-        public static final double kD = 0.12;
+        public static final double kD = 2.5;
 
         /** The cruise velocity for motion profiling */
-        public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
+        public static final AngularVelocity MAX_VELOCITY = DegreesPerSecond.of(360);
         /** The acceleration for motion profiling */
-        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(12);
+        public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(10000);
 
         // // Vision Constants
         // // TODO
@@ -132,7 +132,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     private final SingleJointedArmSim sim = new SingleJointedArmSim(
             MOTOR_GEARBOX_REPR,
             GEAR_RATIO,
-            MOMENT_OF_INERTIA.in(KilogramSquareMeters),
+            SingleJointedArmSim.estimateMOI(ARM_LENGTH.in(Meters), MASS.in(Kilograms)),
             ARM_LENGTH.in(Meters),
             POSITION.MIN.value.in(Radians),
             POSITION.MAX.value.in(Radians),
@@ -183,6 +183,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         this.positionTracker = positionTracker;
 
         positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
+
+        System.out.println("MOI: " + SingleJointedArmSim.estimateMOI(ARM_LENGTH.in(Meters), MASS.in(Kilograms)));
     }
 
     /**
