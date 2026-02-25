@@ -1,21 +1,7 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.KilogramSquareMeters;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-import static frc.robot.subsystems.Shooter.Constants.CAN_BUS;
-import static frc.robot.subsystems.Shooter.Constants.CURRENT_LIMIT;
-import static frc.robot.subsystems.Shooter.Constants.LEFT_CAN_ID;
-import static frc.robot.subsystems.Shooter.Constants.RIGHT_CAN_ID;
-import static frc.robot.subsystems.Shooter.Constants.INVERSION;
-import static frc.robot.subsystems.Shooter.Constants.kA;
-import static frc.robot.subsystems.Shooter.Constants.kD;
-import static frc.robot.subsystems.Shooter.Constants.kI;
-import static frc.robot.subsystems.Shooter.Constants.kP;
-import static frc.robot.subsystems.Shooter.Constants.kS;
-import static frc.robot.subsystems.Shooter.Constants.kV;
+import static edu.wpi.first.units.Units.*;
+import static frc.robot.subsystems.Shooter.Constants.*;
 
 import java.util.function.Supplier;
 
@@ -28,185 +14,192 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.AngularAccelerationUnit;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.MomentOfInertia;
+import edu.wpi.first.units.measure.Velocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.RunCommand;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+/** The flywheel shooter of the robot */
 @LoggedObject
-public class Shooter extends SubsystemBase implements BaseFlywheel{
-
-    public static final class Constants{
-        
-        public static final int LEFT_CAN_ID = 0;
-        public static final int RIGHT_CAN_ID = 1;
+public class Shooter extends SubsystemBase implements BaseFlywheel {
+    /** The unchanging variables of this mechanism */
+    public static final class Constants {
+        /** The CAN ID of the left motor */
+        public static final int LEFT_CAN_ID = 20;
+        /** The CAN ID of the right motor */
+        public static final int RIGHT_CAN_ID = 21;
+        /** THe CAN bus the motors are on */
         public static final String CAN_BUS = "canivore";
 
-        
+        /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+        /** The gear ratio between the motor and the flywheel */
+        public static final double GEAR_RATIO = 5 / 2;
 
-        public static final double ENCODER_ROTATIONS_TO_RADIANS = 2.5;
+        /** The current limit of the motors */
+        public static final Current CURRENT_LIMIT = Amps.of(40);
 
-        public static final Current CURRENT_LIMIT = Amps.of(30);
+        /** A representation of the motor's gearbox */
+        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(2);
+        /** The moment of inertia of the flywheel */
+        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
 
-        public static final DCMotor GEAR_BOX = DCMotor.getKrakenX60Foc(2);
-        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.005);
+        /** The S gain for the flywheel spinning */
+        public static final double kS = 0.02;
+        /** The V gain for the flywheel spinning */
+        public static final double kV = 0.115;
+        /** The A gain for the flywheel spinning */
+        public static final double kA = 0.004;
+        /** The P gain for the flywheel spinning */
+        public static final double kP = 0.18;
+        /** The I gain for the flywheel spinning */
+        public static final double kI = 0.0;
+        /** The D gain for the flywheel spinning */
+        public static final double kD = 0.0025;
 
-
-        public static final double kS = 0.2; // TODO
-        public static final double kV = 0.12; // TODO
-        public static final double kA = 0.01; // TODO
-        public static final double kP = 0.1; // TODO
-        public static final double kI = 0.0; // TODO
-        public static final double kD = 0.0; // TODO
-
+        /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(300);
-        public static final double MAX_JERK = 300;
-
-
+        /** The jerk for motion profiling */
+        public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second).of(12);
     }
+
+    /** The left motor that drives the flywheel */
     @Log
     private TalonFX leftMotor;
+    /** The right motor that drives the flywheel */
     @Log
     private TalonFX rightMotor;
-    private TalonFXSimState shooterSimStateLeft;
-    private TalonFXSimState shooterSimStateRight;
 
-    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true); 
-
-    
+    /** A signal containing the velocity of the flywheel */
     private final StatusSignal<AngularVelocity> velocitySignal;
+    /** A signal containing the acceleration of the flywheel */
     private final StatusSignal<AngularAcceleration> accelerationSignal;
+    /** A signal containing the applied voltage of the flywheel */
     private final StatusSignal<Voltage> voltageSignal;
 
-    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true);
+    /** The controller to request a position */
+    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
+            .withUseTimesync(true);
+    /** The controller to set a voltage */
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
     
+
+    /** The velocity for the flywheel to target */
     @Log
-    private AngularVelocity currentGoalSpeed = RadiansPerSecond.of(0);
-    private FlywheelSim shooterSim;
-    @Log 
-    private double simSpeed = 0.0;
+    private AngularVelocity goalVelocity = RadiansPerSecond.of(0);
 
-    public Shooter(){
-        TalonFXConfiguration shooterMotorConfig = new TalonFXConfiguration();
+    /** The simulation representation of the flywheel */
+    private FlywheelSim sim = new FlywheelSim(
+            LinearSystemId.createFlywheelSystem(
+                    MOTOR_GEARBOX_REPR,
+                    MOMENT_OF_INERTIA.in(KilogramSquareMeters),
+                    GEAR_RATIO),
+            MOTOR_GEARBOX_REPR);
 
-        shooterMotorConfig.MotorOutput
-        .withNeutralMode(NeutralModeValue.Coast)
-        .withInverted(INVERSION);
+    /** Initialize the flywheel */
+    public Shooter() {
+        TalonFXConfiguration motorsConfig = new TalonFXConfiguration();
 
-        shooterMotorConfig.Feedback.withSensorToMechanismRatio(Constants.ENCODER_ROTATIONS_TO_RADIANS);
+        motorsConfig.MotorOutput
+                .withNeutralMode(NeutralModeValue.Coast)
+                .withInverted(INVERSION);
 
-        shooterMotorConfig.CurrentLimits
-            .withStatorCurrentLimit(CURRENT_LIMIT.in(Amps))
-            .withStatorCurrentLimitEnable(true);
-        
-        if(RobotBase.isSimulation()){
-            shooterMotorConfig.CurrentLimits
-            .withStatorCurrentLimitEnable(false)
-            .withSupplyCurrentLimitEnable(false);
+        motorsConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+
+        if (RobotBase.isReal()) {
+            motorsConfig.CurrentLimits
+                    .withStatorCurrentLimit(CURRENT_LIMIT.in(Amps))
+                    .withStatorCurrentLimitEnable(true);
         }
 
-        shooterMotorConfig.Slot0
-        .withKS(kS).withKV(kV).withKA(kA)
-        .withKP(kP).withKI(kI).withKD(kD);
-        shooterMotorConfig.MotionMagic
-        .withMotionMagicAcceleration(Constants.MAX_ACCELERATION)
-        .withMotionMagicJerk(Constants.MAX_JERK); 
-        
-        shooterMotorConfig.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
+        motorsConfig.Slot0.withKS(kS).withKV(kV).withKA(kA).withKP(kP).withKI(kI).withKD(kD);
 
-        leftMotor = new TalonFX(LEFT_CAN_ID,CAN_BUS);
-        leftMotor.getConfigurator().apply(shooterMotorConfig);
-        
-        
-        rightMotor = new TalonFX(RIGHT_CAN_ID,CAN_BUS);
-        rightMotor.getConfigurator().apply(shooterMotorConfig);
+        motorsConfig.MotionMagic
+                .withMotionMagicAcceleration(MAX_ACCELERATION)
+                .withMotionMagicJerk(MAX_JERK);
+
+        leftMotor = new TalonFX(LEFT_CAN_ID, CAN_BUS);
+        leftMotor.getConfigurator().apply(motorsConfig);
+
+        rightMotor = new TalonFX(RIGHT_CAN_ID, CAN_BUS);
+        rightMotor.getConfigurator().apply(motorsConfig);
 
         rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
-
-        shooterSimStateLeft = new TalonFXSimState(leftMotor);
-        shooterSimStateRight = new TalonFXSimState(rightMotor);
 
         velocitySignal = leftMotor.getVelocity();
         accelerationSignal = leftMotor.getAcceleration();
         voltageSignal = leftMotor.getMotorVoltage();
+    }
 
-        shooterSim = new FlywheelSim(
-            LinearSystemId.createFlywheelSystem(
-                Constants.GEAR_BOX,
-                Constants.MOMENT_OF_INERTIA.in(KilogramSquareMeters),
-                Constants.ENCODER_ROTATIONS_TO_RADIANS),
-            Constants.GEAR_BOX);
+    /** Update simulation specific stuff */
+    @Override
+    public void simulationPeriodic() {
+        // set the input (the voltage of the motor)
+        sim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
+        // update the sim
+        sim.update(0.020);
+
+        leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+        rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+
+        leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
+        rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
     }
 
     @Override
     public AngularVelocity getVelocity() {
         return velocitySignal.getValue();
     }
+
     @Override
     public void setVoltage(Voltage voltage) {
         leftMotor.setControl(voltageRequest.withOutput(voltage));
     }
+
     @Override
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
-        return run(() ->{
-            currentGoalSpeed = goalVelocitySupplier.get();
+        return run(() -> {
+            goalVelocity = goalVelocitySupplier.get();
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
-        }
-        );
+        });
     }
-    
+
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return run(()->leftMotor.set(speed.get()));
+        return run(() -> setVoltage(Volts.of(speed.get() * 12.0)));
     }
+
     @Override
     public Command coastMotorsCommand() {
-        return new RunCommand(() -> {
-            // Set motors to coast mode and stop applying voltage
+        return runEnd(() -> {
+            leftMotor.stopMotor();
             leftMotor.setNeutralMode(NeutralModeValue.Coast);
+            rightMotor.stopMotor();
             rightMotor.setNeutralMode(NeutralModeValue.Coast);
-            setVoltage(Volts.of(0));
-        }, this)
-        .finallyDo(() -> {
-            // Restore brake mode when command ends
+        }, () -> {
             leftMotor.setNeutralMode(NeutralModeValue.Brake);
             rightMotor.setNeutralMode(NeutralModeValue.Brake);
-        })
-        .withInterruptBehavior(Command.InterruptionBehavior.kCancelIncoming);
+
+            goalVelocity = getVelocity();
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooter.coastMotors");
     }
 
-    @Override
-    public void simulationPeriodic() {
-        // set the input (the voltage of the motor)
-        shooterSim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
-        // update the sim
-        shooterSim.update(0.020);
-        simSpeed = shooterSim.getAngularVelocityRadPerSec();
-
-        shooterSimStateLeft.setRotorVelocity(RadiansPerSecond.of(shooterSim.getAngularVelocityRadPerSec()*-Constants.ENCODER_ROTATIONS_TO_RADIANS));
-        shooterSimStateRight.setRotorVelocity(RadiansPerSecond.of(shooterSim.getAngularVelocityRadPerSec()*-Constants.ENCODER_ROTATIONS_TO_RADIANS));
-        shooterSimStateLeft.setRotorAcceleration(RadiansPerSecondPerSecond.of(shooterSim.getAngularAcceleration().in(RadiansPerSecondPerSecond)*-Constants.ENCODER_ROTATIONS_TO_RADIANS));
-        shooterSimStateRight.setRotorAcceleration(RadiansPerSecondPerSecond.of(shooterSim.getAngularAcceleration().in(RadiansPerSecondPerSecond)*-Constants.ENCODER_ROTATIONS_TO_RADIANS));
+    @Log
+    public double getShooterVelocity() {
+        return velocitySignal.getValue().in(RadiansPerSecond);
     }
-
 }
-
-// FIXME please generally add javadocs to every class, method, and variable EXCEPT those overriden from houndutil
-
-// FIXME before submitting your PR please right click and select "Format Document"
