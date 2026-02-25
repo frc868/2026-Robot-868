@@ -198,6 +198,11 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooter.coastMotors");
     }
 
+    /**
+     * Get the velocity of the flywheel
+     * 
+     * @return the velocity in rad/s
+     */
     @Log
     public double getShooterVelocity() {
         return velocitySignal.getValue().in(RadiansPerSecond);
