@@ -18,6 +18,7 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.AngularAccelerationUnit;
@@ -167,7 +168,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     @Override
     public void setVoltage(Voltage voltage) {
-        leftMotor.setControl(voltageRequest.withOutput(voltage));
+        leftMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
     }
 
     @Override
