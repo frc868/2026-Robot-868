@@ -10,7 +10,7 @@ import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
 
 public class Controls {
-    public static void configureControls(Drivetrain drivetrain, Vision vision, Turret turret, ShooterHood shooterHood){ {
+    public static void configureControls(Drivetrain drivetrain, Vision vision, Turret turret, ShooterHood shooterHood) {
         CommandVirpilJoystick joystick = new CommandVirpilJoystick(0);
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
@@ -22,9 +22,13 @@ public class Controls {
 
         joystick.pinkieButton().onTrue(turret.movePositionDeltaCommand(() -> Degrees.of(-90)));
 
-        joystick.triggerSoftPress().onTrue(shooterHood.movePositionDeltaCommand(() -> Degrees.of(10)));
+        joystick.triggerSoftPress().onTrue(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.MAX));
 
-        joystick.triggerHardPress().onTrue(shooterHood.movePositionDeltaCommand(() -> Degrees.of(-10)));
+        joystick.triggerHardPress().onTrue(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.MIN));
+
+        joystick.flipTriggerOut().onTrue(
+                shooterHood.resetPositionCommand().ignoringDisable(true)
+                .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)
+                .alongWith(turret.resetPositionCommand().ignoringDisable(true))));
     }
-}
 }

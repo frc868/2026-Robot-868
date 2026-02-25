@@ -1,13 +1,6 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.KilogramSquareMeters;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Radians;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Volts;
+import static edu.wpi.first.units.Units.*;
 import static frc.robot.subsystems.ShooterHood.Constants.*;
 
 import java.util.function.Supplier;
@@ -31,30 +24,23 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.MomentOfInertia;
-import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 
 /** The adjusting hood of the robot's shooter */
 @LoggedObject
 public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     /** The unchanging variables of this mechanism */
     public static final class Constants {
-        /** The set positions the hood */
+        /** The set positions of the hood */
         public static enum POSITION {
-            ZERO(Radians.of(0.0)),
-            MIN(Radians.of(0.0)),
-            MAX(Radians.of(Math.PI / 2));
+            ZERO(Degrees.of(14.0)),
+            MIN(Degrees.of(14.0)),
+            MAX(Degrees.of(38.0));
 
             public final Angle value;
 
@@ -69,7 +55,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         /** The gear ratio between the motor and the hood */
         public static final double GEAR_RATIO = 49 / 4;
         /** The direction the motor should spin with positive voltage */
-        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The CAN ID of the motor */
         public static final int CAN_ID = 22;
@@ -77,18 +63,18 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final String CAN_BUS = "canivore";
 
         public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44Foc(1);
-        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(.01);
-        public static final Distance ARM_LENGTH = Meters.of(.25);
+        public static final Mass MASS = Pounds.of(2.0);
+        public static final Distance ARM_LENGTH = Meters.of(.2);
 
         /** The P gain for the hood adjusting */
-        public static final double kP = 35.0;
+        public static final double kP = 18.0;
         /** The I gain for the hood adjusting */
         public static final double kI = 0.0;
         /** The D gain for the hood adjusting */
-        public static final double kD = 2.0;
+        public static final double kD = 1.0;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = 0.55;
+        public static final double kG = 0.2;
         /** The S gain for the hood adjusting */
         public static final double kS = 0.05;
         /** The V gain for the hood adjusting */
@@ -97,7 +83,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kA = 0.08;
 
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(1.0);
+        public static final Angle TOLERANCE = Degrees.of(3.0);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
         /** The acceleration for motion profiling */
@@ -106,7 +92,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     /** The position for the hood to target */
     @Log
-    private Angle goalPosition = Radians.of(0.0);
+    private Angle goalPosition = POSITION.ZERO.value;
 
     /** The motor that drives the hood */
     @Log
@@ -134,7 +120,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     private final SingleJointedArmSim sim = new SingleJointedArmSim(
             MOTOR_GEARBOX_REPR,
             GEAR_RATIO,
-            MOMENT_OF_INERTIA.in(KilogramSquareMeters),
+            SingleJointedArmSim.estimateMOI(ARM_LENGTH.in(Meters), MASS.in(Kilograms)),
             ARM_LENGTH.in(Meters),
             POSITION.MIN.value.in(Radians),
             POSITION.MAX.value.in(Radians),
@@ -153,8 +139,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                     .withStatorCurrentLimitEnable(true);
         }
 
-        motorConfig.MotorOutput
-                .withInverted(INVERSION);
+        motorConfig.MotorOutput.withInverted(INVERSION);
         motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
 
         motorConfig.Slot0.withKP(kP).withKI(kI).withKD(kD).withKG(kG).withKS(kS).withKV(kV).withKA(kA);
@@ -185,6 +170,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / (2 * Math.PI) * GEAR_RATIO);
     }
 
+    @Log
     @Override
     public Angle getPosition() {
         return positionSignal.getValue();
@@ -278,6 +264,6 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         return new Pose3d(-0.15439183211053, 0.12445935779643, 0.32385,
                 new Rotation3d(0, 0, positionTracker.getPosition("turret")))
                 .transformBy(new Transform3d(-0.10936124320449, 0.0, 0.11448387412632,
-                        new Rotation3d(Radians.zero(), getPosition(), Radians.zero())));
+                        new Rotation3d(Radians.zero(), getPosition().unaryMinus(), Radians.zero())));
     }
 }
