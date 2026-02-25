@@ -103,16 +103,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         }
 
         /** The P gain to use when translating along a trajectory */
-        public static final double PATH_FOLLOWING_TRANSLATION_kP = 0.0; // TODO
+        public static final double PATH_FOLLOWING_TRANSLATION_kP = 8.5;
         /** The P gain to use when rotating along a trajectory */
-        public static final double PATH_FOLLOWING_ROTATION_kP = 0.0; // TODO
+        public static final double PATH_FOLLOWING_ROTATION_kP = 8.0;
 
         /** The P gain for rotating the robot as a whole */
-        public static final double THETA_kP = 8; // TODO
+        public static final double THETA_kP = 8;
         /** The I gain for rotating the robot as a whole */
-        public static final double THETA_kI = 0; // TODO
+        public static final double THETA_kI = 0;
         /** The D gain for rotating the robot as a whole */
-        public static final double THETA_kD = 0.5; // TODO
+        public static final double THETA_kD = 0.5;
         /** The maximum velocity of the robot robot as a whole */
         public static final AngularVelocity THETA_MAX_VELOCITY = RadiansPerSecond.of(10.0); // TODO
         /** The maxmimum acceleration of the robot robot as a whole */
@@ -141,11 +141,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The mass of the robot as a whole (bumpers, battery, everything) */
         public static final Mass ROBOT_MASS = Pounds.of(148.0); // TODO
         /** The moment of inertia of the robot as a whole (bumpers, battery, everything) */
-        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(0.0); // TODO
+        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(5.5); // TODO
         /** The radius of a swerve module's wheel */
         public static final Distance WHEEL_RADIUS = Inches.of(4.0);
         /** The coefficient of friction of the drive wheel on the playing field */
-        public static final double WHEEL_COF = 0.0; // TODO
+        public static final double WHEEL_COF = 1.3; // TODO
 
         /** The constants for the swerve module at the front left corner of the bot */
         public static final class FRONT_LEFT {
