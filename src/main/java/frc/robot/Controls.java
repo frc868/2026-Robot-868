@@ -28,7 +28,7 @@ public class Controls {
 
         joystick.flipTriggerOut().onTrue(
                 shooterHood.resetPositionCommand().ignoringDisable(true)
-                .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)
-                .alongWith(turret.resetPositionCommand().ignoringDisable(true))));
+                /*.alongWith(drivetrain.resetGyroCommand().ignoringDisable(true))*/
+                .alongWith(turret.resetPositionCommand().ignoringDisable(true)));
     }
 }
