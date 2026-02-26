@@ -1,7 +1,11 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.*;
+import static frc.robot.subsystems.Spindex.Constants.*;
+
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -9,109 +13,177 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.motorcontrol.Talon; // FIXME remove unused imports
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.AngularAccelerationUnit;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.MomentOfInertia;
+import edu.wpi.first.units.measure.Velocity;
+import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-import frc.robot.subsystems.Spindex.Constants.FeedForward;
-import frc.robot.subsystems.Spindex.Constants.PID;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-
+/** The flywheel spindexer of the robot */
+@LoggedObject
 public class Spindex extends SubsystemBase implements BaseFlywheel {
+    /** The unchanging variables of this mechanism */
     public static final class Constants {
-        public static final double CURRENT_LIMIT = 40; // FIXME should be Current, not double
-        public static final boolean STATOR_CURRENT_LIMIT_ENABLED = true; // FIXME shouldn't be a constant and should simply be set to true in config
-        public static final double GEAR_RATIO = 1.0;
-        public static final double INPUT_TO_RADIANS = GEAR_RATIO * 2 * Math.PI; // FIXME rename ENCODER_ROTATIONS_TO_RADIANS
-        public static final InvertedValue MOTOR_INVERSION = InvertedValue.Clockwise_Positive; // FIXME rename INVERSION
-        public static final double TOLERANCE = 0.0; // FIXME should be AngularVelocity, not double
-        public static final int CANID = 0; // FIXME rename CAN_ID
+        /** The CAN ID of the motor */
+        public static final int CAN_ID = 20;
+        /** THe CAN bus the motor is on */
+        public static final String CAN_BUS = "canivore";
 
-        public static final class PID { // FIXME please put motion control gains in constants rather than in their own subclass
-            public static final double kP = 0.0; // TODO
-            public static final double kI = 0.0; // TODO
-            public static final double kD = 0.0; // TODO
-        }
+        /** The direction the motor should spin with positive voltage */
+        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+        /** The gear ratio between the motor and the flywheel */
+        public static final double GEAR_RATIO = 5 / 2;
 
-        public static final class FeedForward {
-            public static final double kG = 0.0; // TODO
-            public static final double kS = 0.0; // TODO
-            public static final double kV = 0.0; // TODO
-            public static final double kA = 0.0; // TODO
-        }
+        /** The current limit of the motors */
+        public static final Current CURRENT_LIMIT = Amps.of(40);
 
+        /** A representation of the motor's gearbox */
+        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
+        /** The moment of inertia of the flywheel */
+        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
+
+        /** The S gain for the flywheel spinning */
+        public static final double kS = 0.02;
+        /** The V gain for the flywheel spinning */
+        public static final double kV = 0.115;
+        /** The A gain for the flywheel spinning */
+        public static final double kA = 0.004;
+        /** The P gain for the flywheel spinning */
+        public static final double kP = 0.18;
+        /** The I gain for the flywheel spinning */
+        public static final double kI = 0.0;
+        /** The D gain for the flywheel spinning */
+        public static final double kD = 0.0025;
+
+        /** The acceleration for motion profiling */
+        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(300);
+        /** The jerk for motion profiling */
+        public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second).of(12);
     }
 
-    private final TalonFX spindexMotor; // FIXME rename to motor
-    private final TalonFXConfiguration spindexConfig; // FIXME rename motorConfig
-    private final MotionMagicVelocityVoltage motionMagicVelocityVoltage = new MotionMagicVelocityVoltage(0).withEnableFOC(true); // FIXME rename velocityRequest
-    private final VoltageOut voltageOut = new VoltageOut(0).withEnableFOC(true); // FIXME rename voltageRequest
-
-    public Spindex(){
-        spindexMotor = new TalonFX(Constants.CANID);
-        spindexConfig = new TalonFXConfiguration();
-        spindexConfig.CurrentLimits
-            .withStatorCurrentLimit(Constants.CURRENT_LIMIT)
-            .withStatorCurrentLimitEnable(Constants.STATOR_CURRENT_LIMIT_ENABLED);
-        spindexConfig.MotorOutput
-            .withInverted(Constants.MOTOR_INVERSION);
-        spindexConfig.Feedback.withSensorToMechanismRatio(Constants.INPUT_TO_RADIANS);
-
-        spindexConfig.Slot0
-            .withKP(PID.kP)
-            .withKI(PID.kI)
-            .withKD(PID.kD)
-            .withKG(FeedForward.kG)
-            .withKS(FeedForward.kS)
-            .withKV(FeedForward.kV)
-            .withKA(FeedForward.kA);
-
-        spindexMotor.getConfigurator().apply(spindexConfig);
-    }
+    /** The motor that drives the flywheel */
+    @Log
+    private final TalonFX motor;
     
-    @Override // FIXME update houndutil and fix this method's return type
-    public double getVelocity() {
-        return spindexMotor.getVelocity().getValueAsDouble();
+    /** The controller to request a position */
+    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
+            .withUseTimesync(true);
+    /** The controller to set a voltage */
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
+
+    /** A signal containing the velocity of the flywheel */
+    private final StatusSignal<AngularVelocity> velocitySignal;
+    /** A signal containing the acceleration of the flywheel */
+    private final StatusSignal<AngularAcceleration> accelerationSignal;
+    /** A signal containing the applied voltage of the flywheel */
+    private final StatusSignal<Voltage> voltageSignal;
+
+    /** The velocity for the flywheel to target */
+    @Log
+    private AngularVelocity goalVelocity = RadiansPerSecond.of(0);
+
+    /** The simulation representation of the flywheel */
+    private FlywheelSim sim = new FlywheelSim(
+            LinearSystemId.createFlywheelSystem(
+                    MOTOR_GEARBOX_REPR,
+                    MOMENT_OF_INERTIA.in(KilogramSquareMeters),
+                    GEAR_RATIO),
+            MOTOR_GEARBOX_REPR);
+
+    /** Initialize the flywheel */
+    public Spindex() {
+        motor = new TalonFX(CAN_ID);
+        TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
+        if(RobotBase.isReal()) {
+            motorConfig.CurrentLimits
+                .withStatorCurrentLimit(CURRENT_LIMIT)
+                .withStatorCurrentLimitEnable(true);
+        }
+        
+        motorConfig.MotorOutput
+                .withInverted(INVERSION);
+
+        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+
+        motorConfig.Slot0.withKP(kP).withKI(kI).withKD(kD).withKS(kS).withKV(kV).withKA(kA);
+
+        motor.getConfigurator().apply(motorConfig);
+
+        velocitySignal = motor.getVelocity();
+        accelerationSignal = motor.getAcceleration();
+        voltageSignal = motor.getMotorVoltage();
     }
 
-    @Override // FIXME update houndutil and fix this method's parameter
-    public void setVoltage(double voltage) {
-        spindexMotor.setControl(
-            voltageOut.withOutput(MathUtil.clamp(voltage, -12, 12))
-        );
+    /** Update simulation specific stuff */
+    @Override
+    public void simulationPeriodic() {
+        // set the input (the voltage of the motor)
+        sim.setInputVoltage(motor.getMotorVoltage().getValueAsDouble());
+        // update the sim
+        sim.update(0.020);
+
+        motor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+
+        motor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
     }
 
-    @Override // FIXME update houndutil and fix this method's parameter
-    public Command spinAtVelocityCommand(Supplier<Double> goalVelocitySupplier) {
-        return this.run(()->{
-            spindexMotor.setControl(
-                motionMagicVelocityVoltage.withVelocity(goalVelocitySupplier.get())
-            );
-        }).withName("Spindex.spinAtVelocityCommand"); // FIXME spindex lowercase
+    @Log
+    @Override
+    public AngularVelocity getVelocity() {
+        return velocitySignal.getValue();
+    }
+
+    @Override
+    public void setVoltage(Voltage voltage) {
+        motor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
+    }
+
+    @Override
+    public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
+        return run(() -> {
+            goalVelocity = goalVelocitySupplier.get();
+            motor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
+        });
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return this.run(()->{setVoltage(speed.get()/12.0);})
-        .withName("Spindex.setOverridenSpeedCommand"); // FIXME spindex lowercase
+        return run(() -> setVoltage(Volts.of(speed.get() * 12.0)));
     }
 
     @Override
-    public Command coastMotorsCommand() { // FIXME you don't need a config, just use motor.setNeutralMode()
-        TalonFXConfiguration newConfig = spindexConfig.clone();
-        newConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-        return this.runOnce(()->{ // FIXME you shouldn't need 'this' here
-            spindexMotor.getConfigurator().refresh(newConfig);
-            spindexMotor.getConfigurator().apply(newConfig);
-        }).andThen(this.run(()->setVoltage(0)).repeatedly()).
-        withInterruptBehavior(InterruptionBehavior.kCancelIncoming)
-        .withName("Spindex.coastMotorsCommand"); // FIXME spindex lowercase
+    public Command coastMotorsCommand() {
+        return runEnd(() -> {
+            motor.stopMotor();
+            motor.setNeutralMode(NeutralModeValue.Coast);
+        }, () -> {
+            motor.setNeutralMode(NeutralModeValue.Brake);
+
+            goalVelocity = getVelocity();
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooter.coastMotors");
     }
 
+    /**
+     * Get the velocity of the flywheel
+     * 
+     * @return the velocity in rad/s
+     */
+    @Log
+    public double getSpindexVelocity() {
+        return velocitySignal.getValue().in(RadiansPerSecond);
+    }
 }
-
-// FIXME please generally add javadocs to every class, method, and variable EXCEPT those overriden from houndutil
-
-// FIXME before submitting your PR please right click and select "Format Document"
