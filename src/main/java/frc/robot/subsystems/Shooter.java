@@ -14,7 +14,9 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
+import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
@@ -22,6 +24,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.AngularAccelerationUnit;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -49,7 +52,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
         /** The gear ratio between the motor and the flywheel */
-        public static final double GEAR_RATIO = 5 / 2;
+        public static final double GEAR_RATIO = 12.0 / 1.0;
 
         /** The current limit of the motors */
         public static final Current CURRENT_LIMIT = Amps.of(40);
@@ -76,6 +79,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(300);
         /** The jerk for motion profiling */
         public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second).of(12);
+
+        /** The acceptable velocity from the goal velocity */
+        public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(3);
     }
 
     /** The left motor that drives the flywheel */
@@ -144,6 +150,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         velocitySignal = leftMotor.getVelocity();
         accelerationSignal = leftMotor.getAcceleration();
         voltageSignal = leftMotor.getMotorVoltage();
+
+        SignalManager.register(CAN_BUS, velocitySignal, accelerationSignal, voltageSignal);
     }
 
     /** Update simulation specific stuff */
@@ -197,6 +205,16 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
             goalVelocity = getVelocity();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooter.coastMotors");
+    }
+
+    /**
+     * A method to return whether the shooter is at its target velocity
+     * 
+     * @return true if yes, false otherwise
+     */
+    @Log
+    public boolean atGoal() {
+        return EqualsUtil.epsilonEquals(getVelocity(), goalVelocity, TOLERANCE);
     }
 
     /**

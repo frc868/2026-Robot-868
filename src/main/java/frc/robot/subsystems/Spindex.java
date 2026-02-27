@@ -12,14 +12,19 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
+import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.AngularAccelerationUnit;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -45,7 +50,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
         /** The gear ratio between the motor and the flywheel */
-        public static final double GEAR_RATIO = 5 / 2;
+        public static final double GEAR_RATIO = 12.0 / 1.0;
 
         /** The current limit of the motors */
         public static final Current CURRENT_LIMIT = Amps.of(40);
@@ -56,13 +61,13 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
 
         /** The S gain for the flywheel spinning */
-        public static final double kS = 0.02;
+        public static final double kS = 0.8;
         /** The V gain for the flywheel spinning */
         public static final double kV = 0.115;
         /** The A gain for the flywheel spinning */
         public static final double kA = 0.004;
         /** The P gain for the flywheel spinning */
-        public static final double kP = 0.18;
+        public static final double kP = 5.0;
         /** The I gain for the flywheel spinning */
         public static final double kI = 0.0;
         /** The D gain for the flywheel spinning */
@@ -72,12 +77,15 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(300);
         /** The jerk for motion profiling */
         public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second).of(12);
+
+        /** The acceptable velocity from the goal velocity */
+        public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(3);
     }
 
     /** The motor that drives the flywheel */
     @Log
     private final TalonFX motor;
-    
+
     /** The controller to request a position */
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
             .withUseTimesync(true);
@@ -95,6 +103,8 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     @Log
     private AngularVelocity goalVelocity = RadiansPerSecond.of(0);
 
+    private Angle position = Radians.zero();
+
     /** The simulation representation of the flywheel */
     private FlywheelSim sim = new FlywheelSim(
             LinearSystemId.createFlywheelSystem(
@@ -105,27 +115,32 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
 
     /** Initialize the flywheel */
     public Spindex() {
-        motor = new TalonFX(CAN_ID);
+        motor = new TalonFX(CAN_ID, CAN_BUS);
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
-        if(RobotBase.isReal()) {
+        if (RobotBase.isReal()) {
             motorConfig.CurrentLimits
-                .withStatorCurrentLimit(CURRENT_LIMIT)
-                .withStatorCurrentLimitEnable(true);
+                    .withStatorCurrentLimit(CURRENT_LIMIT)
+                    .withStatorCurrentLimitEnable(true);
         }
-        
-        motorConfig.MotorOutput
-                .withInverted(INVERSION);
+
+        motorConfig.MotorOutput.withInverted(INVERSION);
 
         motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
 
         motorConfig.Slot0.withKP(kP).withKI(kI).withKD(kD).withKS(kS).withKV(kV).withKA(kA);
+
+        motorConfig.MotionMagic
+                .withMotionMagicAcceleration(MAX_ACCELERATION)
+                .withMotionMagicJerk(MAX_JERK);
 
         motor.getConfigurator().apply(motorConfig);
 
         velocitySignal = motor.getVelocity();
         accelerationSignal = motor.getAcceleration();
         voltageSignal = motor.getMotorVoltage();
+
+        SignalManager.register(CAN_BUS, velocitySignal, accelerationSignal, voltageSignal);
     }
 
     /** Update simulation specific stuff */
@@ -136,6 +151,9 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         // update the sim
         sim.update(0.020);
 
+        position = Radians.of(position.in(Radians) + sim.getAngularVelocityRadPerSec() * .02);
+
+        motor.getSimState().setRawRotorPosition(position.div(GEAR_RATIO));
         motor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
 
         motor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
@@ -156,7 +174,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
         return run(() -> {
             goalVelocity = goalVelocitySupplier.get();
-            motor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
+            motor.setControl(velocityRequest.withVelocity(goalVelocity));
         });
     }
 
@@ -178,6 +196,16 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     }
 
     /**
+     * A method to return whether the spindex is at its target velocity
+     * 
+     * @return true if yes, false otherwise
+     */
+    @Log
+    public boolean atGoal() {
+        return EqualsUtil.epsilonEquals(getVelocity(), goalVelocity, TOLERANCE);
+    }
+
+    /**
      * Get the velocity of the flywheel
      * 
      * @return the velocity in rad/s
@@ -185,5 +213,16 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     @Log
     public double getSpindexVelocity() {
         return velocitySignal.getValue().in(RadiansPerSecond);
+    }
+
+    /**
+     * Get the pose of the spindexer
+     * 
+     * @return the pose
+     */
+    @Log(groups = "components")
+    public Pose3d getComponentPose() {
+        return new Pose3d(0.03625566865973, 0.01565339673307, 0.1333514,
+                new Rotation3d(Radians.zero(), Radians.zero(), position));
     }
 }

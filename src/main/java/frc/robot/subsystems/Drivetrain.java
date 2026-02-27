@@ -78,7 +78,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.STEER_kV = 0.0; // TODO
             SWERVE_CONSTANTS.STEER_kA = 0.0; // TODO
 
-
             SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
             SWERVE_CONSTANTS.COUPLING_RATIO = 54.0 / 16.0; // SDS MK5n
@@ -141,7 +140,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The mass of the robot as a whole (bumpers, battery, everything) */
         public static final Mass ROBOT_MASS = Pounds.of(148.0); // TODO
         /** The moment of inertia of the robot as a whole (bumpers, battery, everything) */
-        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(5.5); // TODO
+        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(7.5); // TODO
         /** The radius of a swerve module's wheel */
         public static final Distance WHEEL_RADIUS = Inches.of(4.0);
         /** The coefficient of friction of the drive wheel on the playing field */
@@ -546,5 +545,4 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public Command sysIdSteerDynamicCommand(Direction direction) {
         return swerve.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdSteerDynamic");
     }
-
 }

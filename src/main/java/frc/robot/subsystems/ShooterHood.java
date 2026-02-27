@@ -53,7 +53,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final Current CURRENT_LIMIT = Amps.of(40);
 
         /** The gear ratio between the motor and the hood */
-        public static final double GEAR_RATIO = 49 / 4;
+        public static final double GEAR_RATIO = 49.0 / 4.0;
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
@@ -67,7 +67,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final Distance ARM_LENGTH = Meters.of(.2);
 
         /** The P gain for the hood adjusting */
-        public static final double kP = 18.0;
+        public static final double kP = 0.08;
         /** The I gain for the hood adjusting */
         public static final double kI = 0.0;
         /** The D gain for the hood adjusting */
@@ -151,9 +151,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         accelerationSignal = motor.getAcceleration();
         voltageSignal = motor.getMotorVoltage();
 
-        SignalManager.register(
-                CAN_BUS,
-                positionSignal, velocitySignal, accelerationSignal, voltageSignal);
+        SignalManager.register(CAN_BUS, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
 
         this.positionTracker = positionTracker;
 

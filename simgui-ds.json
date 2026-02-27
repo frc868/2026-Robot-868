@@ -26,14 +26,18 @@
         }
       ],
       "axisCount": 3,
-      "buttonCount": 6,
+      "buttonCount": 10,
       "buttonKeys": [
         90,
         88,
         67,
         86,
         66,
-        82
+        82,
+        78,
+        77,
+        44,
+        46
       ],
       "povConfig": [
         {
@@ -63,9 +67,9 @@
       "axisCount": 2,
       "buttonCount": 4,
       "buttonKeys": [
-        77,
-        44,
-        46,
+        -1,
+        -1,
+        -1,
         47
       ],
       "povCount": 0

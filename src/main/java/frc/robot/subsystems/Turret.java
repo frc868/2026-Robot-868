@@ -52,7 +52,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 9 / 1;
+        public static final double GEAR_RATIO = 9.0 / 1.0;
 
         /** The CAN ID of the motor */
         public static final int CAN_ID = 8;
@@ -176,15 +176,11 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         accelerationSignal = motor.getAcceleration();
         voltageSignal = motor.getMotorVoltage();
 
-        SignalManager.register(
-                CAN_BUS,
-                positionSignal, velocitySignal, accelerationSignal, voltageSignal);
+        SignalManager.register(CAN_BUS, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
 
         this.positionTracker = positionTracker;
 
         positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
-
-        System.out.println("MOI: " + SingleJointedArmSim.estimateMOI(ARM_LENGTH.in(Meters), MASS.in(Kilograms)));
     }
 
     /**

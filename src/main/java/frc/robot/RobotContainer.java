@@ -4,7 +4,12 @@
 
 package frc.robot;
 
+import java.io.IOException;
+
+import org.json.simple.parser.ParseException;
+
 import com.ctre.phoenix6.SignalLogger;
+import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -13,11 +18,10 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.ShooterHood;
+import frc.robot.subsystems.Spindex;
 import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
 
@@ -35,11 +39,11 @@ public class RobotContainer {
     ShooterHood shooterHood = new ShooterHood(positionTracker);
     @Log(groups = "subsystems")
     Shooter shooter = new Shooter();
-    
+    @Log(groups = "subsystems")
+    Spindex spindex = new Spindex();
+
     @Log(groups = "components")
     private Pose3d intake = new Pose3d(0.3415501645, -0.00974660326693, 0.27139436637091, new Rotation3d());
-    @Log(groups = "components")
-    private Pose3d spindex = new Pose3d(0.03625566865973, 0.01565339673307, 0.1333514, new Rotation3d());
     @Log(groups = "components")
     private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());
     @Log(groups = "components")
@@ -60,13 +64,18 @@ public class RobotContainer {
         vision.setPreciseVisionMeasurementConsumer(drivetrain.swerve::addPreciseVisionMeasurement);
 
         configureBindings();
+        configureAuto();
     }
 
     private void configureBindings() {
-        Controls.configureControls(drivetrain, vision, turret, shooterHood, shooter);
+        Controls.configureControls(drivetrain, vision, turret, shooterHood, shooter, spindex);
     }
 
-    public Command getAutonomousCommand() {
-        return Commands.print("No autonomous command configured");
+    public void configureAuto() {
+        try {
+            AutoManager.getInstance().addRoutine(Autos.Blue_Depot_Auto_IN(drivetrain));
+        } catch (IOException | ParseException e) {
+            throw new RuntimeException("Could not create trajectories.");
+        }
     }
 }
