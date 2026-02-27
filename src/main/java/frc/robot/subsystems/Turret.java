@@ -56,7 +56,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
         /** The CAN ID of the motor */
         public static final int CAN_ID = 8;
-        /** THe CAN bus the motor is on */
+        /** The CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
         /** The current limit of the motor */
         public static final Current CURRENT_LIMIT = Amps.of(30);

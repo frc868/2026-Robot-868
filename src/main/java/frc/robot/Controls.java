@@ -1,8 +1,6 @@
 package frc.robot;
 
-import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.DegreesPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.*;
 
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilJoystick;
 
@@ -38,7 +36,6 @@ public class Controls {
         joystick.flipTriggerIn().whileTrue(shooter.spinAtVelocityCommand(() -> RadiansPerSecond.of(Math.PI / 2)));
         joystick.stickButton().whileTrue(shooter.spinAtVelocityCommand(() -> RadiansPerSecond.zero()));
 
-        joystick.bottomHatButton().whileTrue(spindex.spinAtVelocityCommand(() -> DegreesPerSecond.of(1)));
-        joystick.centerBottomHatButton().whileTrue(spindex.spinAtVelocityCommand(() -> DegreesPerSecond.of(-1)));
+        spindex.setDefaultCommand(spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(1)));
     }
 }
