@@ -1,85 +1,90 @@
 package frc.robot.subsystems;
 
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-
 import static edu.wpi.first.units.Units.*;
 import static frc.robot.subsystems.Feeder.Constants.*;
 
-import java.util.function.DoubleSupplier;
-
+import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
+import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
-import com.techhounds.houndutil.houndlog.annotations.LoggedObject; // FIXME remove unused imports
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
-import java.util.function.DoubleSupplier; // FIXME remove unused imports
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-// FIXME add logged object
-public class Feeder extends SubsystemBase { // FIXME should implement BaseIntake
+/** The rollers for feeding game pieces into the shooter */
+@LoggedObject
+public class Feeder extends SubsystemBase implements BaseIntake {
+    /** The unchanging variables of this mechanism */
     public static final class Constants {
-        public static enum SPIN_VOLTAGES { // FIXME this enum can be removed
-            FORWARD(8.0),
-            BACKWARD(-8.0);
+        /** The CAN ID of the motor */
+        public static final int CAN_ID = 9;
+        /** The CAN bus the motor is on */
+        public static final String CAN_BUS = "canivore";
 
-            public final double value;
+        /** The current limit of the motor */
+        public static final Current CURRENT_LIMIT = Amps.of(40);
+        /** The direction the motor should spin with positive voltage */
+        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
-            private SPIN_VOLTAGES(double value){
-                this.value = value;
-            }
+        /** The voltage to run at to move a fuel forward */
+        public static final Voltage FORWARD_VOLTAGE = Volts.of(8);
+        /** The voltage to run at to eject a fuel */
+        public static final Voltage REVERSE_VOLTAGE = Volts.of(-8);
+    }
+
+    /** The motor that drives the feeder */
+    @Log
+    private final TalonFX motor;
+
+    /** The controller to set a voltage */
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+
+    /** A signal containing the applied voltage of the turret */
+    private final StatusSignal<Voltage> voltageSignal;
+
+    /** Initialize the feeder */
+    public Feeder() {
+        motor = new TalonFX(CAN_ID, CAN_BUS);
+        TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
+        motorConfig.MotorOutput.withInverted(INVERSION).withNeutralMode(NeutralModeValue.Brake);
+
+        if (RobotBase.isReal()) {
+            motorConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
         }
 
+        motor.getConfigurator().apply(motorConfig);
 
-        public static final int FEEDER_MOTOR_ID = 18; // FIXME rename to CAN_ID
-        public static final Current FEEDER_CURRENT_LIMIT = Amps.of(30); // Current limit for feeder motor
-        // FIXME rename to CURRENT_LIMIT
-        public static final InvertedValue FEEDER_MOTOR_INVERTED = InvertedValue.CounterClockwise_Positive; // Motor Direction
-        // FIXME rename to INVERSION
+        voltageSignal = motor.getMotorVoltage();
 
-        //public static final double MOTOR_TO_MECHANISM_RADIANS = 0;
-        // FIXME this can be removed as this subsystem has no motion control
+        SignalManager.register(CAN_BUS, voltageSignal);
     }
 
-
-    @Log
-    private final TalonFX feederMotor = new TalonFX(FEEDER_MOTOR_ID); // FIXME please call the motor "motor" as there is only one in this subsystem
-
-    private final TalonFXConfiguration feederMotorConfig = new TalonFXConfiguration(); // FIXME please call the config "motorConfig" as there is only one in this subsystem
-
-    public Feeder(){
-        // FIXME the config is not used outside of the constructor, so please define it without a access modifier here
-
-        feederMotorConfig.MotorOutput.withInverted(FEEDER_MOTOR_INVERTED).withNeutralMode(NeutralModeValue.Brake);
-        feederMotorConfig.CurrentLimits.withStatorCurrentLimit(FEEDER_CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
-        feederMotor.getConfigurator().apply(feederMotorConfig);
+    @Override
+    public Command runRollersCommand() {
+        return run(() -> {
+            motor.setControl(voltageRequest.withOutput(FORWARD_VOLTAGE));
+        });
     }
 
-    // FIXME once BaseIntake is implemented, please override the houndutil command
-    public Command feedInCommand(){
-        return new RunCommand(() -> feederMotor.setVoltage(SPIN_VOLTAGES.FORWARD.value), this); // FIXME please use .setControl(VoltageOut.withOutput()) instead AND be sure to enable FOC
-    } // FIXME instead of using RunCommand, simply use return run(()- > {code})
+    @Override
+    public Command reverseRollersCommand() {
+        return run(() -> {
+            motor.setControl(voltageRequest.withOutput(REVERSE_VOLTAGE));
+        });
+    }
 
-    // FIXME once BaseIntake is implemented, please override the houndutil command
-    public Command feedOutCommand(){
-        return new RunCommand(() -> feederMotor.setVoltage(SPIN_VOLTAGES.BACKWARD.value), this); // FIXME please use .setControl(VoltageOut.withOutput()) instead AND be sure to enable FOC
-    } // FIXME instead of using RunCommand, simply use return run(()- > {code})
-
-    // FIXME once BaseIntake is implemented AND you've pulled the lastest houndutil version, please override the houndutil command
-    public Command feedStopCommand(){
-        return new RunCommand(() -> feederMotor.setVoltage(0.0), this); // FIXME please use .setControl(stopRequest) instead
-    } // FIXME instead of using RunCommand, simply use return run(()- > {code})
-
-    // FIXME this can be removed as there isn't a need for an arbitrary voltage
-    public Command feedVoltageCommand(DoubleSupplier voltage){ 
-        return new RunCommand(() -> feederMotor.setVoltage(voltage.getAsDouble()), this);
-    } // FIXME instead of using RunCommand, simply use return run(()- > {code})
-
+    @Override
+    public Command stopRollersCommand() {
+        return run(() -> motor.stopMotor());
+    }
 }
-
-// FIXME please generally add javadocs to every class, method, and variable EXCEPT those overriden from houndutil
-
-// FIXME before submitting your PR please right click and select "Format Document"
