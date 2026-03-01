@@ -36,14 +36,16 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Mass;
+import edu.wpi.first.units.measure.MutDistance;
+import edu.wpi.first.units.measure.MutLinearVelocity;
+import edu.wpi.first.units.measure.MutVoltage;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.Intake.Constants.LINEAR;
-import frc.robot.subsystems.Intake.Constants.ROLLER;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 /** The linearly extending intake of the robot */
 @LoggedObject
@@ -189,6 +191,15 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             LinearSystemId.createElevatorSystem(LINEAR.MOTOR_GEARBOX_REPR, LINEAR.MASS.in(Kilograms),
                     LINEAR.PINION_PITCH_DIAMETER.div(2.0).in(Meters), LINEAR.GEAR_RATIO));
 
+    /** The System Identification (SysId) routine of the intake */
+    private final SysIdRoutine sysIdRoutine;
+    /** The mutable voltage used when running a SysId routine */
+    private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
+    /** The mutable position used when running a SysId routine */
+    private final MutDistance sysIdPositionMeasure = Meters.mutable(0);
+    /** The mutable velocity used when running a SysId routine */
+    private final MutLinearVelocity sysIdVelocityMeasure = MetersPerSecond.mutable(0);
+
     /** Initialize the intake */
     public Intake() {
         // Rollers
@@ -246,6 +257,25 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         SignalManager.register(LINEAR.CAN_BUS, positionLinearSignal, velocityLinearSignal, accelerationLinearSignal,
                 voltageLinearSignal);
+
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(3), Seconds.of(5), null),
+                new SysIdRoutine.Mechanism(
+                        (Voltage volts) -> setVoltage(volts),
+                        log -> {
+                            log.motor("intake_linearMotors")
+                                    .voltage(sysIdAppliedVoltageMeasure
+                                            .mut_replace(voltageLinearSignal.getValueAsDouble(), Volts))
+                                    .linearPosition(sysIdPositionMeasure.mut_replace(getPosition().in(Meters),
+                                            Meters))
+                                    .linearVelocity(
+                                            sysIdVelocityMeasure.mut_replace(
+                                                    velocityLinearSignal.getValueAsDouble()
+                                                            * LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)
+                                                            * Math.cos(LINEAR.RACK_ANGLE.in(Radians)),
+                                                    MetersPerSecond));
+                        },
+                        this));
     }
 
     /** Update simulation specific stuff */
@@ -355,23 +385,26 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("intake.coastMotors");
     }
 
-    @Override
-    public Command runRollersCommand() {
-        return run(() -> {
-            leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE));
-        });
+    /**
+     * A command to run the WPILib System Identification routine quasistatically in
+     * the desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.quasistatic(direction).withName("intake.sysIdQuasistatic");
     }
 
-    @Override
-    public Command reverseRollersCommand() {
-        return run(() -> {
-            leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.REVERSE_VOLTAGE));
-        });
-    }
-
-    @Override
-    public Command stopRollersCommand() {
-        return run(() -> leftRollerMotor.stopMotor());
+    /**
+     * A command to run the WPILib System Identification routine dynamically in the
+     * desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.dynamic(direction).withName("intake.sysIdDynamic");
     }
 
     /**
@@ -394,5 +427,24 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         return new Pose3d(0.3415501645 + getPosition().in(Meters), -0.00974660326693,
                 0.27139436637091 + (-getPosition().in(Meters) * Math.tan(LINEAR.RACK_ANGLE.in(Radians))),
                 new Rotation3d());
+    }
+
+    @Override
+    public Command runRollersCommand() {
+        return run(() -> {
+            leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE));
+        });
+    }
+
+    @Override
+    public Command reverseRollersCommand() {
+        return run(() -> {
+            leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.REVERSE_VOLTAGE));
+        });
+    }
+
+    @Override
+    public Command stopRollersCommand() {
+        return run(() -> leftRollerMotor.stopMotor());
     }
 }

@@ -1,0 +1,192 @@
+{
+  "hubs": [
+    {
+      "x": 490,
+      "y": 31,
+      "width": 950,
+      "height": 811,
+      "state": {
+        "sidebar": {
+          "width": 358,
+          "expanded": [
+            "/HoundLog",
+            "/HoundLog/components",
+            "/HoundLog/subsystems",
+            "/HoundLog/subsystems/turret/components",
+            "/HoundLog/subsystems/shooterHood/components",
+            "/HoundLog/subsystems/spindex/components",
+            "/HoundLog/subsystems/intake/components",
+            "/HoundLog/subsystems/intake/leftLinearMotor",
+            "/HoundLog/subsystems/intake/rightLinearMotor",
+            "/HoundLog/subsystems/intake/components/componentPose/translation",
+            "/HoundLog/subsystems/drivetrain",
+            "/HoundLog/subsystems/drivetrain/swerve",
+            "/HoundLog/subsystems/drivetrain/swerve/control"
+          ]
+        },
+        "tabs": {
+          "selected": 4,
+          "tabs": [
+            {
+              "type": 0,
+              "title": "",
+              "controller": null,
+              "controllerUUID": "y5f4iue6uyn2jk9l2rmyuyh89zyh9n0x",
+              "renderer": "",
+              "controlsHeight": 0
+            },
+            {
+              "type": 1,
+              "title": "Line Graph",
+              "controller": {
+                "leftSources": [],
+                "rightSources": [],
+                "discreteSources": [],
+                "leftLockedRange": null,
+                "rightLockedRange": null,
+                "leftUnitConversion": {
+                  "autoTarget": null,
+                  "preset": null
+                },
+                "rightUnitConversion": {
+                  "autoTarget": null,
+                  "preset": null
+                },
+                "leftFilter": 0,
+                "rightFilter": 0
+              },
+              "controllerUUID": "7bemw0ae2x06wacxf0chidl4rkoo9rtz",
+              "renderer": null,
+              "controlsHeight": 200
+            },
+            {
+              "type": 9,
+              "title": "Swerve",
+              "controller": {
+                "sources": [],
+                "maxSpeed": 5,
+                "sizeX": 0.65,
+                "sizeY": 0.65,
+                "orientation": 1
+              },
+              "controllerUUID": "026ccb8v13sdh0koj4s6bilyly48nib1",
+              "renderer": null,
+              "controlsHeight": 200
+            },
+            {
+              "type": 2,
+              "title": "2D Field",
+              "controller": {
+                "sources": [
+                  {
+                    "type": "robot",
+                    "logKey": "NT:/HoundLog/subsystems/drivetrain/swerve/pose",
+                    "logType": "Pose2d",
+                    "visible": true,
+                    "options": {
+                      "bumpers": ""
+                    }
+                  }
+                ],
+                "field": "FRC:2026 Field",
+                "orientation": 0,
+                "size": "large"
+              },
+              "controllerUUID": "4hfu3txs0up0cwn9qko4foj2gcbhmwem",
+              "renderer": null,
+              "controlsHeight": 200
+            },
+            {
+              "type": 3,
+              "title": "3D Field",
+              "controller": {
+                "sources": [
+                  {
+                    "type": "robot",
+                    "logKey": "NT:/HoundLog/subsystems/drivetrain/swerve/pose",
+                    "logType": "Pose2d",
+                    "visible": true,
+                    "options": {
+                      "model": "2026-Robot-868"
+                    }
+                  },
+                  {
+                    "type": "component",
+                    "logKey": "NT:/HoundLog/subsystems/turret/components/componentPose",
+                    "logType": "Pose3d",
+                    "visible": true,
+                    "options": {}
+                  },
+                  {
+                    "type": "component",
+                    "logKey": "NT:/HoundLog/subsystems/shooterHood/components/componentPose",
+                    "logType": "Pose3d",
+                    "visible": true,
+                    "options": {}
+                  },
+                  {
+                    "type": "component",
+                    "logKey": "NT:/HoundLog/subsystems/spindex/components/componentPose",
+                    "logType": "Pose3d",
+                    "visible": true,
+                    "options": {}
+                  },
+                  {
+                    "type": "component",
+                    "logKey": "NT:/HoundLog/subsystems/intake/components/componentPose",
+                    "logType": "Pose3d",
+                    "visible": true,
+                    "options": {}
+                  },
+                  {
+                    "type": "component",
+                    "logKey": "NT:/HoundLog//components/climberInside",
+                    "logType": "Pose3d",
+                    "visible": true,
+                    "options": {}
+                  },
+                  {
+                    "type": "component",
+                    "logKey": "NT:/HoundLog//components/climberOutside",
+                    "logType": "Pose3d",
+                    "visible": true,
+                    "options": {}
+                  },
+                  {
+                    "type": "vision",
+                    "logKey": "NT:/HoundLog/subsystems/vision/detectedAprilTags",
+                    "logType": "Pose3d[]",
+                    "visible": true,
+                    "options": {
+                      "color": "#00ff00",
+                      "size": "normal"
+                    }
+                  }
+                ],
+                "game": "FRC:2026 Field"
+              },
+              "controllerUUID": "jhgr7cxo2f6f3nsxkgczkdeeec94ehez",
+              "renderer": {
+                "cameraIndex": -7,
+                "orbitFov": 50,
+                "cameraPosition": [
+                  9.683390031424645,
+                  1.5748000000000018,
+                  3.602810912692996
+                ],
+                "cameraTarget": [
+                  0,
+                  0.5,
+                  0
+                ]
+              },
+              "controlsHeight": 100
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "satellites": [],
+  "version": "26.0.0"
+}

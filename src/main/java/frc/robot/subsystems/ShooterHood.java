@@ -29,6 +29,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /** The adjusting hood of the robot's shooter */
@@ -127,6 +128,15 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
             true,
             POSITION.ZERO.value.in(Radians));
 
+    /** The System Identification (SysId) routine of the hood */
+    private final SysIdRoutine sysIdRoutine;
+    /** The mutable voltage used when running a SysId routine */
+    private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
+    /** The mutable position used when running a SysId routine */
+    private final MutAngle sysIdPositionMeasure = Rotations.mutable(0);
+    /** The mutable velocity used when running a SysId routine */
+    private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
+
     /** Initialize the shooter hood */
     public ShooterHood(PositionTracker positionTracker) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
@@ -156,6 +166,21 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         this.positionTracker = positionTracker;
 
         positionTracker.addPositionSupplier("shooterHood", () -> getPosition().in(Radians));
+
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(3), null),
+                new SysIdRoutine.Mechanism(
+                        (Voltage volts) -> setVoltage(volts),
+                        log -> {
+                            log.motor("shooterHood_motor")
+                                    .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
+                                            Volts))
+                                    .angularPosition(sysIdPositionMeasure.mut_replace(positionSignal.getValueAsDouble(),
+                                            Rotations))
+                                    .angularVelocity(sysIdVelocityMeasure.mut_replace(velocitySignal.getValueAsDouble(),
+                                            RotationsPerSecond));
+                        },
+                        this));
     }
 
     /** Update simulation specific stuff */
@@ -240,6 +265,28 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
             goalPosition = getPosition();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooterHood.coastMotors");
+    }
+
+    /**
+     * A command to run the WPILib System Identification routine quasistatically in
+     * the desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.quasistatic(direction).withName("shooterHood.sysIdQuasistatic");
+    }
+
+    /**
+     * A command to run the WPILib System Identification routine dynamically in the
+     * desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.dynamic(direction).withName("shooterHood.sysIdDynamic");
     }
 
     /**

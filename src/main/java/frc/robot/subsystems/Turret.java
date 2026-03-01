@@ -118,8 +118,14 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     /** A signal containing the applied voltage of the turret */
     private final StatusSignal<Voltage> voltageSignal;
 
-    /** The SysId routine of the turret */
+    /** The System Identification (SysId) routine of the turret */
     private final SysIdRoutine sysIdRoutine;
+    /** The mutable voltage used when running a SysId routine */
+    private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
+    /** The mutable position used when running a SysId routine */
+    private final MutAngle sysIdPositionMeasure = Rotations.mutable(0);
+    /** The mutable velocity used when running a SysId routine */
+    private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
     /** The position for the turret to target */
     @Log
@@ -151,13 +157,6 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
-        sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(),
-                new SysIdRoutine.Mechanism(
-                        (Voltage volts) -> setVoltage(volts),
-                        null,
-                        this));
-
         motorConfig.MotorOutput
                 .withInverted(INVERSION)
                 .withNeutralMode(NeutralModeValue.Brake);
@@ -184,6 +183,21 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         this.positionTracker = positionTracker;
 
         positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
+
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(3), Seconds.of(5), null),
+                new SysIdRoutine.Mechanism(
+                        (Voltage volts) -> setVoltage(volts),
+                        log -> {
+                            log.motor("turret_motor")
+                                    .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
+                                            Volts))
+                                    .angularPosition(sysIdPositionMeasure.mut_replace(positionSignal.getValueAsDouble(),
+                                            Rotations))
+                                    .angularVelocity(sysIdVelocityMeasure.mut_replace(velocitySignal.getValueAsDouble(),
+                                            RotationsPerSecond));
+                        },
+                        this));
     }
 
     /**
@@ -303,6 +317,28 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
             goalPosition = getPosition();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("turret.coastMotors");
+    }
+
+    /**
+     * A command to run the WPILib System Identification routine quasistatically in
+     * the desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdQuasistaticCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.quasistatic(direction).withName("turret.sysIdQuasistatic");
+    }
+
+    /**
+     * A command to run the WPILib System Identification routine dynamically in the
+     * desired direction
+     * 
+     * @param direction the desired direction
+     * @return the command
+     */
+    public Command sysIdDynamicCommand(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.dynamic(direction).withName("turret.sysIdDynamic");
     }
 
     /**

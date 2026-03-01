@@ -141,11 +141,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Distance between front and back wheels */
         public static final Distance WHEEL_BASE = Inches.of(21.75);
         /** The mass of the robot as a whole (bumpers, battery, everything) */
-        public static final Mass ROBOT_MASS = Pounds.of(148.0); // TODO
+        public static final Mass ROBOT_MASS = Pounds.of(135.0); // TODO
         /**
          * The moment of inertia of the robot as a whole (bumpers, battery, everything)
          */
-        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(7.5); // TODO
+        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0); // TODO
         /** The radius of a swerve module's wheel */
         public static final Distance WHEEL_RADIUS = Inches.of(4.0);
         /** The coefficient of friction of the drive wheel on the playing field */
