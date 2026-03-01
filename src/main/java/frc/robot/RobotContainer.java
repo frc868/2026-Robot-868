@@ -19,6 +19,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.Spindex;
@@ -41,9 +42,9 @@ public class RobotContainer {
     Shooter shooter = new Shooter();
     @Log(groups = "subsystems")
     Spindex spindex = new Spindex();
+    @Log(groups = "subsystems")
+    Intake intake = new Intake();
 
-    @Log(groups = "components")
-    private Pose3d intake = new Pose3d(0.3415501645, -0.00974660326693, 0.27139436637091, new Rotation3d());
     @Log(groups = "components")
     private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());
     @Log(groups = "components")
@@ -68,7 +69,7 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        Controls.configureControls(drivetrain, vision, turret, shooterHood, shooter, spindex);
+        Controls.configureControls(drivetrain, vision, turret, shooterHood, shooter, spindex, intake);
     }
 
     public void configureAuto() {

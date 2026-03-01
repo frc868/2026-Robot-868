@@ -66,6 +66,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         public static final double kV = 0.115;
         /** The A gain for the flywheel spinning */
         public static final double kA = 0.004;
+
         /** The P gain for the flywheel spinning */
         public static final double kP = 5.0;
         /** The I gain for the flywheel spinning */

@@ -67,6 +67,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final double kV = 0.115;
         /** The A gain for the flywheel spinning */
         public static final double kA = 0.004;
+
         /** The P gain for the flywheel spinning */
         public static final double kP = 0.18;
         /** The I gain for the flywheel spinning */
@@ -102,7 +103,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             .withUseTimesync(true);
     /** The controller to set a voltage */
     private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
-    
 
     /** The velocity for the flywheel to target */
     @Log

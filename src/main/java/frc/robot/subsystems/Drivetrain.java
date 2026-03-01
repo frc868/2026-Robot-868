@@ -56,7 +56,10 @@ import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
 import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
 import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
-/** The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve modules, each with an X60 to drive and an X44 to steer */
+/**
+ * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve
+ * modules, each with an X60 to drive and an X44 to steer
+ */
 @LoggedObject
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     /** The unchanging variables for the robot's drivetrain */
@@ -139,7 +142,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final Distance WHEEL_BASE = Inches.of(21.75);
         /** The mass of the robot as a whole (bumpers, battery, everything) */
         public static final Mass ROBOT_MASS = Pounds.of(148.0); // TODO
-        /** The moment of inertia of the robot as a whole (bumpers, battery, everything) */
+        /**
+         * The moment of inertia of the robot as a whole (bumpers, battery, everything)
+         */
         public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(7.5); // TODO
         /** The radius of a swerve module's wheel */
         public static final Distance WHEEL_RADIUS = Inches.of(4.0);
@@ -204,13 +209,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Whether to invert all of the steer encoders */
         public static final boolean STEER_ENCODERS_INVERTED = false;
 
-        /** The name of the CAN bus containing the drive motors, steer motors, encoders, and pigeon */
+        /**
+         * The name of the CAN bus containing the drive motors, steer motors, encoders,
+         * and pigeon
+         */
         public static final String CAN_BUS = "canivore";
 
         /** The priority to start the 250Hz odometry thread */
         public static final int ODOMETRY_THREAD_PRIORITY = 1;
 
-        /** The XY offsets of each swerve module wheel from the center of the robot, in meters */
+        /**
+         * The XY offsets of each swerve module wheel from the center of the robot, in
+         * meters
+         */
         public static final Translation2d[] SWERVE_MODULE_LOCATIONS = new Translation2d[] {
                 new Translation2d(WHEEL_BASE.in(Meters) / 2, TRACK_WIDTH.in(Meters) / 2),
                 new Translation2d(WHEEL_BASE.in(Meters) / 2, -TRACK_WIDTH.in(Meters) / 2),
@@ -226,7 +237,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The SysId routine run by all steer motors */
         public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config();
 
-        /** The PathPlanner configuration of the robot including information on how it interacts with the field */
+        /**
+         * The PathPlanner configuration of the robot including information on how it
+         * interacts with the field
+         */
         public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
                 new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
                         DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
@@ -243,7 +257,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Log(groups = "control")
     private double driveToPoseScalar = 0.0;
 
-    /** Whether to override the inputs of the driver for maintaining or turning to aspecific angle */
+    /**
+     * Whether to override the inputs of the driver for maintaining or turning to
+     * aspecific angle
+     */
     @Log(groups = "control")
     private boolean isControlledRotationEnabled = false;
 
@@ -288,7 +305,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @SendableLog(name = "pigeonSendable")
     private final Pigeon2 pigeon = new Pigeon2(PIGEON_ID, CAN_BUS);
 
-    /** The swerve drive object composed of four coaxial swerve modules. New for 2026 */
+    /**
+     * The swerve drive object composed of four coaxial swerve modules. New for 2026
+     */
     @Log
     public final KrakenSwerveDrive swerve = new KrakenSwerveDrive(frontLeft, frontRight, backLeft, backRight, pigeon,
             driveMode, KINEMATICS, SWERVE_CONSTANTS, this, DRIVE_SYSID_CONFIG, STEER_SYSID_CONFIG,
@@ -312,7 +331,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         swerve.drawRobotOnField(AutoManager.getInstance().getField());
     }
 
-    /** Update simulation specific variables every 20ms*/
+    /** Update simulation specific variables every 20ms */
     @Override
     public void simulationPeriodic() {
         SwerveModulePosition[] currentPositions = swerve.getModulePositions();

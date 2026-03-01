@@ -65,7 +65,9 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
         /** A representation of the motor's gearbox */
         public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
-        /** The moment of inertia of the turret spinning */
+        /**
+         * The combined mass of the moving parts, including the shooter and shooter hood
+         */
         public static final Mass MASS = Pounds.of(8.107);
         /**
          * The distance from the edge of center of rotation to the furthest point on the
@@ -81,6 +83,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kV = 0.12;
         /** The A gain for the turret rotation */
         public static final double kA = 0.015;
+
         /** The P gain for the turret rotation */
         public static final double kP = 65.0;
         /** The I gain for the turret rotation */
@@ -320,6 +323,6 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     @Log(groups = "components")
     public Pose3d getComponentPose() {
         return new Pose3d(-0.15439183211053, 0.12445935779643, 0.32385,
-                new Rotation3d(Radians.of(0), Radians.of(0), getPosition()));
+                new Rotation3d(Radians.zero(), Radians.zero(), getPosition()));
     }
 }

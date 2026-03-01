@@ -22,7 +22,12 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.numbers.N1;
+import edu.wpi.first.math.numbers.N2;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -30,47 +35,27 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.Mass;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.Intake.Constants.LINEAR;
+import frc.robot.subsystems.Intake.Constants.ROLLER;
 
+/** The linearly extending intake of the robot */
 @LoggedObject
 public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMechanism<LINEAR.POSITION> {
+    /** The unchanging variables of this mechanism */
     public static final class Constants {
+        /** The variables for the linear extension of the intake */
         public static final class LINEAR {
-            public static final int CAN_ID_LEFT = 16;
-            public static final int CAN_ID_RIGHT = 17;
-            public static final String CAN_BUS = "canivore";
-
-            public static final Current CURRENT_LIMIT = Amps.of(40);
-
-            public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
-
-            public static final double GEAR_RATIO = 48.0 / 11.0;
-
-            public static final DCMotor GEAR_BOX = DCMotor.getKrakenX44(2);
-
-            public static final double kS = 0.1;
-            public static final double kV = 2.0;
-            public static final double kG = 0.0;
-            public static final double kA = 0.2;
-            public static final double kP = 8.0;
-            public static final double kI = 0.0;
-            public static final double kD = 0.0;
-
-            public static final LinearVelocity MAX_VELOCITY = MetersPerSecond.of(0.5);
-            public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(0.5);
-            public static final Distance TOLERANCE = Meters.of(0.01);
-
-            public static final Distance PINION_PITCH_DIAMETER = Inches.of(.9);
-            public static final Distance PINION_PITCH_CIRCUMFERENCE = PINION_PITCH_DIAMETER.times(Math.PI);
-
-            public static final Angle RACK_ANGLE = Degrees.of(11.47);
-
+            /** The HORIZONTAL set positions the intake */
             public static enum POSITION {
                 EXTENDED(Inches.of(11.0 + (15.0 / 16.0))),
+                STOW(Inches.of(0.0)),
                 ZERO(Meters.of(0.0)); // Fully retracted
 
                 public final Distance value;
@@ -79,45 +64,113 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                     this.value = value;
                 }
             }
+
+            /** The CAN ID of the left linear motor */
+            public static final int CAN_ID_LEFT = 18;
+            /** The CAN ID of the right linear motor */
+            public static final int CAN_ID_RIGHT = 12;
+            /** The CAN bus of the linear motors */
+            public static final String CAN_BUS = "canivore";
+
+            /** The current limit of the linear motors */
+            public static final Current CURRENT_LIMIT = Amps.of(40);
+
+            /** The direction the linear motors should spin with positive voltage */
+            public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
+
+            /** The gear ratio between the linear motors and the pinion */
+            public static final double GEAR_RATIO = 48.0 / 11.0;
+
+            /** A representation of the linear motors' gearbox */
+            public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44(2);
+
+            /** The S gain for the intake extension */
+            public static final double kS = 0.22;
+            /** The V gain for the intake extension */
+            public static final double kV = 1.25;
+            /** The G gain for the intake extension */
+            public static final double kG = 0.05;
+            /** The A gain for the intake extension */
+            public static final double kA = 0.10;
+
+            /** The P gain for the intake extension */
+            public static final double kP = 22.0;
+            /** The I gain for the intake extension */
+            public static final double kI = 0.0;
+            /** The D gain for the intake extension */
+            public static final double kD = 0.6;
+
+            /** The linear cruise velocity for motion profiling */
+            public static final LinearVelocity MAX_VELOCITY = MetersPerSecond.of(0.5);
+            /** The linear acceleration for motion profiling */
+            public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(0.5);
+            /** The acceptable linear distance from the goal position */
+            public static final Distance TOLERANCE = Inches.of(.5);
+
+            /** The diameter of the pinion gear where the teeth mesh ('pitch diameter') */
+            public static final Distance PINION_PITCH_DIAMETER = Inches.of(.9);
+            /**
+             * The circumference of the pinion gear where the teeth mesh ('pitch
+             * circumference')
+             */
+            public static final Distance PINION_PITCH_CIRCUMFERENCE = PINION_PITCH_DIAMETER.times(Math.PI);
+
+            /** The angle of the rack relative to horizontal */
+            public static final Angle RACK_ANGLE = Degrees.of(11.47);
+
+            /** The combined mass of the moving parts */
+            public static final Mass MASS = Pounds.of(10.599);
         }
 
+        /** The variables for the rollers for fuel intaking */
         public static final class ROLLER {
-            public static final int CAN_ID_LEFT = 15;
-            public static final int CAN_ID_RIGHT = 15;
+            /** The CAN ID of the left roller motor */
+            public static final int CAN_ID_LEFT = 19;
+            /** The CAN ID of the right roller motor */
+            public static final int CAN_ID_RIGHT = 23;
+            /** The CAN bus of the roller motors */
             public static final String CAN_BUS = "rio";
 
+            /** The current limit of the roller motors */
             public static final Current CURRENT_LIMIT = Amps.of(30);
 
+            /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
+            /** The voltage used to index a fuel into the robot */
             public static final Voltage FORWARD_VOLTAGE = Volts.of(8.0);
 
+            /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
         }
 
         // public static final double STALL_VELOCITY = 10;
     }
 
+    /** The motor that drives the roller on the left */
     @Log
     private final TalonFX leftRollerMotor;
+    /** The motor that drives the roller on the right */
     @Log
     private final TalonFX rightRollerMotor;
+    /** The motor that drives the linear extension on the left */
     @Log
     private final TalonFX leftLinearMotor;
+    /** The motor that drives the linear extension on the right */
     @Log
     private final TalonFX rightLinearMotor;
 
-    // Goal position tracking
+    /** The position for the turret to target */
     private Distance goalPosition = Meters.of(0.0);
 
+    /** The controller to request a position */
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(Radians.zero(),
             RotationsPerSecond
                     .of(LINEAR.MAX_VELOCITY.in(MetersPerSecond) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)),
-            RotationsPerSecondPerSecond.of(
-                    LINEAR.MAX_ACCELERATION.in(MetersPerSecondPerSecond)
-                            / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)))
+            RotationsPerSecondPerSecond.of(LINEAR.MAX_ACCELERATION.in(MetersPerSecondPerSecond)
+                    / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)))
             .withEnableFOC(true).withUseTimesync(true);
-
+    /** The controller to set a voltage */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
     /** A signal containing the angle of the intake pinion */
@@ -131,7 +184,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** A signal containing the applied voltage of the intake roller */
     private final StatusSignal<Voltage> voltageRollerSignal;
 
+    /** The simulation representation of the linear intake extension */
+    private final LinearSystemSim<N2, N1, N2> sim = new LinearSystemSim<>(
+            LinearSystemId.createElevatorSystem(LINEAR.MOTOR_GEARBOX_REPR, LINEAR.MASS.in(Kilograms),
+                    LINEAR.PINION_PITCH_DIAMETER.div(2.0).in(Meters), LINEAR.GEAR_RATIO));
+
+    /** Initialize the intake */
     public Intake() {
+        // Rollers
         leftRollerMotor = new TalonFX(ROLLER.CAN_ID_LEFT, ROLLER.CAN_BUS);
         rightRollerMotor = new TalonFX(ROLLER.CAN_ID_RIGHT, ROLLER.CAN_BUS);
 
@@ -152,8 +212,11 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         voltageRollerSignal = leftRollerMotor.getMotorVoltage();
 
+        SignalManager.register(ROLLER.CAN_BUS, voltageRollerSignal);
+
+        // Linear movement
         leftLinearMotor = new TalonFX(LINEAR.CAN_ID_LEFT, LINEAR.CAN_BUS);
-        rightLinearMotor = new TalonFX(LINEAR.CAN_ID_LEFT, LINEAR.CAN_BUS);
+        rightLinearMotor = new TalonFX(LINEAR.CAN_ID_RIGHT, LINEAR.CAN_BUS);
 
         TalonFXConfiguration linearMotorsConfig = new TalonFXConfiguration();
 
@@ -169,6 +232,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         linearMotorsConfig.MotorOutput.withInverted(LINEAR.INVERSION);
         linearMotorsConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
+        linearMotorsConfig.Feedback.withSensorToMechanismRatio(LINEAR.GEAR_RATIO);
+
         leftLinearMotor.getConfigurator().apply(linearMotorsConfig);
         rightLinearMotor.getConfigurator().apply(linearMotorsConfig);
 
@@ -180,17 +245,36 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         voltageLinearSignal = leftLinearMotor.getMotorVoltage();
 
         SignalManager.register(LINEAR.CAN_BUS, positionLinearSignal, velocityLinearSignal, accelerationLinearSignal,
-                voltageLinearSignal, voltageRollerSignal);
+                voltageLinearSignal);
     }
 
+    /** Update simulation specific stuff */
+    @Override
+    public void simulationPeriodic() {
+        sim.setInput(leftLinearMotor.getSimState().getMotorVoltage());
+        sim.update(0.020);
+
+        leftLinearMotor.getSimState().setRawRotorPosition(
+                sim.getOutput(0) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) * LINEAR.GEAR_RATIO);
+        leftLinearMotor.getSimState()
+                .setRotorVelocity(sim.getOutput(1) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) * LINEAR.GEAR_RATIO);
+        rightLinearMotor.getSimState().setRawRotorPosition(
+                sim.getOutput(0) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) * LINEAR.GEAR_RATIO);
+        rightLinearMotor.getSimState()
+                .setRotorVelocity(sim.getOutput(1) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) * LINEAR.GEAR_RATIO);
+    }
+
+    // HORIZONTAL distance
     @Override
     public Distance getPosition() {
-        return Meters.of(positionLinearSignal.getValue().in(Rotations) * LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) * Math.cos(LINEAR.RACK_ANGLE.in(Radians)));
+        return Meters.of(positionLinearSignal.getValue().in(Rotations) * LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)
+                * Math.cos(LINEAR.RACK_ANGLE.in(Radians)));
     }
 
     @Override
     public void resetPosition() {
-        leftLinearMotor.setPosition(Rotations.of(LINEAR.POSITION.ZERO.value.in(Meters) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
+        leftLinearMotor.setPosition(Rotations.of(LINEAR.POSITION.ZERO.value.in(Meters)
+                / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
     }
 
     @Override
@@ -200,8 +284,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        return runOnce(() -> {
-            leftLinearMotor.setControl(positionRequest.withPosition(goalPosition.in(Meters) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
+        return run(() -> {
+            leftLinearMotor.setControl(positionRequest.withPosition(goalPosition.in(Meters)
+                    / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
         });
     }
 
@@ -219,6 +304,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     // Constants.STALL_VELOCITY);
     // }
 
+    // HORIZONTAL distance
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
         return runOnce(() -> {
@@ -226,6 +312,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("intake.moveToArbitraryPosition");
     }
 
+    // HORIZONTAL distance
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
         return runOnce(() -> {
@@ -265,7 +352,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             rightLinearMotor.setNeutralMode(NeutralModeValue.Brake);
 
             goalPosition = getPosition();
-        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("turret.coastMotors");
+        }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("intake.coastMotors");
     }
 
     @Override
@@ -295,5 +382,17 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Log
     public boolean atGoal() {
         return EqualsUtil.epsilonEquals(getPosition(), goalPosition, LINEAR.TOLERANCE);
+    }
+
+    /**
+     * Get the pose of the intake
+     * 
+     * @return the pose
+     */
+    @Log(groups = "components")
+    public Pose3d getComponentPose() {
+        return new Pose3d(0.3415501645 + getPosition().in(Meters), -0.00974660326693,
+                0.27139436637091 + (-getPosition().in(Meters) * Math.tan(LINEAR.RACK_ANGLE.in(Radians))),
+                new Rotation3d());
     }
 }

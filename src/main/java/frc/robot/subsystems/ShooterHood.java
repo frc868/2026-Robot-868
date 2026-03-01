@@ -74,7 +74,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kD = 1.0;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = 0.2;
+        public static final double kG = 0.15;
         /** The S gain for the hood adjusting */
         public static final double kS = 0.05;
         /** The V gain for the hood adjusting */
