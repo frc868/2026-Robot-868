@@ -18,6 +18,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
@@ -52,10 +53,12 @@ public class RobotContainer {
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
-        DataLogManager.logNetworkTables(true);
-        DriverStation.startDataLog(DataLogManager.getLog());
-        DataLogManager.start();
         SignalLogger.enableAutoLogging(false);
+        if(RobotBase.isReal()) {
+            DataLogManager.logNetworkTables(true);
+            DriverStation.startDataLog(DataLogManager.getLog());
+            DataLogManager.start();
+        }
 
         vision.setSimPoseSupplier(drivetrain.swerve::getSimPose);
         vision.setPoseEstimator(drivetrain.swerve.getPoseEstimator());
@@ -74,7 +77,7 @@ public class RobotContainer {
 
     public void configureAuto() {
         try {
-            AutoManager.getInstance().addRoutine(Autos.Blue_Depot_Auto_IN(drivetrain));
+            AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }
