@@ -15,6 +15,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -57,8 +58,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The HORIZONTAL set positions the intake */
             public static enum POSITION {
                 EXTENDED(Inches.of(11.0 + (15.0 / 16.0))),
-                STOW(Inches.of(0.0)),
-                ZERO(Meters.of(0.0)); // Fully retracted
+                ZERO(Meters.of(0.0)), // Fully retracted
+                STOW(ZERO.value),
+                MIN(ZERO.value),
+                MAX(EXTENDED.value);
 
                 public final Distance value;
 
@@ -309,14 +312,17 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public void setVoltage(Voltage voltage) {
-        leftLinearMotor.setControl(voltageRequest.withOutput(MathUtil.clamp(voltage.in(Volts), -12, 12)));
+        leftLinearMotor.setControl(
+                voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
+                        getPosition(), LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value)));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            leftLinearMotor.setControl(positionRequest.withPosition(goalPosition.in(Meters)
-                    / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
+            leftLinearMotor.setControl(positionRequest.withPosition(
+                    Utils.applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
+                            / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
         });
     }
 

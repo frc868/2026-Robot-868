@@ -14,6 +14,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.PositionTracker;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -206,13 +207,16 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public void setVoltage(Voltage voltage) {
-        motor.setControl(voltageRequest.withOutput(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12))));
+        motor.setControl(
+                voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
+                        getPosition(), POSITION.MIN.value, POSITION.MAX.value)));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            motor.setControl(positionRequest.withPosition(goalPosition));
+            motor.setControl(positionRequest
+                    .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value)));
         }).withName("shooterHood.moveToCurrentGoal");
     }
 
