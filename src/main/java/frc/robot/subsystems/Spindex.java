@@ -47,7 +47,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     /** The unchanging variables of this mechanism */
     public static final class Constants {
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 20;
+        public static final int CAN_ID = 7;
         /** THe CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
 
@@ -85,6 +85,9 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
 
         /** The acceptable velocity from the goal velocity */
         public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(3);
+
+        /** The velocity the spindex will move at most of the time */
+        public static final AngularVelocity VELOCITY = RotationsPerSecond.of(2.0);
     }
 
     /** The motor that drives the flywheel */

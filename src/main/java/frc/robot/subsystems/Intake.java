@@ -46,7 +46,10 @@ import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Intake.Constants.LINEAR;
+import frc.robot.subsystems.Intake.Constants.ROLLER;
 
 /** The linearly extending intake of the robot */
 @LoggedObject
@@ -81,7 +84,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final Current CURRENT_LIMIT = Amps.of(40);
 
             /** The direction the linear motors should spin with positive voltage */
-            public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
+            public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -203,6 +206,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** The mutable velocity used when running a SysId routine */
     private final MutLinearVelocity sysIdVelocityMeasure = MetersPerSecond.mutable(0);
 
+    public final Trigger isStowed;
+
     /** Initialize the intake */
     public Intake() {
         // Rollers
@@ -262,7 +267,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 voltageLinearSignal);
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(3), Seconds.of(5), null),
+                new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(5), null),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
@@ -279,6 +284,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                                                     MetersPerSecond));
                         },
                         this));
+
+        isStowed = new Trigger(
+                () -> getPosition().in(Meters) < LINEAR.POSITION.STOW.value.in(Meters) + LINEAR.TOLERANCE.in(Meters));
     }
 
     /** Update simulation specific stuff */
@@ -437,16 +445,16 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command runRollersCommand() {
-        return run(() -> {
-            leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE));
-        });
+        return startEnd(
+                () -> leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
+                () -> leftRollerMotor.setControl(voltageRequest.withOutput(Volts.zero())));
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return run(() -> {
-            leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.REVERSE_VOLTAGE));
-        });
+        return startEnd(
+                () -> leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.REVERSE_VOLTAGE)),
+                () -> leftRollerMotor.setControl(voltageRequest.withOutput(Volts.zero())));
     }
 
     @Override

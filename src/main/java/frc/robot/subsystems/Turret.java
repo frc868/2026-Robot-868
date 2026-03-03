@@ -41,9 +41,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public static final class Constants {
         /** The set positions the turret */
         public static enum POSITION {
-            ZERO(Radians.of(0)),
-            MIN(Radians.of(-1.5 * Math.PI)),
-            MAX(Radians.of(1.5 * Math.PI));
+            ZERO(Degrees.of(10.0)),
+            STOW(Degrees.of(45.0)),
+            MIN(Degrees.of(-250.0)),
+            MAX(Degrees.of(250.0));
 
             public final Angle value;
 
@@ -186,7 +187,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(3), Seconds.of(5), null),
+                new SysIdRoutine.Config(Volts.of(0.1).per(Second), Volts.of(0.5), Seconds.of(5), null),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {

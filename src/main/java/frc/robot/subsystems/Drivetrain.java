@@ -43,6 +43,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -67,19 +68,19 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Constants for all the swerve modules */
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
-            SWERVE_CONSTANTS.DRIVE_kP = 0.12; // TODO
-            SWERVE_CONSTANTS.DRIVE_kI = 0.0; // TODO
-            SWERVE_CONSTANTS.DRIVE_kD = 0.0; // TODO
-            SWERVE_CONSTANTS.DRIVE_kS = 0.0; // TODO
-            SWERVE_CONSTANTS.DRIVE_kV = 2.4; // TODO
-            SWERVE_CONSTANTS.DRIVE_kA = 0.3; // TODO
+            SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
+            SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
+            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
 
-            SWERVE_CONSTANTS.STEER_kP = 100.0; // TODO
-            SWERVE_CONSTANTS.STEER_kI = 0.0; // TODO
-            SWERVE_CONSTANTS.STEER_kD = 0.4; // TODO
-            SWERVE_CONSTANTS.STEER_kS = 0.0; // TODO
-            SWERVE_CONSTANTS.STEER_kV = 0.0; // TODO
-            SWERVE_CONSTANTS.STEER_kA = 0.0; // TODO
+            SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
+            SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.0 : 0.4;
+            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0 : 0.0;
 
             SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
@@ -160,7 +161,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the front left steer encoder */
             public static final int STEER_ENCODER_ID = 0;
             /** The angular offset of the front left steer encoder */
-            public static final Angle ENCODER_OFFSET = Radians.of(0.0); // TODO
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.0);
         }
 
         /** The constants for the swerve module at the front right corner of the bot */
@@ -172,7 +173,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the front right steer encoder */
             public static final int STEER_ENCODER_ID = 1;
             /** The angular offset of the front right steer encoder */
-            public static final Angle ENCODER_OFFSET = Rotations.of(0.0); // TODO
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.0);
         }
 
         /** The constants for the swerve module at the back left corner of the bot */
@@ -184,7 +185,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the back left steer encoder */
             public static final int STEER_ENCODER_ID = 2;
             /** The angular offset of the back left steer encoder */
-            public static final Angle ENCODER_OFFSET = Rotations.of(0.0); // TODO
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.0);
         }
 
         /** The constants for the swerve module at the back right corner of the bot */
@@ -196,7 +197,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the back right steer encoder */
             public static final int STEER_ENCODER_ID = 3;
             /** The angular offset of the back right steer encoder */
-            public static final Angle ENCODER_OFFSET = Rotations.of(0.0); // TODO
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.0);
         }
 
         /** The CAN ID of the Pigeon 2.0 gyro */
@@ -205,9 +206,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Whether to invert all of the drive motors */
         public static final boolean DRIVE_MOTORS_INVERTED = false;
         /** Whether to invert all of the steer motors */
-        public static final boolean STEER_MOTORS_INVERTED = false;
+        public static final boolean STEER_MOTORS_INVERTED = true;
         /** Whether to invert all of the steer encoders */
-        public static final boolean STEER_ENCODERS_INVERTED = false;
+        public static final boolean STEER_ENCODERS_INVERTED = true;
 
         /**
          * The name of the CAN bus containing the drive motors, steer motors, encoders,
@@ -233,9 +234,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 SWERVE_MODULE_LOCATIONS[1], SWERVE_MODULE_LOCATIONS[2], SWERVE_MODULE_LOCATIONS[3]);
 
         /** The SysId routine run by all drive motors */
-        public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config();
+        public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(5), null);
         /** The SysId routine run by all steer motors */
-        public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config();
+        public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(5), null);
 
         /**
          * The PathPlanner configuration of the robot including information on how it

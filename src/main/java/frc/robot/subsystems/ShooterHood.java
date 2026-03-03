@@ -42,7 +42,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static enum POSITION {
             ZERO(Degrees.of(14.0)),
             MIN(Degrees.of(14.0)),
-            MAX(Degrees.of(38.0));
+            MAX(Degrees.of(38.0)),
+            STOW(MIN.value);
 
             public final Angle value;
 
@@ -169,7 +170,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         positionTracker.addPositionSupplier("shooterHood", () -> getPosition().in(Radians));
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(3), null),
+                new SysIdRoutine.Config(Volts.of(.1).per(Second), Volts.of(.5), Seconds.of(3), null),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
