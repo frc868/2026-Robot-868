@@ -93,25 +93,25 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44(2);
 
             /** The S gain for the intake extension */
-            public static final double kS = 0.22;
+            public static final double kS = RobotBase.isReal() ? 0.22 : 0.22;
             /** The V gain for the intake extension */
-            public static final double kV = 1.25;
+            public static final double kV = RobotBase.isReal() ? 5.93 : 1.25;
             /** The G gain for the intake extension */
-            public static final double kG = 0.05;
+            public static final double kG = RobotBase.isReal() ? 0.03 : 0.05;
             /** The A gain for the intake extension */
-            public static final double kA = 0.10;
+            public static final double kA = RobotBase.isReal() ? 0.02 : 0.1;
 
             /** The P gain for the intake extension */
-            public static final double kP = 22.0;
+            public static final double kP = RobotBase.isReal() ? 9.8 : 22.0;
             /** The I gain for the intake extension */
-            public static final double kI = 0.0;
+            public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
             /** The D gain for the intake extension */
-            public static final double kD = 0.6;
+            public static final double kD = RobotBase.isReal() ? 0.73 : 0.6;
 
             /** The linear cruise velocity for motion profiling */
-            public static final LinearVelocity MAX_VELOCITY = MetersPerSecond.of(0.5);
+            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(6.65);
             /** The linear acceleration for motion profiling */
-            public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(0.5);
+            public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(5.0);
             /** The acceptable linear distance from the goal position */
             public static final Distance TOLERANCE = Inches.of(.5);
 

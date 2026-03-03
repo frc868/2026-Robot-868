@@ -31,6 +31,7 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /** The adjusting hood of the robot's shooter */
@@ -70,20 +71,20 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final Distance ARM_LENGTH = Meters.of(.2);
 
         /** The P gain for the hood adjusting */
-        public static final double kP = 0.08;
+        public static final double kP = RobotBase.isReal() ? 7.0 : 0.08;
         /** The I gain for the hood adjusting */
-        public static final double kI = 0.0;
+        public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the hood adjusting */
-        public static final double kD = 1.0;
+        public static final double kD = RobotBase.isReal() ? 0.05 : 1.0;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = 0.15;
+        public static final double kG = RobotBase.isReal() ? 0.1 : 0.15;
         /** The S gain for the hood adjusting */
-        public static final double kS = 0.05;
+        public static final double kS = RobotBase.isReal() ? 0.0 : 0.05;
         /** The V gain for the hood adjusting */
-        public static final double kV = 1.2;
+        public static final double kV = RobotBase.isReal() ? 1.2 : 1.2;
         /** The A gain for the hood adjusting */
-        public static final double kA = 0.08;
+        public static final double kA = RobotBase.isReal() ? 0.1 : 0.08;
 
         /** The acceptable distance from the goal position */
         public static final Angle TOLERANCE = Degrees.of(3.0);
