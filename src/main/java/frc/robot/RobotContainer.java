@@ -58,7 +58,7 @@ public class RobotContainer {
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
-        SignalLogger.enableAutoLogging(false);
+        SignalLogger.enableAutoLogging(true);
         if(RobotBase.isReal()) {
             DataLogManager.logNetworkTables(true);
             DriverStation.startDataLog(DataLogManager.getLog());
@@ -77,8 +77,8 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        // Controls.configureControls(superstructure, drivetrain, turret, shooterHood, shooter, spindex, intake, feeder);
-        Controls.configureTestingControls(drivetrain, turret, shooterHood, shooter, spindex, intake, feeder);
+        Controls.configureControls(superstructure, drivetrain, turret, shooterHood, shooter, spindex, intake, feeder);
+        Controls.configureTestingControls(drivetrain, turret, shooterHood, shooter, spindex, intake, feeder, superstructure);
     }
 
     public void configureAuto() {

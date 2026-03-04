@@ -5,6 +5,7 @@ import static frc.robot.subsystems.Spindex.Constants.*;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
@@ -57,7 +58,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         public static final double GEAR_RATIO = 12.0 / 1.0;
 
         /** The current limit of the motors */
-        public static final Current CURRENT_LIMIT = Amps.of(40);
+        public static final Current CURRENT_LIMIT = Amps.of(50);
 
         /** A representation of the motor's gearbox */
         public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
@@ -86,8 +87,10 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         /** The acceptable velocity from the goal velocity */
         public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(3);
 
+        /** The velocity the spindex will idle at */
+        public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(0.5);
         /** The velocity the spindex will move at most of the time */
-        public static final AngularVelocity VELOCITY = RotationsPerSecond.of(2.0);
+        public static final AngularVelocity SHOOT_VELOCITY = RotationsPerSecond.of(2.0);
     }
 
     /** The motor that drives the flywheel */
@@ -160,14 +163,16 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         SignalManager.register(CAN_BUS, velocitySignal, accelerationSignal, voltageSignal);
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10), null),
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
                             log.motor("spindex_motor")
                                     .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
                                             Volts))
-                                    .angularPosition(sysIdPositionMeasure.mut_replace(motor.getPosition().getValue().in(Rotations),
+                                    .angularPosition(sysIdPositionMeasure.mut_replace(
+                                            motor.getPosition().getValue().in(Rotations),
                                             Rotations))
                                     .angularVelocity(sysIdVelocityMeasure.mut_replace(velocitySignal.getValueAsDouble(),
                                             RotationsPerSecond));
@@ -204,15 +209,15 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
 
     @Override
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
-        return run(() -> {
+        return runEnd(() -> {
             goalVelocity = goalVelocitySupplier.get();
             motor.setControl(velocityRequest.withVelocity(goalVelocity));
-        });
+        }, () -> motor.stopMotor());
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return run(() -> setVoltage(Volts.of(speed.get() * 12.0)));
+        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> motor.stopMotor());
     }
 
     @Override

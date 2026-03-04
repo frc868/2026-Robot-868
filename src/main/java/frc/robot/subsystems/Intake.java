@@ -5,6 +5,7 @@ import static frc.robot.subsystems.Intake.Constants.*;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
@@ -109,7 +110,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final double kD = RobotBase.isReal() ? 0.73 : 0.6;
 
             /** The linear cruise velocity for motion profiling */
-            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(6.65);
+            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(2.65);
             /** The linear acceleration for motion profiling */
             public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(5.0);
             /** The acceptable linear distance from the goal position */
@@ -267,7 +268,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 voltageLinearSignal);
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(5), null),
+                new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(5), (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {

@@ -5,6 +5,7 @@ import static frc.robot.subsystems.ShooterHood.Constants.*;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
@@ -43,7 +44,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static enum POSITION {
             ZERO(Degrees.of(14.0)),
             MIN(Degrees.of(14.0)),
-            MAX(Degrees.of(38.0)),
+            MAX(Rotations.of(0.136)),
             STOW(MIN.value);
 
             public final Angle value;
@@ -71,16 +72,16 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final Distance ARM_LENGTH = Meters.of(.2);
 
         /** The P gain for the hood adjusting */
-        public static final double kP = RobotBase.isReal() ? 7.0 : 0.08;
+        public static final double kP = RobotBase.isReal() ? 12.0 : 0.08;
         /** The I gain for the hood adjusting */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the hood adjusting */
         public static final double kD = RobotBase.isReal() ? 0.05 : 1.0;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = RobotBase.isReal() ? 0.1 : 0.15;
+        public static final double kG = RobotBase.isReal() ? 0.4 : 0.15;
         /** The S gain for the hood adjusting */
-        public static final double kS = RobotBase.isReal() ? 0.0 : 0.05;
+        public static final double kS = RobotBase.isReal() ? 0.2 : 0.05;
         /** The V gain for the hood adjusting */
         public static final double kV = RobotBase.isReal() ? 1.2 : 1.2;
         /** The A gain for the hood adjusting */
@@ -171,7 +172,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         positionTracker.addPositionSupplier("shooterHood", () -> getPosition().in(Radians));
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(.1).per(Second), Volts.of(.5), Seconds.of(3), null),
+                new SysIdRoutine.Config(Volts.of(.1).per(Second), Volts.of(.5), Seconds.of(3), (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {

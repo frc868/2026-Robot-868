@@ -5,6 +5,7 @@ import static frc.robot.subsystems.Shooter.Constants.*;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -53,7 +54,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final String CAN_BUS = "canivore";
 
         /** The direction the motor should spin with positive voltage */
-        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
         /** The gear ratio between the motor and the flywheel */
         public static final double GEAR_RATIO = 12.0 / 1.0;
 
@@ -66,23 +67,23 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
 
         /** The S gain for the flywheel spinning */
-        public static final double kS = 0.02;
+        public static final double kS = RobotBase.isReal() ? 0.26162 : 0.02;
         /** The V gain for the flywheel spinning */
-        public static final double kV = 0.115;
+        public static final double kV = RobotBase.isReal() ? 1.5048 : 0.115;
         /** The A gain for the flywheel spinning */
-        public static final double kA = 0.004;
+        public static final double kA = RobotBase.isReal() ? 0.082233 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = 0.18;
+        public static final double kP = RobotBase.isReal() ? 1.1773 : 0.18;
         /** The I gain for the flywheel spinning */
-        public static final double kI = 0.0;
+        public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
-        public static final double kD = 0.0025;
+        public static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
 
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(300);
         /** The jerk for motion profiling */
-        public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second).of(12);
+        public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second).of(50);
 
         /** The acceptable velocity from the goal velocity */
         public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(3);
@@ -169,7 +170,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         SignalManager.register(CAN_BUS, velocitySignal, accelerationSignal, voltageSignal);
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10), null),
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10), (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
@@ -211,15 +212,16 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     @Override
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
-        return run(() -> {
+        return runEnd(() -> {
             goalVelocity = goalVelocitySupplier.get();
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
-        });
+        }, () -> leftMotor.stopMotor());
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return run(() -> setVoltage(Volts.of(speed.get() * 12.0)));
+        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
+        () -> leftMotor.stopMotor());
     }
 
     @Override

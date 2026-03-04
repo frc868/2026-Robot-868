@@ -33,12 +33,12 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         /** The current limit of the motor */
         public static final Current CURRENT_LIMIT = Amps.of(40);
         /** The direction the motor should spin with positive voltage */
-        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
+        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
         /** The voltage to run at to move a fuel forward */
-        public static final Voltage FORWARD_VOLTAGE = Volts.of(8);
+        public static final Voltage FORWARD_VOLTAGE = Volts.of(6.0);
         /** The voltage to run at to eject a fuel */
-        public static final Voltage REVERSE_VOLTAGE = Volts.of(-8);
+        public static final Voltage REVERSE_VOLTAGE = Volts.of(-1.0);
     }
 
     /** The motor that drives the feeder */
