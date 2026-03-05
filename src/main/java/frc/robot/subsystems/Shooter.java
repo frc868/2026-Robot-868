@@ -40,6 +40,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Controls;
 
 /** The flywheel shooter of the robot */
 @LoggedObject
@@ -56,7 +57,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
         /** The gear ratio between the motor and the flywheel */
-        public static final double GEAR_RATIO = 12.0 / 1.0;
+        public static final double GEAR_RATIO = 12.0 / 17.0;
 
         /** The current limit of the motors */
         public static final Current CURRENT_LIMIT = Amps.of(40);
@@ -89,7 +90,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(3);
 
         /** The speed for the shooter to idle at when not in use */
-        public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(5.0);
+        public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(1.0);
     }
 
     /** The left motor that drives the flywheel */
@@ -106,7 +107,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     /** A signal containing the applied voltage of the flywheel */
     private final StatusSignal<Voltage> voltageSignal;
 
-    /** The controller to request a position */
+    /** The controller to request a velocity */
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
             .withUseTimesync(true);
     /** The controller to set a voltage */

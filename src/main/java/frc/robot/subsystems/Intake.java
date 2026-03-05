@@ -61,7 +61,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         public static final class LINEAR {
             /** The HORIZONTAL set positions the intake */
             public static enum POSITION {
-                EXTENDED(Inches.of(11.0 + (15.0 / 16.0))),
+                EXTENDED(Inches.of(10.5 + (15.0 / 16.0))),
                 ZERO(Meters.of(0.0)), // Fully retracted
                 STOW(ZERO.value),
                 MIN(ZERO.value),

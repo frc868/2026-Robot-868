@@ -97,7 +97,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     @Log
     private final TalonFX motor;
 
-    /** The controller to request a position */
+    /** The controller to request a velocity */
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
             .withUseTimesync(true);
     /** The controller to set a voltage */

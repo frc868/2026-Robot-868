@@ -81,7 +81,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         /** The G gain for the hood adjusting */
         public static final double kG = RobotBase.isReal() ? 0.4 : 0.15;
         /** The S gain for the hood adjusting */
-        public static final double kS = RobotBase.isReal() ? 0.2 : 0.05;
+        public static final double kS = RobotBase.isReal() ? 0.22 : 0.05;
         /** The V gain for the hood adjusting */
         public static final double kV = RobotBase.isReal() ? 1.2 : 1.2;
         /** The A gain for the hood adjusting */
