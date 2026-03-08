@@ -135,7 +135,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     /** The mutable velocity used when running a SysId routine */
     private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
+    /** Whether the shooter has reached its goal velocity */
     public final Trigger isAtGoal;
+    /** Whether the shooter is at idle velocity */
+    public final Trigger isIdle;
 
     /** Initialize the flywheel */
     public Shooter() {
@@ -191,6 +194,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                         this));
 
         isAtGoal = new Trigger(() -> atGoal());
+        isIdle = new Trigger(
+                () -> getVelocity().in(RadiansPerSecond) <= IDLE_VELOCITY.plus(TOLERANCE).in(RadiansPerSecond));
     }
 
     /** Update simulation specific stuff */

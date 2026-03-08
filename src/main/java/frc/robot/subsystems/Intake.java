@@ -206,6 +206,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** The mutable velocity used when running a SysId routine */
     private final MutLinearVelocity sysIdVelocityMeasure = MetersPerSecond.mutable(0);
 
+    /** Whether the intake is stowed */
     public final Trigger isStowed;
 
     /** Initialize the intake */
@@ -287,7 +288,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                         this));
 
         isStowed = new Trigger(
-                () -> getPosition().in(Meters) < LINEAR.POSITION.STOW.value.in(Meters) + LINEAR.TOLERANCE.in(Meters));
+                () -> getPosition().in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters));
     }
 
     /** Update simulation specific stuff */

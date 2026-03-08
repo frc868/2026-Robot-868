@@ -49,7 +49,8 @@ public class RobotContainer {
     Intake intake = new Intake();
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
-    Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood, spindex, turret);
+    Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood, spindex,
+            turret);
 
     @Log(groups = "components")
     private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());
@@ -59,7 +60,7 @@ public class RobotContainer {
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
         SignalLogger.enableAutoLogging(true);
-        if(RobotBase.isReal()) {
+        if (RobotBase.isReal()) {
             DataLogManager.logNetworkTables(true);
             DriverStation.startDataLog(DataLogManager.getLog());
             DataLogManager.start();
@@ -77,8 +78,12 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        Controls.configureControls(superstructure, drivetrain, turret, shooterHood, shooter, spindex, intake, feeder);
-        Controls.configureTestingControls(drivetrain, turret, shooterHood, shooter, spindex, intake, feeder, superstructure);
+        Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure, turret,
+                Constants.Controls.VIRPIL_DRIVER_PORT);
+        Controls.configureManualControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,
+                turret, Constants.Controls.XBOX_MANUAL_PORT);
+        Controls.configureTestingControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,
+                turret, Constants.Controls.XBOX_TESTING_PORT);
     }
 
     public void configureAuto() {

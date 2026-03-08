@@ -38,8 +38,8 @@ public class Superstructure extends SubsystemBase {
      */
     public Command toggleIntakeExtensionCommand() {
         return Commands.either(
-                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED),
-                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW),
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy(),
                 intake.isStowed);
     }
 
@@ -50,7 +50,8 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command runSpindexCommand() {
-        return Commands.sequence(spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(1.0)).withTimeout(.5),
-                spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)));
+        return Commands.sequence(
+                spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(1.0)).withTimeout(.5).asProxy(),
+                spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)).asProxy());
     }
 }
