@@ -39,8 +39,8 @@ import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Controls;
 
 /** The flywheel shooter of the robot */
 @LoggedObject
@@ -68,23 +68,24 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
 
         /** The S gain for the flywheel spinning */
-        public static final double kS = RobotBase.isReal() ? 0.26162 : 0.02;
+        public static final double kS = RobotBase.isReal() ? 0.28014 : 0.02;
         /** The V gain for the flywheel spinning */
-        public static final double kV = RobotBase.isReal() ? 1.5048 : 0.115;
+        public static final double kV = RobotBase.isReal() ? 0.087761 : 0.115;
         /** The A gain for the flywheel spinning */
-        public static final double kA = RobotBase.isReal() ? 0.082233 : 0.004;
+        public static final double kA = RobotBase.isReal() ? 0.0041776 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = RobotBase.isReal() ? 1.1773 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 0.049274 : 0.18;
         /** The I gain for the flywheel spinning */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
         public static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
 
         /** The acceleration for motion profiling */
-        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(300);
+        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(10000);
         /** The jerk for motion profiling */
-        public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second).of(50);
+        public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second)
+                .of(10000);
 
         /** The acceptable velocity from the goal velocity */
         public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(3);
@@ -134,6 +135,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     /** The mutable velocity used when running a SysId routine */
     private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
+    public final Trigger isAtGoal;
+
     /** Initialize the flywheel */
     public Shooter() {
         TalonFXConfiguration motorsConfig = new TalonFXConfiguration();
@@ -171,19 +174,23 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         SignalManager.register(CAN_BUS, velocitySignal, accelerationSignal, voltageSignal);
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10), (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
                             log.motor("shooter_motors")
                                     .voltage(sysIdAppliedVoltageMeasure.mut_replace(voltageSignal.getValueAsDouble(),
                                             Volts))
-                                    .angularPosition(sysIdPositionMeasure.mut_replace(leftMotor.getPosition().getValue().in(Rotations),
+                                    .angularPosition(sysIdPositionMeasure.mut_replace(
+                                            leftMotor.getPosition().getValue().in(Rotations),
                                             Rotations))
                                     .angularVelocity(sysIdVelocityMeasure.mut_replace(velocitySignal.getValueAsDouble(),
                                             RotationsPerSecond));
                         },
                         this));
+
+        isAtGoal = new Trigger(() -> atGoal());
     }
 
     /** Update simulation specific stuff */
@@ -201,6 +208,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
     }
 
+    @Log
     @Override
     public AngularVelocity getVelocity() {
         return velocitySignal.getValue();
@@ -222,7 +230,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
-        () -> leftMotor.stopMotor());
+                () -> leftMotor.stopMotor());
     }
 
     @Override
@@ -270,15 +278,5 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     @Log
     public boolean atGoal() {
         return EqualsUtil.epsilonEquals(getVelocity(), goalVelocity, TOLERANCE);
-    }
-
-    /**
-     * Get the velocity of the flywheel
-     * 
-     * @return the velocity in rad/s
-     */
-    @Log
-    public double getShooterVelocity() {
-        return velocitySignal.getValue().in(RadiansPerSecond);
     }
 }

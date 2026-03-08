@@ -32,7 +32,6 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /** The adjusting hood of the robot's shooter */
@@ -42,9 +41,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     public static final class Constants {
         /** The set positions of the hood */
         public static enum POSITION {
-            ZERO(Degrees.of(14.0)),
             MIN(Degrees.of(14.0)),
-            MAX(Rotations.of(0.136)),
+            ZERO(MIN.value),
+            MAX(Degrees.of(46.0)),
             STOW(MIN.value);
 
             public final Angle value;
@@ -79,7 +78,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kD = RobotBase.isReal() ? 0.05 : 1.0;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = RobotBase.isReal() ? 0.4 : 0.15;
+        public static final double kG = RobotBase.isReal() ? 0.3 : 0.15;
         /** The S gain for the hood adjusting */
         public static final double kS = RobotBase.isReal() ? 0.22 : 0.05;
         /** The V gain for the hood adjusting */
@@ -155,6 +154,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
         motorConfig.MotorOutput.withInverted(INVERSION);
         motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+        motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
         motorConfig.Slot0.withKP(kP).withKI(kI).withKD(kD).withKG(kG).withKS(kS).withKV(kV).withKA(kA);
 
@@ -169,10 +169,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
         this.positionTracker = positionTracker;
 
-        positionTracker.addPositionSupplier("shooterHood", () -> getPosition().in(Radians));
-
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(.1).per(Second), Volts.of(.5), Seconds.of(3), (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Config(Volts.of(.1).per(Second), Volts.of(.5), Seconds.of(3),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {

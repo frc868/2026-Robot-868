@@ -387,13 +387,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 thetaSpeed = rotationController.calculate(swerve.getRotation().getRadians());
             }
 
-            swerve.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
+            swerve.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), driveMode);
         }).withName("drivetrain.teleopDrive");
     }
 
     @Override
     public Command controlledRotateCommand(Supplier<Angle> angle) {
-        return Commands.run(() -> {
+        return run(() -> {
             if (!isControlledRotationEnabled) {
                 rotationController.reset(swerve.getRotation().getRadians());
             }

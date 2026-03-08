@@ -55,10 +55,10 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
         /** The gear ratio between the motor and the flywheel */
-        public static final double GEAR_RATIO = 12.0 / 1.0;
+        public static final double GEAR_RATIO = 9.0 / 1.0;
 
         /** The current limit of the motors */
-        public static final Current CURRENT_LIMIT = Amps.of(50);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** A representation of the motor's gearbox */
         public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
@@ -66,18 +66,18 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
 
         /** The S gain for the flywheel spinning */
-        public static final double kS = 0.8;
+        public static final double kS = RobotBase.isReal() ? 0.36914 : 0.8;
         /** The V gain for the flywheel spinning */
-        public static final double kV = 0.115;
+        public static final double kV = RobotBase.isReal() ? 1.474 : 0.115;
         /** The A gain for the flywheel spinning */
-        public static final double kA = 0.004;
+        public static final double kA = RobotBase.isReal() ? 0.064689 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = 5.0;
+        public static final double kP = RobotBase.isReal() ? 1.2603 : 5.0;
         /** The I gain for the flywheel spinning */
-        public static final double kI = 0.0;
+        public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
-        public static final double kD = 0.0025;
+        public static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
 
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(300);
@@ -262,16 +262,6 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     @Log
     public boolean atGoal() {
         return EqualsUtil.epsilonEquals(getVelocity(), goalVelocity, TOLERANCE);
-    }
-
-    /**
-     * Get the velocity of the flywheel
-     * 
-     * @return the velocity in rad/s
-     */
-    @Log
-    public double getSpindexVelocity() {
-        return velocitySignal.getValue().in(RadiansPerSecond);
     }
 
     /**

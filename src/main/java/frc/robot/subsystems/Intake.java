@@ -49,8 +49,6 @@ import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Intake.Constants.LINEAR;
-import frc.robot.subsystems.Intake.Constants.ROLLER;
 
 /** The linearly extending intake of the robot */
 @LoggedObject
@@ -61,8 +59,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         public static final class LINEAR {
             /** The HORIZONTAL set positions the intake */
             public static enum POSITION {
-                EXTENDED(Inches.of(10.5 + (15.0 / 16.0))),
-                ZERO(Meters.of(0.0)), // Fully retracted
+                EXTENDED(Inches.of(12.23)),
+                ZERO(Inches.of(0.0)), // Slightly inside frame perimeter
                 STOW(ZERO.value),
                 MIN(ZERO.value),
                 MAX(EXTENDED.value);
@@ -170,6 +168,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     private final TalonFX rightLinearMotor;
 
     /** The position for the turret to target */
+    @Log
     private Distance goalPosition = Meters.of(0.0);
 
     /** The controller to request a position */
@@ -268,7 +267,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 voltageLinearSignal);
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(5), (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(5),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
@@ -307,6 +307,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     }
 
     // HORIZONTAL distance
+    @Log
     @Override
     public Distance getPosition() {
         return Meters.of(positionLinearSignal.getValue().in(Rotations) * LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)
@@ -448,14 +449,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     public Command runRollersCommand() {
         return startEnd(
                 () -> leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
-                () -> leftRollerMotor.setControl(voltageRequest.withOutput(Volts.zero())));
+                () -> leftRollerMotor.stopMotor());
     }
 
     @Override
     public Command reverseRollersCommand() {
         return startEnd(
                 () -> leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.REVERSE_VOLTAGE)),
-                () -> leftRollerMotor.setControl(voltageRequest.withOutput(Volts.zero())));
+                () -> leftRollerMotor.stopMotor());
     }
 
     @Override

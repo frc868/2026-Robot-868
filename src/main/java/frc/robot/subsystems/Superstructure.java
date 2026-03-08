@@ -1,5 +1,8 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Seconds;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -30,13 +33,24 @@ public class Superstructure extends SubsystemBase {
     /**
      * Creates a command that toggles the state of the intake between extended and
      * stow
+     * 
+     * @return the command
      */
     public Command toggleIntakeExtensionCommand() {
         return Commands.either(
-                Commands.parallel(
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
-                Commands.parallel(
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy()),
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED),
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW),
                 intake.isStowed);
+    }
+
+    /**
+     * Creates a command that runs the spindexer backward a half rotation before
+     * running forward to prevent fuel from getting stuck
+     * 
+     * @return the command
+     */
+    public Command runSpindexCommand() {
+        return Commands.sequence(spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(1.0)).withTimeout(.5),
+                spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)));
     }
 }

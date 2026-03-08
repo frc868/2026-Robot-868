@@ -31,7 +31,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Turret.Constants.POSITION;
 
 import static frc.robot.subsystems.Turret.Constants.*;
 
@@ -42,10 +41,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public static final class Constants {
         /** The set positions the turret */
         public static enum POSITION {
-            ZERO(Degrees.of(10.0)),
+            ZERO(Degrees.of(8.35)),
             STOW(Degrees.of(45.0)),
-            MIN(Degrees.of(-250.0)),
-            MAX(Degrees.of(250.0));
+            MIN(Degrees.of(-245.0)),
+            MAX(Degrees.of(265.0));
 
             public final Angle value;
 
@@ -188,7 +187,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(0.1).per(Second), Volts.of(0.5), Seconds.of(5), (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Config(Volts.of(0.1).per(Second), Volts.of(0.5), Seconds.of(5),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
@@ -243,6 +243,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / (2 * Math.PI) * GEAR_RATIO);
     }
 
+    @Log
     @Override
     public Angle getPosition() {
         // no refresh because SignalManager refreshes it every loop
