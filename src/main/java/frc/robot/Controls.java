@@ -54,7 +54,10 @@ public class Controls {
         joystick.stickButton().onTrue(drivetrain.resetGyroCommand());
     }
 
-    /** The controls the driver can use on an Xbox controller should automated features stop working */
+    /**
+     * The controls the driver can use on an Xbox controller should automated
+     * features stop working
+     */
     public static void configureManualControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
             ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port) {
         CommandXboxController controller = new CommandXboxController(port);
@@ -108,8 +111,10 @@ public class Controls {
         // controller.povDown().whileTrue(turret.sysIdDynamicCommand(Direction.kReverse));
         // controller.povRight().whileTrue(turret.sysIdQuasistaticCommand(Direction.kForward));
         // controller.povLeft().whileTrue(turret.sysIdQuasistaticCommand(Direction.kReverse));
-        controller.leftBumper().whileTrue(turret.setOverridenSpeedCommand(() -> -.3));
-        controller.rightBumper().whileTrue(turret.setOverridenSpeedCommand(() -> .3));
+        // controller.leftBumper().whileTrue(turret.setOverridenSpeedCommand(() ->
+        // -1.0));
+        // controller.rightBumper().whileTrue(turret.setOverridenSpeedCommand(() ->
+        // 1.0));
 
         // SPINDEX
         // controller.povUp().whileTrue(spindex.sysIdDynamicCommand(Direction.kForward));
@@ -131,14 +136,17 @@ public class Controls {
         // controller.a().whileTrue(intake.runRollersCommand());
 
         // SHOOTER HOOD
-        // controller.povUp().whileTrue(shooterHood.sysIdDynamicCommand(Direction.kForward));
-        // controller.povDown().whileTrue(shooterHood.sysIdDynamicCommand(Direction.kReverse));
-        // controller.povRight().whileTrue(shooterHood.sysIdQuasistaticCommand(Direction.kForward));
-        // controller.povLeft().whileTrue(shooterHood.sysIdQuasistaticCommand(Direction.kReverse));
-        // controller.leftBumper().whileTrue(shooterHood.setOverridenSpeedCommand(() ->
-        // -.3));
-        // controller.rightBumper().whileTrue(shooterHood.setOverridenSpeedCommand(() ->
-        // .3));
+        controller.povUp().whileTrue(shooterHood.sysIdDynamicCommand(Direction.kForward));
+        controller.povDown().whileTrue(shooterHood.sysIdDynamicCommand(Direction.kReverse));
+        controller.povRight().whileTrue(shooterHood.sysIdQuasistaticCommand(Direction.kForward));
+        controller.povLeft().whileTrue(shooterHood.sysIdQuasistaticCommand(Direction.kReverse));
+        controller.leftBumper().whileTrue(shooterHood.setOverridenSpeedCommand(() ->
+        -.3));
+        controller.rightBumper().whileTrue(shooterHood.setOverridenSpeedCommand(() ->
+        .3));
+        // controller.leftBumper().onTrue(shooterHood.moveToArbitraryPositionCommand(() -> Degrees.of(35)));
+        // controller.rightBumper().onTrue(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
+
 
         // SHOOTER FLYWHEEL
         // controller.povUp().whileTrue(shooter.sysIdDynamicCommand(Direction.kForward));

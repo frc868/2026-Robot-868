@@ -11,6 +11,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
@@ -71,20 +72,20 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final Distance ARM_LENGTH = Meters.of(.2);
 
         /** The P gain for the hood adjusting */
-        public static final double kP = RobotBase.isReal() ? 12.0 : 0.08;
+        public static final double kP = RobotBase.isReal() ? 0.0 : 0.08; // 12
         /** The I gain for the hood adjusting */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the hood adjusting */
-        public static final double kD = RobotBase.isReal() ? 0.05 : 1.0;
+        public static final double kD = RobotBase.isReal() ? 0.0 : 1.0;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = RobotBase.isReal() ? 0.3 : 0.15;
+        public static final double kG = RobotBase.isReal() ? 0.35 : 0.15;
         /** The S gain for the hood adjusting */
-        public static final double kS = RobotBase.isReal() ? 0.22 : 0.05;
+        public static final double kS = RobotBase.isReal() ? 0.22 : 0.05; // .22
         /** The V gain for the hood adjusting */
-        public static final double kV = RobotBase.isReal() ? 1.2 : 1.2;
+        public static final double kV = RobotBase.isReal() ? 1.2 : 1.2; // 1.2
         /** The A gain for the hood adjusting */
-        public static final double kA = RobotBase.isReal() ? 0.1 : 0.08;
+        public static final double kA = RobotBase.isReal() ? 0.1 : 0.08; // .1
 
         /** The acceptable distance from the goal position */
         public static final Angle TOLERANCE = Degrees.of(3.0);
@@ -156,7 +157,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
         motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
-        motorConfig.Slot0.withKP(kP).withKI(kI).withKD(kD).withKG(kG).withKS(kS).withKV(kV).withKA(kA);
+        motorConfig.Slot0.withKP(kP).withKI(kI).withKD(kD).withKG(kG).withKS(kS).withKV(kV).withKA(kA)
+                .withGravityType(GravityTypeValue.Arm_Cosine);
 
         motor.getConfigurator().apply(motorConfig);
 
@@ -170,7 +172,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         this.positionTracker = positionTracker;
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(.1).per(Second), Volts.of(.5), Seconds.of(3),
+                new SysIdRoutine.Config(Volts.of(.16).per(Second), Volts.of(.5), Seconds.of(4),
                         (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),

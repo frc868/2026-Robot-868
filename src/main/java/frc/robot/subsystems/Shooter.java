@@ -91,7 +91,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(3);
 
         /** The speed for the shooter to idle at when not in use */
-        public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(1.0);
+        public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(10.0);
     }
 
     /** The left motor that drives the flywheel */
@@ -198,20 +198,20 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 () -> getVelocity().in(RadiansPerSecond) <= IDLE_VELOCITY.plus(TOLERANCE).in(RadiansPerSecond));
     }
 
-    /** Update simulation specific stuff */
-    @Override
-    public void simulationPeriodic() {
-        // set the input (the voltage of the motor)
-        sim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
-        // update the sim
-        sim.update(0.020);
+/** Update simulation specific stuff */
+@Override
+public void simulationPeriodic() {
+    // set the input (the voltage of the motor)
+    sim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
+    // update the sim
+    sim.update(0.020);
 
-        leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
-        rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+    leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+    rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
 
-        leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
-        rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
-    }
+    leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
+    rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
+}
 
     @Log
     @Override

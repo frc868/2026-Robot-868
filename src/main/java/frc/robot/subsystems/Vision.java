@@ -94,8 +94,8 @@ public class Vision extends SubsystemBase implements BaseVision {
         static {
             CAMERA_CONSTANTS.WIDTH = 1600;
             CAMERA_CONSTANTS.HEIGHT = 1304;
-            CAMERA_CONSTANTS.FOV = 55.0; // TODO
-            CAMERA_CONSTANTS.FPS = 60.0; // TODO
+            CAMERA_CONSTANTS.FOV = 50.0;
+            CAMERA_CONSTANTS.FPS = 30.0; // TODO
             CAMERA_CONSTANTS.AVG_LATENCY = 30;
             CAMERA_CONSTANTS.STDDEV_LATENCY = 15;
         }
@@ -163,7 +163,7 @@ public class Vision extends SubsystemBase implements BaseVision {
 
     /** A ThriftyCam on the back left of the robot, facing backwards */
     private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("backLeftBack", ROBOT_TO_CAMS[0],
-            CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+            CAMERA_CONSTANTS, 0.96, 0.1, field); // TODO
 
     /** A ThriftyCam on the back left of the robot, facing left */
     private final AprilTagPhotonCamera camBackLeftLeft = new AprilTagPhotonCamera("backLeftLeft", ROBOT_TO_CAMS[1],

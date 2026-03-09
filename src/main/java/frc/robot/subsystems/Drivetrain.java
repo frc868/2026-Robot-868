@@ -393,7 +393,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command controlledRotateCommand(Supplier<Angle> angle) {
-        return run(() -> {
+        return Commands.run(() -> {
             if (!isControlledRotationEnabled) {
                 rotationController.reset(swerve.getRotation().getRadians());
             }

@@ -61,7 +61,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         /** The CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
         /** The current limit of the motor */
-        public static final Current CURRENT_LIMIT = Amps.of(30);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
