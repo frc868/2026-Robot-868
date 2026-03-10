@@ -108,7 +108,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final double kD = RobotBase.isReal() ? 0.73 : 0.6;
 
             /** The linear cruise velocity for motion profiling */
-            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(2.65);
+            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(3.65);
             /** The linear acceleration for motion profiling */
             public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(5.0);
             /** The acceptable linear distance from the goal position */
@@ -139,13 +139,13 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "rio";
 
             /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(30);
+            public static final Current CURRENT_LIMIT = Amps.of(60);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
             /** The voltage used to index a fuel into the robot */
-            public static final Voltage FORWARD_VOLTAGE = Volts.of(8.0);
+            public static final Voltage FORWARD_VOLTAGE = Volts.of(8.2);
 
             /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);

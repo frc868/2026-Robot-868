@@ -44,7 +44,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static enum POSITION {
             MIN(Degrees.of(14.0)),
             ZERO(MIN.value),
-            MAX(Degrees.of(46.0)),
+            MAX(Degrees.of(45.0)),
             STOW(MIN.value);
 
             public final Angle value;

@@ -43,8 +43,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static enum POSITION {
             ZERO(Degrees.of(8.35)),
             STOW(Degrees.of(45.0)),
-            MIN(Degrees.of(-245.0)),
-            MAX(Degrees.of(265.0));
+            MIN(Degrees.of(-180.0)),
+            MAX(Degrees.of(270.0));
 
             public final Angle value;
 
@@ -54,7 +54,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 9.0 / 1.0;
+        public static final double GEAR_RATIO = 9.5 / 1.0;
 
         /** The CAN ID of the motor */
         public static final int CAN_ID = 8;
@@ -80,18 +80,18 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final Angle TOLERANCE = Degrees.of(1);
 
         /** The S gain for the turret rotation */
-        public static final double kS = 0.0;
+        public static final double kS = RobotBase.isReal() ? 0.42 : 0.0;
         /** The V gain for the turret rotation */
-        public static final double kV = 0.12;
+        public static final double kV = RobotBase.isReal() ? 0.0 : 0.12;
         /** The A gain for the turret rotation */
-        public static final double kA = 0.015;
+        public static final double kA = RobotBase.isReal() ? 0.0 : 0.015;
 
         /** The P gain for the turret rotation */
-        public static final double kP = 65.0;
+        public static final double kP = RobotBase.isReal() ? 25.0 : 65.0;
         /** The I gain for the turret rotation */
-        public static final double kI = 0.0;
+        public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the turret rotation */
-        public static final double kD = 2.5;
+        public static final double kD = RobotBase.isReal() ? 0.0 : 2.5;
 
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = DegreesPerSecond.of(360);
@@ -187,7 +187,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(0.1).per(Second), Volts.of(0.5), Seconds.of(5),
+                new SysIdRoutine.Config(Volts.of(0.4).per(Second), Volts.of(2), Seconds.of(3),
                         (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),

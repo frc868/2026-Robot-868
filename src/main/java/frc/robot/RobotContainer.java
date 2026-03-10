@@ -24,6 +24,7 @@ import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.ShooterHood;
+import frc.robot.subsystems.ShotCalculator;
 import frc.robot.subsystems.Spindex;
 import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Turret;
@@ -51,7 +52,9 @@ public class RobotContainer {
     Feeder feeder = new Feeder();
     Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood, spindex,
             turret);
-
+    @Log
+    ShotCalculator shotCalculator = new ShotCalculator(drivetrain);
+    
     @Log(groups = "components")
     private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());
     @Log(groups = "components")

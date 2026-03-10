@@ -32,8 +32,10 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
@@ -52,10 +54,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 /**
  * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve
@@ -393,7 +391,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command controlledRotateCommand(Supplier<Angle> angle) {
-        return Commands.run(() -> {
+        return Commands.runOnce(() -> {
             if (!isControlledRotationEnabled) {
                 rotationController.reset(swerve.getRotation().getRadians());
             }
@@ -407,7 +405,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command disableControlledRotateCommand() {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             isControlledRotationEnabled = false;
         }).withName("drivetrain.disableControlledRotateCommand");
     }
@@ -530,7 +528,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command setDriveCurrentLimitCommand(Current currentLimit) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             swerve.setDriveCurrentLimits((int) currentLimit.in(Amps));
         }).withName("drivetrain.setDriveCurrentLimit");
     }
@@ -564,5 +562,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Override
     public Command sysIdSteerDynamicCommand(Direction direction) {
         return swerve.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdSteerDynamic");
+    }
+
+    public Transform3d getRobotTransformToBlueHub() {
+        return new Transform3d(new Pose3d(swerve.getPose()), ShotCalculator.Constants.BLUE_HUB_POSE);
+    }
+
+    public Transform3d getRobotTransformToRedHub() {
+        return new Transform3d(new Pose3d(swerve.getPose()), ShotCalculator.Constants.RED_HUB_POSE);
     }
 }

@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Seconds;
 
@@ -40,7 +41,7 @@ public class Superstructure extends SubsystemBase {
         return Commands.either(
                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy(),
-                intake.isStowed);
+                intake.isStowed).withName("superstrucure.toggleIntakeExtension");
     }
 
     /**
@@ -51,7 +52,23 @@ public class Superstructure extends SubsystemBase {
      */
     public Command runSpindexCommand() {
         return Commands.sequence(
-                spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(1.0)).withTimeout(.5).asProxy(),
-                spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)).asProxy());
+                spindex.setOverridenSpeedCommand(() -> .5).withTimeout(.5).asProxy(),
+                spindex.setOverridenSpeedCommand(() -> 1.0).asProxy())
+                // spindex.spinAtVelocityCommand(() ->
+                // RotationsPerSecond.of(1.0)).withTimeout(.5).asProxy(),
+                // spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)).asProxy())
+                .withName("superstructure.runSpindexCommand");
+    }
+
+    /**
+     * Creates a command that slowly stows the intake
+     * 
+     * @return the command
+     */
+    public Command stowIntakeSlowCommand() {
+        return Commands
+                .repeatingSequence(
+                        intake.movePositionDeltaCommand(() -> Inches.of(2)).raceWith(Commands.waitSeconds(1)))
+                .until(intake.isStowed).withName("superstructure.stowIntakeCommand");
     }
 }
