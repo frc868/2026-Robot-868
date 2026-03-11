@@ -39,9 +39,9 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Vision vision = new Vision();
     @Log(groups = "subsystems")
-    Turret turret = new Turret(positionTracker);
+    Turret turret = new Turret(positionTracker, drivetrain);
     @Log(groups = "subsystems")
-    ShooterHood shooterHood = new ShooterHood(positionTracker);
+    ShooterHood shooterHood = new ShooterHood(positionTracker, turret);
     @Log(groups = "subsystems")
     Shooter shooter = new Shooter();
     @Log(groups = "subsystems")
@@ -53,7 +53,7 @@ public class RobotContainer {
     Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood, spindex,
             turret);
     @Log
-    ShotCalculator shotCalculator = new ShotCalculator(drivetrain);
+    ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret);
     
     @Log(groups = "components")
     private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());
@@ -82,7 +82,7 @@ public class RobotContainer {
 
     private void configureBindings() {
         Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure, turret,
-                Constants.Controls.VIRPIL_DRIVER_PORT);
+                Constants.Controls.VIRPIL_DRIVER_PORT, shotCalculator);
         Controls.configureManualControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,
                 turret, Constants.Controls.XBOX_MANUAL_PORT);
         Controls.configureTestingControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,

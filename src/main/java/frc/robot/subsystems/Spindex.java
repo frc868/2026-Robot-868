@@ -39,6 +39,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -230,6 +231,22 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
 
             goalVelocity = getVelocity();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooter.coastMotors");
+    }
+
+    /**
+     * Creates a command that runs the spindexer backward a half rotation before
+     * running forward to prevent fuel from getting stuck
+     * 
+     * @return the command
+     */
+    public Command runCommand() {
+        return Commands.sequence(
+                setOverridenSpeedCommand(() -> .5).withTimeout(.5),
+                setOverridenSpeedCommand(() -> 1.0))
+                // spindex.spinAtVelocityCommand(() ->
+                // RotationsPerSecond.of(1.0)).withTimeout(.5).asProxy(),
+                // spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)).asProxy())
+                .withName("spindex.run");
     }
 
     /**

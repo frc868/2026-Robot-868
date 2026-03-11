@@ -171,7 +171,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the front left steer encoder */
             public static final int STEER_ENCODER_ID = 0;
             /** The angular offset of the front left steer encoder */
-            public static final Angle ENCODER_OFFSET = Rotations.of(0.383057-0.75);
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.383057 - 0.75);
         }
 
         /** The constants for the swerve module at the back left corner of the bot */
@@ -232,9 +232,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 SWERVE_MODULE_LOCATIONS[1], SWERVE_MODULE_LOCATIONS[2], SWERVE_MODULE_LOCATIONS[3]);
 
         /** The SysId routine run by all drive motors */
-        public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(5), null);
+        public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
+                Volts.of(7), Seconds.of(5), null);
         /** The SysId routine run by all steer motors */
-        public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(5), null);
+        public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
+                Volts.of(7), Seconds.of(5), null);
 
         /**
          * The PathPlanner configuration of the robot including information on how it

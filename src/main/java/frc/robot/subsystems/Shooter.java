@@ -57,7 +57,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
         /** The gear ratio between the motor and the flywheel */
-        public static final double GEAR_RATIO = 12.0 / 17.0;
+        public static final double GEAR_RATIO = 17.0 / 12.0;
 
         /** The current limit of the motors */
         public static final Current CURRENT_LIMIT = Amps.of(40);
@@ -68,18 +68,18 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
 
         /** The S gain for the flywheel spinning */
-        public static final double kS = RobotBase.isReal() ? 0.28014 : 0.02;
+        public static final double kS = RobotBase.isReal() ? 0.0 : 0.02;
         /** The V gain for the flywheel spinning */
-        public static final double kV = RobotBase.isReal() ? 0.087761 : 0.115;
+        public static final double kV = RobotBase.isReal() ? 0.201 : 0.115;
         /** The A gain for the flywheel spinning */
-        public static final double kA = RobotBase.isReal() ? 0.0041776 : 0.004;
+        public static final double kA = RobotBase.isReal() ? 0.0 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = RobotBase.isReal() ? 0.049274 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 1.0 : 0.18;
         /** The I gain for the flywheel spinning */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
-        public static final double kD = RobotBase.isReal() ? 0.0 : 0.0025;
+        public static final double kD = RobotBase.isReal() ? 0.05 : 0.0025;
 
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(10000);
@@ -88,7 +88,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 .of(10000);
 
         /** The acceptable velocity from the goal velocity */
-        public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(30);
+        public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(0);
 
         /** The speed for the shooter to idle at when not in use */
         public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(10.0);
@@ -177,8 +177,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         SignalManager.register(CAN_BUS, velocitySignal, accelerationSignal, voltageSignal);
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10),
-                        (state) -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10), null),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {

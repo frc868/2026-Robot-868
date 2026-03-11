@@ -141,8 +141,10 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     /** The mutable velocity used when running a SysId routine */
     private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
+    private final Turret turret;
+
     /** Initialize the shooter hood */
-    public ShooterHood(PositionTracker positionTracker) {
+    public ShooterHood(PositionTracker positionTracker, Turret turret) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
 
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
@@ -170,6 +172,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         SignalManager.register(CAN_BUS, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
 
         this.positionTracker = positionTracker;
+
+        this.turret = turret;
 
         sysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(Volts.of(.16).per(Second), Volts.of(.5), Seconds.of(4),
@@ -314,9 +318,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
      */
     @Log(groups = "components")
     public Pose3d getComponentPose() {
-        return new Pose3d(-0.15439183211053, 0.12445935779643, 0.32385,
-                new Rotation3d(0, 0, positionTracker.getPosition("turret")))
-                .transformBy(new Transform3d(-0.10936124320449, 0.0, 0.11448387412632,
-                        new Rotation3d(Radians.zero(), getPosition().unaryMinus(), Radians.zero())));
+        return turret.getComponentPose().transformBy(new Transform3d(-0.10936124320449, 0.0, 0.11448387412632,
+                new Rotation3d(Radians.zero(), getPosition().unaryMinus(), Radians.zero())));
     }
 }

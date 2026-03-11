@@ -46,6 +46,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -400,6 +401,30 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
             goalPosition = getPosition();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("intake.coastMotors");
+    }
+
+    /**
+     * Creates a command that toggles the state of the intake between extended and
+     * stow
+     * 
+     * @return the command
+     */
+    public Command toggleExtensionCommand() {
+        return Commands.either(
+                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED),
+                moveToPositionCommand(() -> LINEAR.POSITION.STOW),
+                isStowed).withName("intake.toggleExtension");
+    }
+
+    /**
+     * Creates a command that slowly stows the intake
+     * 
+     * @return the command
+     */
+    public Command stowSlowCommand() {
+        return Commands.repeatingSequence(
+                movePositionDeltaCommand(() -> Inches.of(2)).raceWith(Commands.waitSeconds(1)))
+                .until(isStowed).withName("superstructure.stowIntakeCommand");
     }
 
     /**

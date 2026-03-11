@@ -22,7 +22,10 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -31,6 +34,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Turret.Constants.POSITION;
 
 import static frc.robot.subsystems.Turret.Constants.*;
 
@@ -41,10 +45,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public static final class Constants {
         /** The set positions the turret */
         public static enum POSITION {
-            ZERO(Degrees.of(8.35)),
-            STOW(Degrees.of(45.0)),
-            MIN(Degrees.of(-180.0)),
-            MAX(Degrees.of(270.0));
+            ZERO(Degrees.of(-81.65)),
+            STOW(Degrees.of(-45.0)),
+            MIN(Degrees.of(-270.0)),
+            MAX(Degrees.of(180.0));
 
             public final Angle value;
 
@@ -105,6 +109,11 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         // public static double vz = 0.0;
         // public static double x1 = 5.0;
         // public static double z1 = 5.0;
+
+        public static final Pose3d RED_HUB_POSE = new Pose3d(Inches.of(469.11), Inches.of(158.84), Inches.of(72.0),
+                new Rotation3d());
+        public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84), Inches.of(72.0),
+                new Rotation3d());
     }
 
     /** The motor that drives the turret */
@@ -145,16 +154,18 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             GEAR_RATIO,
             SingleJointedArmSim.estimateMOI(ARM_LENGTH.in(Meters), MASS.in(Kilograms)),
             ARM_LENGTH.in(Meters),
-            POSITION.MIN.value.in(Radians),
-            POSITION.MAX.value.in(Radians),
+            -999999,
+            99999999,
             false,
             POSITION.ZERO.value.in(Radians));
 
     /** The tracker for each subsystem's position */
     private final PositionTracker positionTracker;
 
+    private final Drivetrain drivetrain;
+
     /** Initialize the turret */
-    public Turret(PositionTracker positionTracker) {
+    public Turret(PositionTracker positionTracker, Drivetrain drivetrain) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
 
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
@@ -185,6 +196,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         this.positionTracker = positionTracker;
 
         positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
+
+        this.drivetrain = drivetrain;
 
         sysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(Volts.of(0.4).per(Second), Volts.of(2), Seconds.of(3),
@@ -281,6 +294,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
+
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("turret.moveToArbitraryPosition");
     }
 
@@ -326,6 +340,36 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("turret.coastMotors");
     }
 
+    public Angle wrapRotation(Angle currentAngle, Angle goalAngle) {
+        Angle positiveTarget = Degrees.of(goalAngle.in(Degrees) % 360.0);
+        if (positiveTarget.in(Radians) < 0) {
+            positiveTarget = positiveTarget.plus(Degrees.of(360.0));
+        }
+        Angle negativeTarget = positiveTarget.minus(Degrees.of(360.0));
+
+        if (negativeTarget.in(Degrees) < POSITION.MIN.value.in(Degrees)) {
+            return positiveTarget;
+        } else if (positiveTarget.in(Degrees) > POSITION.MAX.value.in(Degrees)) {
+            return negativeTarget;
+        } else {
+            return Math.abs(currentAngle.minus(negativeTarget).in(Degrees)) < Math
+                    .abs(currentAngle.minus(positiveTarget).in(Degrees)) ? negativeTarget : positiveTarget;
+        }
+    }
+
+    public Command targetPoseCommand(Pose3d targetPose) {
+        return moveToArbitraryPositionCommand(() -> {
+            Translation2d absoluteTurretPose = getAbsolutePose().getTranslation().toTranslation2d();
+            Translation2d targetPos = targetPose.getTranslation().toTranslation2d();
+
+            Rotation2d targetDirection = targetPos.minus(absoluteTurretPose).getAngle();
+
+            Rotation2d turretTarget = targetDirection.minus(drivetrain.swerve.getRotation());
+
+            return wrapRotation(getAbsolutePose().getRotation().getMeasureAngle(), turretTarget.getMeasure());
+        });
+    }
+
     /**
      * A command to run the WPILib System Identification routine quasistatically in
      * the desired direction
@@ -367,5 +411,13 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public Pose3d getComponentPose() {
         return new Pose3d(-0.15439183211053, 0.12445935779643, 0.32385,
                 new Rotation3d(Radians.zero(), Radians.zero(), getPosition()));
+    }
+
+    @Log
+    public Pose3d getAbsolutePose() {
+        Pose3d drivetrainPose = new Pose3d(drivetrain.swerve.getPose());
+        return drivetrainPose.plus(new Transform3d(
+                getComponentPose().getTranslation(),
+                getComponentPose().getRotation()));
     }
 }
