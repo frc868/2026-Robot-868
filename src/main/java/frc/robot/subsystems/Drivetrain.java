@@ -19,6 +19,7 @@ import com.pathplanner.lib.path.IdealStartingState;
 import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoManager;
+import com.techhounds.houndutil.houndlib.ChassisAccelerations;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseSwerveDrive;
 import com.techhounds.houndutil.houndlib.swerve.KrakenCoaxialSwerveModule;
@@ -317,6 +318,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     /** The positions of the modules in the previous loop */
     private SwerveModulePosition[] lastModulePositions = swerve.getModulePositions();
 
+    private ChassisSpeeds lastFieldRelativeChassisSpeeds = swerve.getChassisSpeeds();
+
     /** Initialize the drivetrain */
     public Drivetrain() {
         rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
@@ -330,6 +333,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Override
     public void periodic() {
         swerve.drawRobotOnField(AutoManager.getInstance().getField());
+
+        lastFieldRelativeChassisSpeeds = swerve.getFieldRelativeSpeeds();
     }
 
     /** Update simulation specific variables every 20ms */
@@ -566,11 +571,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         return swerve.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdSteerDynamic");
     }
 
-    public Transform3d getRobotTransformToBlueHub() {
-        return new Transform3d(new Pose3d(swerve.getPose()), ShotCalculator.Constants.BLUE_HUB_POSE);
-    }
-
-    public Transform3d getRobotTransformToRedHub() {
-        return new Transform3d(new Pose3d(swerve.getPose()), ShotCalculator.Constants.RED_HUB_POSE);
+    public ChassisAccelerations getFieldRelativeAccelerations() {
+        return new ChassisAccelerations(swerve.getFieldRelativeSpeeds(), lastFieldRelativeChassisSpeeds, 0.02);
     }
 }

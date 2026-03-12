@@ -5,7 +5,6 @@ import static frc.robot.subsystems.Shooter.Constants.*;
 
 import java.util.function.Supplier;
 
-import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -16,18 +15,21 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.AngularAccelerationUnit;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.units.measure.MutAngle;
 import edu.wpi.first.units.measure.MutAngularVelocity;
@@ -92,6 +94,15 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         /** The speed for the shooter to idle at when not in use */
         public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(10.0);
+
+        /** The look up table for the flywheel speed at a given distance from the target */
+        public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
+                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
+        static {
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), Rotations.per(Minute).of(0.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), Rotations.per(Minute).of(0.0));
+        }
     }
 
     /** The left motor that drives the flywheel */
@@ -116,7 +127,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     /** The velocity for the flywheel to target */
     @Log
-    private AngularVelocity goalVelocity = RadiansPerSecond.of(0);
+    public AngularVelocity goalVelocity = RadiansPerSecond.of(0);
 
     /** The simulation representation of the flywheel */
     private FlywheelSim sim = new FlywheelSim(
@@ -197,20 +208,20 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 () -> getVelocity().in(RadiansPerSecond) <= IDLE_VELOCITY.plus(TOLERANCE).in(RadiansPerSecond));
     }
 
-/** Update simulation specific stuff */
-@Override
-public void simulationPeriodic() {
-    // set the input (the voltage of the motor)
-    sim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
-    // update the sim
-    sim.update(0.020);
+    /** Update simulation specific stuff */
+    @Override
+    public void simulationPeriodic() {
+        // set the input (the voltage of the motor)
+        sim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
+        // update the sim
+        sim.update(0.020);
 
-    leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
-    rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+        leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+        rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
 
-    leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
-    rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
-}
+        leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
+        rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
+    }
 
     @Log
     @Override

@@ -26,6 +26,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -33,6 +34,7 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /** The adjusting hood of the robot's shooter */
@@ -72,20 +74,20 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final Distance ARM_LENGTH = Meters.of(.2);
 
         /** The P gain for the hood adjusting */
-        public static final double kP = RobotBase.isReal() ? 0.0 : 0.08; // 12
+        public static final double kP = RobotBase.isReal() ? 30.0 : 0.08; // 12
         /** The I gain for the hood adjusting */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the hood adjusting */
-        public static final double kD = RobotBase.isReal() ? 0.0 : 1.0;
+        public static final double kD = RobotBase.isReal() ? 0.05 : 1.0;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = RobotBase.isReal() ? 0.35 : 0.15;
+        public static final double kG = RobotBase.isReal() ? 0.51 : 0.15;
         /** The S gain for the hood adjusting */
-        public static final double kS = RobotBase.isReal() ? 0.22 : 0.05; // .22
+        public static final double kS = RobotBase.isReal() ? 0.0 : 0.05; // .22
         /** The V gain for the hood adjusting */
-        public static final double kV = RobotBase.isReal() ? 1.2 : 1.2; // 1.2
+        public static final double kV = RobotBase.isReal() ? 0.0 : 1.2; // 1.2
         /** The A gain for the hood adjusting */
-        public static final double kA = RobotBase.isReal() ? 0.1 : 0.08; // .1
+        public static final double kA = RobotBase.isReal() ? 0.0 : 0.08; // .1
 
         /** The acceptable distance from the goal position */
         public static final Angle TOLERANCE = Degrees.of(3.0);
@@ -93,6 +95,15 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(12);
+
+        /** The look up table for the hood angle at a given distance from the target */
+        public static final InterpolatingTreeMap<Distance, Angle> DISTANCE_TO_HOOD_ANGLE = new InterpolatingTreeMap<>(
+                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
+        static {
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+        }
     }
 
     /** The position for the hood to target */

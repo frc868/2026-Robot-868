@@ -45,7 +45,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public static final class Constants {
         /** The set positions the turret */
         public static enum POSITION {
-            ZERO(Degrees.of(-81.65)),
+            ZERO(Degrees.of(-77.695313)),
             STOW(Degrees.of(-45.0)),
             MIN(Degrees.of(-270.0)),
             MAX(Degrees.of(180.0));

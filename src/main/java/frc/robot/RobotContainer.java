@@ -50,10 +50,10 @@ public class RobotContainer {
     Intake intake = new Intake();
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
+    @Log(groups = "subsystems")
+    ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret, shooter);
     Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood, spindex,
-            turret);
-    @Log
-    ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret);
+            turret, shotCalculator);
     
     @Log(groups = "components")
     private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());

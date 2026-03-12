@@ -38,26 +38,16 @@ public class Controls {
                 drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
                         () -> -joystick.getTwist()));
 
-        // shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() ->
-        // Shooter.Constants.IDLE_VELOCITY));
-        turret.setDefaultCommand(turret.targetPoseCommand(Turret.Constants.BLUE_HUB_POSE));
+        shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
+        // turret.setDefaultCommand(turret.targetPoseCommand(shotCalculator.getEffectiveTargetPose()));
 
-        shooterHood.setDefaultCommand(shooterHood.holdCurrentPositionCommand());
-        // shooterHood.setDefaultCommand(shooterHood.moveToArbitraryPositionCommand(()
-        // ->
-        // shotCalculator.getTargetHoodAngle(MetersPerSecond.of(shotCalculator.xyDistanceToShooterVelocity(shotCalculator.getXYDistance())),
-        // Meters.of(shotCalculator.getXYDistance()))));
+        shooterHood.setDefaultCommand(shooterHood.moveToCurrentGoalCommand());
 
         intake.isStowed.whileFalse(intake.runRollersCommand());
         // intake.setDefaultCommand(intake.runRollersCommand());
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
 
-        joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(shooter
-                        .spinAtVelocityCommand(() -> Rotations.per(Minute)
-                                .of(shotCalculator.xyDistanceToShooterVelocity(
-                                        shotCalculator.getXYDistance()))
-                                .times(501.275411313).div(.7)));
+        joystick.triggerSoftPress().or(joystick.triggerHardPress()).whileTrue(shooter.spinAtVelocityCommand(() -> Rotations.per(Minute).of(3800)));
         joystick.triggerHardPress().whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
 
         joystick.blackLeftThumbButton()
@@ -70,7 +60,7 @@ public class Controls {
         joystick.centerBottomHatDown().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(180)));
         joystick.centerBottomHatLeft().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
 
-        joystick.stickButton().onTrue(drivetrain.resetGyroCommand());
+        joystick.stickButton().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
     }
 
     /**
@@ -151,8 +141,8 @@ public class Controls {
         // controller.povDown().whileTrue(turret.sysIdDynamicCommand(Direction.kReverse));
         // controller.povRight().whileTrue(turret.sysIdQuasistaticCommand(Direction.kForward));
         // controller.povLeft().whileTrue(turret.sysIdQuasistaticCommand(Direction.kReverse));
-        // controller.a().whileTrue(turret.setOverridenSpeedCommand(() -> -0.33));
-        // controller.povUp().whileTrue(turret.setOverridenSpeedCommand(() -> 0.33));
+        controller.leftBumper().whileTrue(turret.setOverridenSpeedCommand(() -> -0.33));
+        controller.rightBumper().whileTrue(turret.setOverridenSpeedCommand(() -> 0.33));
         // controller.x().whileTrue(turret.setOverridenSpeedCommand(() -> -1.0));
         // controller.y().whileTrue(turret.setOverridenSpeedCommand(() -> 1.0));
         // controller.leftBumper().onTrue(turret.moveToArbitraryPositionCommand(() ->
@@ -194,16 +184,16 @@ public class Controls {
         // ShooterHood.Constants.POSITION.STOW));
 
         // SHOOTER FLYWHEEL
-        controller.povUp().whileTrue(shooter.sysIdDynamicCommand(Direction.kForward));
-        controller.povDown().whileTrue(shooter.sysIdDynamicCommand(Direction.kReverse));
-        controller.povRight().whileTrue(shooter.sysIdQuasistaticCommand(Direction.kForward));
-        controller.povLeft().whileTrue(shooter.sysIdQuasistaticCommand(Direction.kReverse));
-        // controller.leftBumper().whileTrue(shooter.spinAtVelocityCommand(() ->
-        // RotationsPerSecond.of(3000)));
-        controller.rightBumper().whileTrue(
-                shooter.spinAtVelocityCommand(() -> Rotations.per(Minute).of(shooterTestingVelocityRPM.get())));
-        controller.leftBumper().onTrue(
-                shooterHood.moveToArbitraryPositionCommand(() -> Degrees.of(shooterHoodTestingAngleDegrees.get())));
+        // controller.povUp().whileTrue(shooter.sysIdDynamicCommand(Direction.kForward));
+        // controller.povDown().whileTrue(shooter.sysIdDynamicCommand(Direction.kReverse));
+        // controller.povRight().whileTrue(shooter.sysIdQuasistaticCommand(Direction.kForward));
+        // controller.povLeft().whileTrue(shooter.sysIdQuasistaticCommand(Direction.kReverse));
+        // // controller.leftBumper().whileTrue(shooter.spinAtVelocityCommand(() ->
+        // // RotationsPerSecond.of(3000)));
+        // controller.rightBumper().whileTrue(
+        //         shooter.spinAtVelocityCommand(() -> Rotations.per(Minute).of(shooterTestingVelocityRPM.get())));
+        // controller.leftBumper().onTrue(
+        //         shooterHood.moveToArbitraryPositionCommand(() -> Degrees.of(shooterHoodTestingAngleDegrees.get())));
 
         // FEEDER
         // controller.a().whileTrue(feeder.runRollersCommand());
