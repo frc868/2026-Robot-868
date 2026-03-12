@@ -109,11 +109,6 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         // public static double vz = 0.0;
         // public static double x1 = 5.0;
         // public static double z1 = 5.0;
-
-        public static final Pose3d RED_HUB_POSE = new Pose3d(Inches.of(469.11), Inches.of(158.84), Inches.of(72.0),
-                new Rotation3d());
-        public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84), Inches.of(72.0),
-                new Rotation3d());
     }
 
     /** The motor that drives the turret */
@@ -340,6 +335,13 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("turret.coastMotors");
     }
 
+    /**
+     * Determines the shortest path to a given angle by wrapping when shorter
+     * 
+     * @param currentAngle the current angle of the turret
+     * @param goalAngle    the target angle of the turret
+     * @return the wrapped angle
+     */
     public Angle wrapRotation(Angle currentAngle, Angle goalAngle) {
         Angle positiveTarget = Degrees.of(goalAngle.in(Degrees) % 360.0);
         if (positiveTarget.in(Radians) < 0) {
@@ -357,6 +359,12 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }
     }
 
+    /**
+     * Creates a command that makes the turret target a given pose on the field.
+     * 
+     * @param targetPose the pose to target
+     * @return the command
+     */
     public Command targetPoseCommand(Pose3d targetPose) {
         return moveToArbitraryPositionCommand(() -> {
             Translation2d absoluteTurretPose = getAbsolutePose().getTranslation().toTranslation2d();
@@ -413,6 +421,12 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
                 new Rotation3d(Radians.zero(), Radians.zero(), getPosition()));
     }
 
+    /**
+     * Get the absolute pose of the turret on the field (drivetrain pose + turret
+     * pose)
+     * 
+     * @return the pose of the turret
+     */
     @Log
     public Pose3d getAbsolutePose() {
         Pose3d drivetrainPose = new Pose3d(drivetrain.swerve.getPose());

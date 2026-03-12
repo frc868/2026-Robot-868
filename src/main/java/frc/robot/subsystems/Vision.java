@@ -66,7 +66,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 Inches.of(14.5)),
                         new Rotation3d(
                                 Degrees.of(0.0),
-                                Degrees.of(10.0),
+                                Degrees.of(-10.0),
                                 Degrees.of(-45.0))),
                 // Back right corner back-facing camera
                 new Transform3d(
@@ -218,6 +218,7 @@ public class Vision extends SubsystemBase implements BaseVision {
     /**
      * Updates the measurement consumer with the latest data from all cameras.
      */
+    @Override
     public void updateVisionEstimates() {
         Pose2d prevEstimatedRobotPose = poseEstimator.getEstimatedPosition();
 

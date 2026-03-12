@@ -100,8 +100,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), Rotations.per(Minute).of(0.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), Rotations.per(Minute).of(0.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
         }
     }
 
@@ -238,7 +238,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     public Command spinAtVelocityCommand(Supplier<AngularVelocity> goalVelocitySupplier) {
         return runEnd(() -> {
             goalVelocity = goalVelocitySupplier.get();
-            leftMotor.setControl(velocityRequest.withVelocity(goalVelocitySupplier.get()));
+            leftMotor.setControl(velocityRequest.withVelocity(goalVelocity));
         }, () -> leftMotor.stopMotor());
     }
 

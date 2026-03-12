@@ -6,11 +6,10 @@ import java.util.Map;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
-import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
-
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
@@ -24,9 +23,6 @@ import frc.robot.subsystems.Turret;
 public class Controls {
     /** Which subsystem to take manual control of */
     static int subsystemSelector = 0; // 0 = intake, 1 = spindex, 2 = feeder, 3 = turret
-    static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooter/shooterTestingVelocityRPM", 0.0);
-    static TunableDouble shooterHoodTestingAngleDegrees = new TunableDouble("shooter/shooterHoodTestingAngleDegrees",
-            ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
 
     /** The controls on the Virpil the driver will mostly use */
     public static void configureControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
@@ -47,7 +43,8 @@ public class Controls {
         // intake.setDefaultCommand(intake.runRollersCommand());
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
 
-        joystick.triggerSoftPress().or(joystick.triggerHardPress()).whileTrue(shooter.spinAtVelocityCommand(() -> Rotations.per(Minute).of(3800)));
+        joystick.triggerSoftPress().or(joystick.triggerHardPress())
+                .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(3800)));
         joystick.triggerHardPress().whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
 
         joystick.blackLeftThumbButton()
@@ -126,29 +123,37 @@ public class Controls {
             ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port) {
         CommandXboxController controller = new CommandXboxController(port);
 
-        controller.b()
-                .onTrue(intake.resetPositionCommand().ignoringDisable(true)
-                        .alongWith(turret.resetPositionCommand().ignoringDisable(true))
-                        .alongWith(shooterHood.resetPositionCommand()).ignoringDisable(true));
+        controller.b().onTrue(intake.resetPositionCommand().ignoringDisable(true)
+                .alongWith(turret.resetPositionCommand().ignoringDisable(true))
+                .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
+                .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true))
+                .alongWith(Commands.runOnce(() -> drivetrain.swerve
+                        .resetPoseEstimator(Constants.FieldConstants.RED_HUB_POSE.toPose2d()
+                                .transformBy(new Transform2d(Meters.of(1.5),
+                                        Meters.zero(), new Rotation2d())))))
+                .ignoringDisable(true));
 
         controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
 
         // controller.leftBumper().whileTrue(shooter.spinAtVelocityCommand(() ->
-        // Rotations.per(Minute).of(2000)));
+        // RPM.of(2000)));
         // TURRET
         // controller.povUp().whileTrue(turret.sysIdDynamicCommand(Direction.kForward));
         // controller.povDown().whileTrue(turret.sysIdDynamicCommand(Direction.kReverse));
         // controller.povRight().whileTrue(turret.sysIdQuasistaticCommand(Direction.kForward));
         // controller.povLeft().whileTrue(turret.sysIdQuasistaticCommand(Direction.kReverse));
-        controller.leftBumper().whileTrue(turret.setOverridenSpeedCommand(() -> -0.33));
-        controller.rightBumper().whileTrue(turret.setOverridenSpeedCommand(() -> 0.33));
+        // controller.leftBumper().whileTrue(turret.setOverridenSpeedCommand(() ->
+        // -0.33));
+        // controller.rightBumper().whileTrue(turret.setOverridenSpeedCommand(() ->
+        // 0.33));
         // controller.x().whileTrue(turret.setOverridenSpeedCommand(() -> -1.0));
         // controller.y().whileTrue(turret.setOverridenSpeedCommand(() -> 1.0));
-        // controller.leftBumper().onTrue(turret.moveToArbitraryPositionCommand(() ->
-        // Degrees.of(180)));
-        // controller.rightBumper().onTrue(turret.moveToArbitraryPositionCommand(() ->
-        // Degrees.of(-180)));
+        controller.leftBumper().onTrue(turret.moveToArbitraryPositionCommand(() -> Degrees.of(180)));
+        controller.rightBumper().onTrue(turret.moveToArbitraryPositionCommand(() -> Degrees.of(-180)));
+
+        controller.a().whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()).alongWith(shooterHood.moveToArbitraryPositionCommand(
+                () -> Degrees.of(RobotContainer.shooterHoodTestingAngleDegrees.get())).alongWith(shooter.spinAtVelocityCommand(() -> RPM.of(RobotContainer.shooterTestingVelocityRPM.get())))));
 
         // SPINDEX
         // controller.povUp().whileTrue(spindex.sysIdDynamicCommand(Direction.kForward));
@@ -191,9 +196,11 @@ public class Controls {
         // // controller.leftBumper().whileTrue(shooter.spinAtVelocityCommand(() ->
         // // RotationsPerSecond.of(3000)));
         // controller.rightBumper().whileTrue(
-        //         shooter.spinAtVelocityCommand(() -> Rotations.per(Minute).of(shooterTestingVelocityRPM.get())));
+        // shooter.spinAtVelocityCommand(() ->
+        // RPM.of(shooterTestingVelocityRPM.get())));
         // controller.leftBumper().onTrue(
-        //         shooterHood.moveToArbitraryPositionCommand(() -> Degrees.of(shooterHoodTestingAngleDegrees.get())));
+        // shooterHood.moveToArbitraryPositionCommand(() ->
+        // Degrees.of(shooterHoodTestingAngleDegrees.get())));
 
         // FEEDER
         // controller.a().whileTrue(feeder.runRollersCommand());
