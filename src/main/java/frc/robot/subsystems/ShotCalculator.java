@@ -34,9 +34,10 @@ public class ShotCalculator extends SubsystemBase {
 
     @Log
     public Pose3d getEffectiveTargetPose() {
-        return ShootOnTheFlyCalculator.solveShootOnTheFly(turret.getAbsolutePose(), frc.robot.Constants.FieldConstants.RED_HUB_POSE,
-                drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
-                shooter.goalVelocity.in(RotationsPerSecond), MAX_INTERATIONS, TIME_TOLERANCE.in(Seconds))
+        return ShootOnTheFlyCalculator
+                .solveShootOnTheFly(turret.getAbsolutePose(), frc.robot.Constants.FieldConstants.RED_HUB_POSE,
+                        drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
+                        shooter.goalVelocity.in(RotationsPerSecond), MAX_INTERATIONS, TIME_TOLERANCE.in(Seconds))
                 .effectiveTargetPose();
     }
 

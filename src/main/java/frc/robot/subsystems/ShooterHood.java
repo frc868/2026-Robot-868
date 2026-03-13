@@ -35,7 +35,6 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /** The adjusting hood of the robot's shooter */

@@ -5,7 +5,6 @@ import static frc.robot.subsystems.Vision.Constants.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.photonvision.EstimatedRobotPose;

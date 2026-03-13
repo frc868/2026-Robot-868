@@ -91,7 +91,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 .of(10000);
 
         /** The acceptable velocity from the goal velocity */
-        public static final AngularVelocity TOLERANCE = DegreesPerSecond.of(0);
+        public static final AngularVelocity TOLERANCE = RPM.of(500.0);
 
         /** The speed for the shooter to idle at when not in use */
         public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(10.0);

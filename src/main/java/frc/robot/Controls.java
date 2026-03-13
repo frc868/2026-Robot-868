@@ -41,7 +41,8 @@ public class Controls {
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(2500)));
-        joystick.triggerHardPress().whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
+        joystick.triggerHardPress().and(superstructure.isReadyToShoot)
+                .whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
 
         joystick.blackLeftThumbButton()
                 .whileTrue(turret.moveToPositionCommand(() -> Turret.Constants.POSITION.STOW)
@@ -53,7 +54,7 @@ public class Controls {
         joystick.centerBottomHatDown().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(180)));
         joystick.centerBottomHatLeft().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
 
-        joystick.stickButton().onTrue(drivetrain.resetGyroCommand().ignoringDisable(true));
+        joystick.stickButton().onTrue(drivetrain.resetGyroCommand());
     }
 
     /**

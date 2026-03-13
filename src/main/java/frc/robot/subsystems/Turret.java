@@ -1,6 +1,7 @@
 package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.*;
+import static frc.robot.subsystems.Turret.Constants.*;
 
 import java.util.function.Supplier;
 
@@ -34,10 +35,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Turret.Constants.POSITION;
-
-import static frc.robot.subsystems.Turret.Constants.*;
 
 /** The rotating turret of the robot */
 @LoggedObject
@@ -85,23 +84,23 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final Angle TOLERANCE = Degrees.of(1);
 
         /** The S gain for the turret rotation */
-        public static final double kS = RobotBase.isReal() ? 0.35 : 0.0;
+        public static final double kS = RobotBase.isReal() ? 0.25 : 0.0;
         /** The V gain for the turret rotation */
-        public static final double kV = RobotBase.isReal() ? 0.2 : 0.12;
+        public static final double kV = RobotBase.isReal() ? 0.045 : 0.12;
         /** The A gain for the turret rotation */
-        public static final double kA = RobotBase.isReal() ? 0.014 : 0.015;
+        public static final double kA = RobotBase.isReal() ? 0.012 : 0.015;
 
         /** The P gain for the turret rotation */
-        public static final double kP = RobotBase.isReal() ? 59.0 : 65.0;
+        public static final double kP = RobotBase.isReal() ? 7.0 : 65.0;
         /** The I gain for the turret rotation */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the turret rotation */
-        public static final double kD = RobotBase.isReal() ? 0.002 : 2.5;
+        public static final double kD = RobotBase.isReal() ? 0.15 : 2.5;
 
         /** The cruise velocity for motion profiling */
-        public static final AngularVelocity MAX_VELOCITY = DegreesPerSecond.of(180);
+        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(1.8);
         /** The acceleration for motion profiling */
-        public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(10000);
+        public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(Double.MAX_VALUE);
 
         // // Vision Constants
         // // TODO
@@ -160,6 +159,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     private final Drivetrain drivetrain;
 
+    public final Trigger isAtGoal;
+
     /** Initialize the turret */
     public Turret(PositionTracker positionTracker, Drivetrain drivetrain) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
@@ -210,6 +211,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
                                             RotationsPerSecond));
                         },
                         this));
+
+        isAtGoal = new Trigger(() -> atGoal());
     }
 
     /** Update simulation specific stuff */
@@ -329,7 +332,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     /**
      * Creates a command that makes the turret target a given pose on the field.
      * 
-     * @param targetPose the pose to target
+     * @param targetPoseSupplier the pose to target
      * @return the command
      */
     public Command trackTargetCommand(Supplier<Pose3d> targetPoseSupplier) {
@@ -398,8 +401,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      */
     @Log
     public Pose3d getAbsolutePose() {
-        Pose3d drivetrainPose = new Pose3d(drivetrain.swerve.getPose());
-        return drivetrainPose.plus(new Transform3d(
+        return new Pose3d(drivetrain.swerve.getPose()).plus(new Transform3d(
                 getComponentPose().getTranslation(),
                 getComponentPose().getRotation()));
     }
