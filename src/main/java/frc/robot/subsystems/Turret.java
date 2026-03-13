@@ -32,6 +32,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.subsystems.Turret.Constants.POSITION;
@@ -45,7 +46,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public static final class Constants {
         /** The set positions the turret */
         public static enum POSITION {
-            ZERO(Degrees.of(-77.695313)),
+            ZERO(Degrees.of(-81.386719)),
             STOW(Degrees.of(-45.0)),
             MIN(Degrees.of(-270.0)),
             MAX(Degrees.of(180.0));
@@ -58,7 +59,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 9.5 / 1.0;
+        public static final double GEAR_RATIO = 24.0 / 1.0;
 
         /** The CAN ID of the motor */
         public static final int CAN_ID = 8;
@@ -84,21 +85,21 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final Angle TOLERANCE = Degrees.of(1);
 
         /** The S gain for the turret rotation */
-        public static final double kS = RobotBase.isReal() ? 0.42 : 0.0;
+        public static final double kS = RobotBase.isReal() ? 0.35 : 0.0;
         /** The V gain for the turret rotation */
-        public static final double kV = RobotBase.isReal() ? 0.0 : 0.12;
+        public static final double kV = RobotBase.isReal() ? 0.2 : 0.12;
         /** The A gain for the turret rotation */
-        public static final double kA = RobotBase.isReal() ? 0.0 : 0.015;
+        public static final double kA = RobotBase.isReal() ? 0.014 : 0.015;
 
         /** The P gain for the turret rotation */
-        public static final double kP = RobotBase.isReal() ? 25.0 : 65.0;
+        public static final double kP = RobotBase.isReal() ? 59.0 : 65.0;
         /** The I gain for the turret rotation */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the turret rotation */
-        public static final double kD = RobotBase.isReal() ? 0.0 : 2.5;
+        public static final double kD = RobotBase.isReal() ? 0.002 : 2.5;
 
         /** The cruise velocity for motion profiling */
-        public static final AngularVelocity MAX_VELOCITY = DegreesPerSecond.of(360);
+        public static final AngularVelocity MAX_VELOCITY = DegreesPerSecond.of(180);
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(10000);
 
@@ -211,36 +212,6 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
                         this));
     }
 
-    /**
-     * Turret formula don't worry about it
-     */
-    // public Angle getVisionTargetAngle() {
-    // double v0 = v0;
-    // double vx = vx;
-    // double vz = vz;
-    // double x1 = x1;
-    // double z1 = z1;
-
-    // double d2 = Math.pow(x1, 2) + Math.pow(z1, 2);
-    // double d = Math.sqrt(d2);
-    // double cross = (vx * z1) - (vz * x1);
-
-    // double v_term = Math.pow(v0, 2) - (Math.pow(cross, 2) / d2);
-
-    // // Safety check for imaginary numbers (target moving too fast)
-    // if (v_term < 0)
-    // return getPosition();
-
-    // double v_mag = Math.sqrt(v_term);
-
-    // double y = (v_mag * (z1 / d)) + ((cross * x1) / d2);
-    // double x = (v_mag * (x1 / d)) - ((cross * z1) / d2);
-
-    // return Radians.of(Math.atan2(y, x));
-    // }
-
-    // I AM WORRIED ABOUT IT
-
     /** Update simulation specific stuff */
     @Override
     public void simulationPeriodic() {
@@ -292,10 +263,6 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("turret.moveToArbitraryPosition");
     }
-
-    // public Command trackVisionTargetCommand() {
-    // return moveToArbitraryPositionCommand(this::getVisionTargetAngle);
-    // }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Angle> delta) {
@@ -365,8 +332,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      * @param targetPose the pose to target
      * @return the command
      */
-    public Command targetPoseCommand(Pose3d targetPose) {
-        return moveToArbitraryPositionCommand(() -> {
+    public Command trackTargetCommand(Supplier<Pose3d> targetPoseSupplier) {
+        return Commands.run(() -> {
+            Pose3d targetPose = targetPoseSupplier.get();
+
             Translation2d absoluteTurretPose = getAbsolutePose().getTranslation().toTranslation2d();
             Translation2d targetPos = targetPose.getTranslation().toTranslation2d();
 
@@ -374,8 +343,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
             Rotation2d turretTarget = targetDirection.minus(drivetrain.swerve.getRotation());
 
-            return wrapRotation(getAbsolutePose().getRotation().getMeasureAngle(), turretTarget.getMeasure());
-        });
+            goalPosition = wrapRotation(getPosition(), turretTarget.getMeasure());
+        }).alongWith(moveToCurrentGoalCommand());
     }
 
     /**

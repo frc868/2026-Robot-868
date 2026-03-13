@@ -4,8 +4,6 @@
 
 package frc.robot;
 
-import static edu.wpi.first.units.Units.Degrees;
-
 import java.io.IOException;
 
 import org.json.simple.parser.ParseException;
@@ -15,8 +13,6 @@ import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
-import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
-
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.DataLogManager;
@@ -57,12 +53,6 @@ public class RobotContainer {
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret, shooter);
     Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood, spindex,
             turret, shotCalculator);
-
-    static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM",
-            0.0);
-    static TunableDouble shooterHoodTestingAngleDegrees = new TunableDouble(
-            "shooterHoodTestingAngleDegrees",
-            ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
     
     @Log(groups = "components")
     private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());

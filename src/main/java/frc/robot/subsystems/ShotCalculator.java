@@ -40,9 +40,13 @@ public class ShotCalculator extends SubsystemBase {
                 .effectiveTargetPose();
     }
 
-    @Log
     public Distance getXYDistanceToTarget(Pose3d targetPose) {
         return Meters.of(Math.hypot(turret.getAbsolutePose().minus(targetPose).getX(),
                 turret.getAbsolutePose().minus(targetPose).getY()));
+    }
+
+    @Log // Only for logging
+    public Distance getXYDistanceToHub() {
+        return getXYDistanceToTarget(frc.robot.Constants.FieldConstants.RED_HUB_POSE);
     }
 }

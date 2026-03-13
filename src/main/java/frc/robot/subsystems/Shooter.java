@@ -20,6 +20,7 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
@@ -70,18 +71,18 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
 
         /** The S gain for the flywheel spinning */
-        public static final double kS = RobotBase.isReal() ? 0.0 : 0.02;
+        public static final double kS = RobotBase.isReal() ? 0.15 : 0.02;
         /** The V gain for the flywheel spinning */
-        public static final double kV = RobotBase.isReal() ? 0.201 : 0.115;
+        public static final double kV = RobotBase.isReal() ? 0.18 : 0.115;
         /** The A gain for the flywheel spinning */
-        public static final double kA = RobotBase.isReal() ? 0.0 : 0.004;
+        public static final double kA = RobotBase.isReal() ? 0.01 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = RobotBase.isReal() ? 1.0 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 0.75 : 0.18;
         /** The I gain for the flywheel spinning */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
-        public static final double kD = RobotBase.isReal() ? 0.05 : 0.0025;
+        public static final double kD = RobotBase.isReal() ? 0.01 : 0.0025;
 
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(10000);
@@ -95,7 +96,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         /** The speed for the shooter to idle at when not in use */
         public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(10.0);
 
-        /** The look up table for the flywheel speed at a given distance from the target */
+        /**
+         * The look up table for the flywheel speed at a given distance from the target
+         */
         public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
@@ -104,6 +107,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
         }
     }
+
+    public static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM",
+            0.0);
 
     /** The left motor that drives the flywheel */
     @Log

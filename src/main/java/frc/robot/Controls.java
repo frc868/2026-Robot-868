@@ -6,8 +6,6 @@ import java.util.Map;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.Drivetrain;
@@ -35,16 +33,14 @@ public class Controls {
                         () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        // turret.setDefaultCommand(turret.targetPoseCommand(shotCalculator.getEffectiveTargetPose()));
-
-        shooterHood.setDefaultCommand(shooterHood.moveToCurrentGoalCommand());
+        turret.setDefaultCommand(turret.trackTargetCommand(() -> Constants.FieldConstants.RED_HUB_POSE));
+        shooterHood.setDefaultCommand(shooterHood.moveToArbitraryPositionCommand(() -> Degrees.of(30.0)));
 
         intake.isStowed.whileFalse(intake.runRollersCommand());
-        // intake.setDefaultCommand(intake.runRollersCommand());
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(3800)));
+                .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(2500)));
         joystick.triggerHardPress().whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
 
         joystick.blackLeftThumbButton()
@@ -119,19 +115,16 @@ public class Controls {
     }
 
     /** Controls on an Xbox controller used only for testing */
-    public static void configureTestingControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port) {
+    public static void configureTestingControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
+            Shooter shooter,
+            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret,
+            int port) {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.b().onTrue(intake.resetPositionCommand().ignoringDisable(true)
                 .alongWith(turret.resetPositionCommand().ignoringDisable(true))
                 .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
-                .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true))
-                .alongWith(Commands.runOnce(() -> drivetrain.swerve
-                        .resetPoseEstimator(Constants.FieldConstants.RED_HUB_POSE.toPose2d()
-                                .transformBy(new Transform2d(Meters.of(1.5),
-                                        Meters.zero(), new Rotation2d())))))
-                .ignoringDisable(true));
+                .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)));
 
         controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
@@ -152,8 +145,11 @@ public class Controls {
         controller.leftBumper().onTrue(turret.moveToArbitraryPositionCommand(() -> Degrees.of(180)));
         controller.rightBumper().onTrue(turret.moveToArbitraryPositionCommand(() -> Degrees.of(-180)));
 
-        controller.a().whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()).alongWith(shooterHood.moveToArbitraryPositionCommand(
-                () -> Degrees.of(RobotContainer.shooterHoodTestingAngleDegrees.get())).alongWith(shooter.spinAtVelocityCommand(() -> RPM.of(RobotContainer.shooterTestingVelocityRPM.get())))));
+        controller.a().whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand())
+                .alongWith(shooterHood.moveToArbitraryPositionCommand(
+                        () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get()))
+                        .alongWith(shooter.spinAtVelocityCommand(() -> RPM
+                                .of(Shooter.shooterTestingVelocityRPM.get())))));
 
         // SPINDEX
         // controller.povUp().whileTrue(spindex.sysIdDynamicCommand(Direction.kForward));

@@ -21,6 +21,7 @@ import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+import com.techhounds.houndutil.houndlog.loggers.TunableDouble;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -74,14 +75,14 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final Distance ARM_LENGTH = Meters.of(.2);
 
         /** The P gain for the hood adjusting */
-        public static final double kP = RobotBase.isReal() ? 30.0 : 0.08; // 12
+        public static final double kP = RobotBase.isReal() ? 45.0 : 0.08; // 12
         /** The I gain for the hood adjusting */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the hood adjusting */
-        public static final double kD = RobotBase.isReal() ? 0.05 : 1.0;
+        public static final double kD = RobotBase.isReal() ? 0.002 : 1.0;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = RobotBase.isReal() ? 0.51 : 0.15;
+        public static final double kG = RobotBase.isReal() ? 0.43 : 0.15;
         /** The S gain for the hood adjusting */
         public static final double kS = RobotBase.isReal() ? 0.0 : 0.05; // .22
         /** The V gain for the hood adjusting */
@@ -105,6 +106,10 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
         }
     }
+
+    public static TunableDouble shooterHoodTestingAngleDegrees = new TunableDouble(
+            "shooterHoodTestingAngleDegrees",
+            ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
 
     /** The position for the hood to target */
     @Log

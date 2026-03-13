@@ -31,7 +31,7 @@ public class Superstructure extends SubsystemBase {
 
     public Command prepareShootOnTheMoveCommand() {
         return Commands.parallel(
-            turret.targetPoseCommand(shotCalculator.getEffectiveTargetPose()),
+            turret.trackTargetCommand(() -> shotCalculator.getEffectiveTargetPose()),
             shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE.get(shotCalculator.getXYDistanceToTarget(shotCalculator.getEffectiveTargetPose()))),
             shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED.get(shotCalculator.getXYDistanceToTarget(shotCalculator.getEffectiveTargetPose()))));
     }
