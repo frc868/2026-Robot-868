@@ -81,28 +81,28 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
          */
         public static final Distance ARM_LENGTH = Meters.of(0.15);
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(1);
+        public static final Angle TOLERANCE = Degrees.of(1.5);
 
         /** The S gain for the turret rotation */
         public static final double kS = RobotBase.isReal() ? 0.25 : 0.0;
         /** The V gain for the turret rotation */
-        public static final double kV = RobotBase.isReal() ? 0.045 : 0.12;
+        public static final double kV = RobotBase.isReal() ? 0.09 : 0.12;
         /** The A gain for the turret rotation */
         public static final double kA = RobotBase.isReal() ? 0.012 : 0.015;
 
         /** The P gain for the turret rotation */
-        public static final double kP = RobotBase.isReal() ? 7.0 : 65.0;
+        public static final double kP = RobotBase.isReal() ? 120.0 : 65.0;
         /** The I gain for the turret rotation */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the turret rotation */
-        public static final double kD = RobotBase.isReal() ? 0.15 : 2.5;
+        public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
         /** The cruise velocity for motion profiling */
-        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(1.8);
+        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(1.0);
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(Double.MAX_VALUE);
 
-        // // Vision Constants
+         // // Vision Constants
         // // TODO
         // public static double v0 = 10.0;
         // public static double vx = 0.0;
@@ -337,13 +337,12 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      */
     public Command trackTargetCommand(Supplier<Pose3d> targetPoseSupplier) {
         return Commands.run(() -> {
-            Pose3d targetPose = targetPoseSupplier.get();
-
             Translation2d absoluteTurretPose = getAbsolutePose().getTranslation().toTranslation2d();
-            Translation2d targetPos = targetPose.getTranslation().toTranslation2d();
+            Translation2d targetPose = targetPoseSupplier.get().getTranslation().toTranslation2d();
 
-            Rotation2d targetDirection = targetPos.minus(absoluteTurretPose).getAngle();
+            Rotation2d targetDirection = targetPose.minus(absoluteTurretPose).getAngle();
 
+            // get back to robot-relative rotation
             Rotation2d turretTarget = targetDirection.minus(drivetrain.swerve.getRotation());
 
             goalPosition = wrapRotation(getPosition(), turretTarget.getMeasure());

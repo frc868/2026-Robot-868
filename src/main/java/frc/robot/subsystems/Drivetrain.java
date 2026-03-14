@@ -138,6 +138,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final Distance TRACK_WIDTH = Inches.of(21.75);
         /** Distance between front and back wheels */
         public static final Distance WHEEL_BASE = Inches.of(21.75);
+        /** The distance between the bot center and swerve modules */
+        public static final Distance DRIVE_BASE_RADIUS = Inches.of(15.3795724908);
         /** The mass of the robot as a whole (bumpers, battery, everything) */
         public static final Mass ROBOT_MASS = Pounds.of(135.0); // TODO
         /**

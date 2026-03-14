@@ -33,16 +33,28 @@ public class Controls {
                         () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
+        // shooterHood.setDefaultCommand(shooterHood.moveToCurrentGoalCommand());
         turret.setDefaultCommand(turret.trackTargetCommand(() -> Constants.FieldConstants.RED_HUB_POSE));
-        shooterHood.setDefaultCommand(shooterHood.moveToArbitraryPositionCommand(() -> Degrees.of(30.0)));
+        shooterHood.setDefaultCommand(shooterHood.moveToArbitraryPositionCommand(
+                () -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE.get(shotCalculator.getXYDistanceToHub())));
 
         intake.isStowed.whileFalse(intake.runRollersCommand());
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(2500)));
+                .whileTrue(shooter.spinAtVelocityCommand(
+                        () -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED.get(shotCalculator.getXYDistanceToHub())));
         joystick.triggerHardPress().and(superstructure.isReadyToShoot)
                 .whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
+
+        // joystick.triggerSoftPress().or(joystick.triggerHardPress())
+        // .whileTrue(shooter.spinAtVelocityCommand(() ->
+        // RPM.of(Shooter.shooterTestingVelocityRPM.get()))
+        // .alongWith(shooterHood.moveToArbitraryPositionCommand(
+        // () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get()))));
+
+        // joystick.triggerHardPress()
+        // .whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
 
         joystick.blackLeftThumbButton()
                 .whileTrue(turret.moveToPositionCommand(() -> Turret.Constants.POSITION.STOW)
@@ -127,8 +139,13 @@ public class Controls {
                 .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
                 .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)));
 
-        controller.start().onTrue(Commands.runOnce(SignalLogger::start));
-        controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
+        controller.back()
+                .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
+                        .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
+                        .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
+
+        // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
+        // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
 
         // controller.leftBumper().whileTrue(shooter.spinAtVelocityCommand(() ->
         // RPM.of(2000)));
@@ -143,14 +160,10 @@ public class Controls {
         // 0.33));
         // controller.x().whileTrue(turret.setOverridenSpeedCommand(() -> -1.0));
         // controller.y().whileTrue(turret.setOverridenSpeedCommand(() -> 1.0));
-        controller.leftBumper().onTrue(turret.moveToArbitraryPositionCommand(() -> Degrees.of(180)));
-        controller.rightBumper().onTrue(turret.moveToArbitraryPositionCommand(() -> Degrees.of(-180)));
-
-        controller.a().whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand())
-                .alongWith(shooterHood.moveToArbitraryPositionCommand(
-                        () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get()))
-                        .alongWith(shooter.spinAtVelocityCommand(() -> RPM
-                                .of(Shooter.shooterTestingVelocityRPM.get())))));
+        // controller.leftBumper().onTrue(turret.moveToArbitraryPositionCommand(() ->
+        // Degrees.of(180)));
+        // controller.rightBumper().onTrue(turret.moveToArbitraryPositionCommand(() ->
+        // Degrees.of(-180)));
 
         // SPINDEX
         // controller.povUp().whileTrue(spindex.sysIdDynamicCommand(Direction.kForward));

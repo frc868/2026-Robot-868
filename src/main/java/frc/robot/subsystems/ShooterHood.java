@@ -101,8 +101,19 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
         static {
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(5.0), POSITION.STOW.value);
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(6.3), POSITION.STOW.value);
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(7.1), POSITION.STOW.value);
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(8.2), POSITION.STOW.value);
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(9.3), POSITION.STOW.value);
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(10.4), Degrees.of(25.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(11.25), Degrees.of(28.5));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(12.3), Degrees.of(30.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(13.7), Degrees.of(32.5));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(14.7), Degrees.of(32.5));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(15.8), Degrees.of(32.5));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(16.75), Degrees.of(37.5));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(17.45), Degrees.of(40.0));
         }
     }
 
@@ -215,6 +226,11 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
         motor.getSimState().setRawRotorPosition(sim.getAngleRads() / (2 * Math.PI) * GEAR_RATIO);
         motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / (2 * Math.PI) * GEAR_RATIO);
+    }
+
+    @Override
+    public void periodic() {
+        shooterHoodTestingAngleDegrees.get();
     }
 
     @Log

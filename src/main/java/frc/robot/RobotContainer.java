@@ -61,7 +61,7 @@ public class RobotContainer {
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
-        SignalLogger.enableAutoLogging(true);
+        SignalLogger.enableAutoLogging(false);
         if (RobotBase.isReal()) {
             DataLogManager.logNetworkTables(true);
             DriverStation.startDataLog(DataLogManager.getLog());
@@ -91,6 +91,7 @@ public class RobotContainer {
     public void configureAuto() {
         try {
             AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
+            AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }
