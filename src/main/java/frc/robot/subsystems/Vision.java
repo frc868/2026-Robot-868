@@ -169,17 +169,17 @@ public class Vision extends SubsystemBase implements BaseVision {
     private final AprilTagPhotonCamera camBackLeftLeft = new AprilTagPhotonCamera("backLeftLeft", ROBOT_TO_CAMS[1],
             CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
 
-    /** A ThriftyCam on the back right of the robot, facing backwards */
-    private final AprilTagPhotonCamera camBackRightBack = new AprilTagPhotonCamera("backRightBack", ROBOT_TO_CAMS[2],
-            CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+    // /** A ThriftyCam on the back right of the robot, facing backwards */
+    // private final AprilTagPhotonCamera camBackRightBack = new AprilTagPhotonCamera("backRightBack", ROBOT_TO_CAMS[2],
+    //         CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
 
-    /** A ThriftyCam on the back right of the robot, facing right */
-    private final AprilTagPhotonCamera camBackRightRight = new AprilTagPhotonCamera("backRightRight", ROBOT_TO_CAMS[3],
-            CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+    // /** A ThriftyCam on the back right of the robot, facing right */
+    // private final AprilTagPhotonCamera camBackRightRight = new AprilTagPhotonCamera("backRightRight", ROBOT_TO_CAMS[3],
+    //         CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
 
     /** An array of all the cameras */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
-            camBackLeftBack, camBackLeftLeft, camBackRightBack, camBackRightRight
+            camBackLeftBack, camBackLeftLeft, // camBackRightBack, camBackRightRight
     };
 
     /** The latest poses */
@@ -324,8 +324,8 @@ public class Vision extends SubsystemBase implements BaseVision {
         return new Pose3d[] {
                 camBackLeftBack.getLoggedEstimatedRobotPose(),
                 camBackLeftLeft.getLoggedEstimatedRobotPose(),
-                camBackRightBack.getLoggedEstimatedRobotPose(),
-                camBackRightRight.getLoggedEstimatedRobotPose()
+                // camBackRightBack.getLoggedEstimatedRobotPose(),
+                // camBackRightRight.getLoggedEstimatedRobotPose()
         };
     }
 
@@ -335,8 +335,8 @@ public class Vision extends SubsystemBase implements BaseVision {
         return new Pose3d[] {
                 camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
                 camBackLeftLeft.getLoggedEstimatedTrigRobotPose(),
-                camBackRightBack.getLoggedEstimatedTrigRobotPose(),
-                camBackRightRight.getLoggedEstimatedTrigRobotPose()
+                // camBackRightBack.getLoggedEstimatedTrigRobotPose(),
+                // camBackRightRight.getLoggedEstimatedTrigRobotPose()
         };
     }
 
@@ -358,8 +358,8 @@ public class Vision extends SubsystemBase implements BaseVision {
         Pose3d[][] detectedTags = {
                 camBackLeftBack.getLoggedDetectedAprilTags(),
                 camBackLeftLeft.getLoggedDetectedAprilTags(),
-                camBackRightBack.getLoggedDetectedAprilTags(),
-                camBackRightRight.getLoggedDetectedAprilTags()
+                // camBackRightBack.getLoggedDetectedAprilTags(),
+                // camBackRightRight.getLoggedDetectedAprilTags()
         };
 
         int totalSize = 0;

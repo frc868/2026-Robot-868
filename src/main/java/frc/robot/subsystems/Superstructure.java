@@ -42,4 +42,11 @@ public class Superstructure extends SubsystemBase {
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
                         .get(shotCalculator.getXYDistanceToTarget(shotCalculator.getEffectiveTargetPose()))));
     }
+
+    public Command feedCommand() {
+        return Commands.sequence(
+            feeder.runRollersCommand(),
+            Commands.waitSeconds(.5),
+            spindex.setOverridenSpeedCommand(() -> 1.0));
+    }
 }

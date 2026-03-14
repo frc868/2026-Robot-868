@@ -65,25 +65,25 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Constants for all the swerve modules */
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
-            SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.3 : 0.12;
+            SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.50702 : 0.12;
             SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.14609 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.14609 : 2.4;
-            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.096345 : 0.3;
+            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.23941 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.73128 : 2.4;
+            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.088874 : 0.3;
 
             SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
             SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.0 : 0.4;
-            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.0 : 0.0;
-            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.0 : 0.0;
-            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.039983 : 0.0;
+            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.098683 : 0.0;
+            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0075621 : 0.0;
 
             SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
             SWERVE_CONSTANTS.COUPLING_RATIO = 54.0 / 16.0; // SDS MK5n
             SWERVE_CONSTANTS.STEER_ENCODER_ROTATIONS_TO_RADIANS = 2.0 * Math.PI / SWERVE_CONSTANTS.STEER_GEARING;
-            SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE = Inches.of(4.0).times(Math.PI);
+            SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE = Inches.of(0.049878205733306875).times(2 * Math.PI);
             SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
@@ -118,7 +118,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The maxmimum acceleration of the robot robot as a whole */
         public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0); // TODO
         /** The tolerance in the rotational position of the robot as a whole */
-        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(0.5);
+        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(4.0);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
 
@@ -234,10 +234,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         /** The SysId routine run by all drive motors */
         public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
-                Volts.of(7), Seconds.of(5), null);
+                Volts.of(7), Seconds.of(10), null);
         /** The SysId routine run by all steer motors */
         public static final SysIdRoutine.Config STEER_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
-                Volts.of(7), Seconds.of(5), null);
+                Volts.of(7), Seconds.of(10), null);
 
         /**
          * The PathPlanner configuration of the robot including information on how it
@@ -389,7 +389,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             thetaSpeed *= THETA_MAX_VELOCITY.in(RadiansPerSecond);
 
             if (isControlledRotationEnabled) {
-                thetaSpeed = rotationController.calculate(swerve.getRotation().getRadians());
+                if (rotationController.atGoal()) {
+                    isControlledRotationEnabled = false;
+                } else {
+                    thetaSpeed = rotationController.calculate(swerve.getRotation().getRadians());
+                }
             }
 
             swerve.drive(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), driveMode);

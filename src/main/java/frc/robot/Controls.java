@@ -4,10 +4,11 @@ import static edu.wpi.first.units.Units.*;
 
 import java.util.Map;
 
-import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
+
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
@@ -33,12 +34,13 @@ public class Controls {
                         () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        // shooterHood.setDefaultCommand(shooterHood.moveToCurrentGoalCommand());
         turret.setDefaultCommand(turret.trackTargetCommand(() -> Constants.FieldConstants.RED_HUB_POSE));
         shooterHood.setDefaultCommand(shooterHood.moveToArbitraryPositionCommand(
                 () -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE.get(shotCalculator.getXYDistanceToHub())));
 
-        intake.isStowed.whileFalse(intake.runRollersCommand());
+        // intake.isInsideFrame.whileFalse(intake.runRollersCommand());
+        // intake.setDefaultCommand(intake.runRollersCommand());
+        // intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
@@ -61,10 +63,10 @@ public class Controls {
                         .alongWith(shooterHood.moveToPositionCommand(
                                 () -> ShooterHood.Constants.POSITION.STOW)));
 
-        joystick.centerBottomHatUp().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.zero()));
-        joystick.centerBottomHatRight().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(270)));
-        joystick.centerBottomHatDown().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(180)));
-        joystick.centerBottomHatLeft().whileTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
+        joystick.centerBottomHatUp().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.zero()));
+        joystick.centerBottomHatRight().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(270)));
+        joystick.centerBottomHatDown().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(180)));
+        joystick.centerBottomHatLeft().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
 
         joystick.stickButton().onTrue(drivetrain.resetGyroCommand());
     }
@@ -143,6 +145,10 @@ public class Controls {
                 .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
                         .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
                         .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
+
+        controller.x().whileTrue(intake.setOverridenSpeedCommand(() -> .25));
+        controller.y().whileTrue(intake.setOverridenSpeedCommand(() -> -.25));
+
 
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

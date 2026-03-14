@@ -242,7 +242,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     public Command runCommand() {
         return Commands.sequence(
                 setOverridenSpeedCommand(() -> .5).withTimeout(.5),
-                setOverridenSpeedCommand(() -> 1.0))
+                setOverridenSpeedCommand(() -> 0.6))
                 // spindex.spinAtVelocityCommand(() ->
                 // RotationsPerSecond.of(1.0)).withTimeout(.5).asProxy(),
                 // spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)).asProxy())
