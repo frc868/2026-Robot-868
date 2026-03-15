@@ -33,21 +33,21 @@ public class Controls {
                 drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
                         () -> -joystick.getTwist()));
 
+        intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
         turret.setDefaultCommand(turret.trackTargetCommand(() -> Constants.FieldConstants.RED_HUB_POSE));
         shooterHood.setDefaultCommand(shooterHood.moveToArbitraryPositionCommand(
                 () -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE.get(shotCalculator.getXYDistanceToHub())));
 
-        // intake.isInsideFrame.whileFalse(intake.runRollersCommand());
-        // intake.setDefaultCommand(intake.runRollersCommand());
-        // intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
+        intake.isStowed.whileFalse(intake.runRollersCommand());
+        intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(shooter.spinAtVelocityCommand(
                         () -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED.get(shotCalculator.getXYDistanceToHub())));
-        joystick.triggerHardPress().and(superstructure.isReadyToShoot)
-                .whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
+        joystick.triggerHardPress().and(superstructure.isReadyToShoot).whileTrue(
+                feeder.runRollersCommand().alongWith(spindex.runCommand()).alongWith(intake.stowSlowCommand()));
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         // .whileTrue(shooter.spinAtVelocityCommand(() ->
@@ -148,7 +148,6 @@ public class Controls {
 
         controller.x().whileTrue(intake.setOverridenSpeedCommand(() -> .25));
         controller.y().whileTrue(intake.setOverridenSpeedCommand(() -> -.25));
-
 
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

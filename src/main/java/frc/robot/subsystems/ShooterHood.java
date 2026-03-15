@@ -101,6 +101,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
         static {
+            // Tested
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(5.0), POSITION.STOW.value);
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(6.3), POSITION.STOW.value);
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(7.1), POSITION.STOW.value);
@@ -114,6 +115,13 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(15.8), Degrees.of(32.5));
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(16.75), Degrees.of(37.5));
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(17.45), Degrees.of(40.0));
+            // Theoretical
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(19.0), Degrees.of(40.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(20.0), Degrees.of(42.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(22.0), Degrees.of(43.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(24.0), Degrees.of(44.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(28.0), Degrees.of(45.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(30.0), Degrees.of(45.0));
         }
     }
 

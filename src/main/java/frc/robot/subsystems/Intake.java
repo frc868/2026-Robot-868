@@ -62,7 +62,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static enum POSITION {
                 EXTENDED(Inches.of(12.23)),
                 ZERO(Inches.of(0.0)), // Slightly inside frame perimeter
-                STOW(ZERO.value),
+                STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
                 MAX(EXTENDED.value);
 
@@ -84,7 +84,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final Current CURRENT_LIMIT = Amps.of(40);
 
             /** The direction the linear motors should spin with positive voltage */
-            public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+            public static final InvertedValue LEFT_INVERSION = InvertedValue.Clockwise_Positive;
+            /** The direction the linear motors should spin with positive voltage */
+            public static final InvertedValue RIGHT_INVERSION = InvertedValue.CounterClockwise_Positive;
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -102,11 +104,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final double kA = RobotBase.isReal() ? 0.02 : 0.1;
 
             /** The P gain for the intake extension */
-            public static final double kP = RobotBase.isReal() ? 9.8 : 22.0;
+            public static final double kP = RobotBase.isReal() ? 5.8 : 22.0;
             /** The I gain for the intake extension */
             public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
             /** The D gain for the intake extension */
             public static final double kD = RobotBase.isReal() ? 0.73 : 0.6;
+
+            /** How much to multiply the skew by for the adjusted set position */
+            public static final double kSkewCorrection = 0.25;
 
             /** The linear cruise velocity for motion profiling */
             public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(3.65);
@@ -168,9 +173,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Log
     private final TalonFX rightLinearMotor;
 
-    /** The position for the turret to target */
+    /** The position for the intake to target */
     @Log
-    private Distance goalPosition = Meters.of(0.0);
+    private Distance goalPosition = LINEAR.POSITION.STOW.value;
 
     /** The controller to request a position */
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(Radians.zero(),
@@ -179,17 +184,27 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             RotationsPerSecondPerSecond.of(LINEAR.MAX_ACCELERATION.in(MetersPerSecondPerSecond)
                     / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)))
             .withEnableFOC(true).withUseTimesync(true);
-    /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    /** The controller to set a roller voltage */
+    private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    /** The controller to set a roller voltage */
+    private final VoltageOut linearVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
-    /** A signal containing the angle of the intake pinion */
-    private final StatusSignal<Angle> positionLinearSignal;
-    /** A signal containing the velocity of the intake pinion */
-    private final StatusSignal<AngularVelocity> velocityLinearSignal;
-    /** A signal containing the acceleration of the intake pinion */
-    private final StatusSignal<AngularAcceleration> accelerationLinearSignal;
-    /** A signal containing the applied voltage of the intake pinion */
-    private final StatusSignal<Voltage> voltageLinearSignal;
+    /** A signal containing the angle of the left intake pinion */
+    private final StatusSignal<Angle> positionLeftLinearSignal;
+    /** A signal containing the velocity of the left intake pinion */
+    private final StatusSignal<AngularVelocity> velocityLeftLinearSignal;
+    /** A signal containing the acceleration of the left intake pinion */
+    private final StatusSignal<AngularAcceleration> accelerationLeftLinearSignal;
+    /** A signal containing the applied voltage of the left intake pinion */
+    private final StatusSignal<Voltage> voltageLeftLinearSignal;
+    /** A signal containing the angle of the right intake pinion */
+    private final StatusSignal<Angle> positionRightLinearSignal;
+    /** A signal containing the velocity of the right intake pinion */
+    private final StatusSignal<AngularVelocity> velocityRightLinearSignal;
+    /** A signal containing the acceleration of the right intake pinion */
+    private final StatusSignal<AngularAcceleration> accelerationRightLinearSignal;
+    /** A signal containing the applied voltage of the right intake pinion */
+    private final StatusSignal<Voltage> voltageRightLinearSignal;
     /** A signal containing the applied voltage of the intake roller */
     private final StatusSignal<Voltage> voltageRollerSignal;
 
@@ -250,23 +265,27 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                     .withStatorCurrentLimitEnable(true);
         }
 
-        linearMotorsConfig.MotorOutput.withInverted(LINEAR.INVERSION);
+        linearMotorsConfig.MotorOutput.withInverted(LINEAR.LEFT_INVERSION);
         linearMotorsConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
         linearMotorsConfig.Feedback.withSensorToMechanismRatio(LINEAR.GEAR_RATIO);
 
         leftLinearMotor.getConfigurator().apply(linearMotorsConfig);
+        linearMotorsConfig.MotorOutput.withInverted(LINEAR.RIGHT_INVERSION);
         rightLinearMotor.getConfigurator().apply(linearMotorsConfig);
 
-        rightLinearMotor.setControl(new Follower(LINEAR.CAN_ID_LEFT, MotorAlignmentValue.Opposed));
+        positionLeftLinearSignal = leftLinearMotor.getPosition();
+        velocityLeftLinearSignal = leftLinearMotor.getVelocity();
+        accelerationLeftLinearSignal = leftLinearMotor.getAcceleration();
+        voltageLeftLinearSignal = leftLinearMotor.getMotorVoltage();
+        positionRightLinearSignal = rightLinearMotor.getPosition();
+        velocityRightLinearSignal = rightLinearMotor.getVelocity();
+        accelerationRightLinearSignal = rightLinearMotor.getAcceleration();
+        voltageRightLinearSignal = rightLinearMotor.getMotorVoltage();
 
-        positionLinearSignal = leftLinearMotor.getPosition();
-        velocityLinearSignal = leftLinearMotor.getVelocity();
-        accelerationLinearSignal = leftLinearMotor.getAcceleration();
-        voltageLinearSignal = leftLinearMotor.getMotorVoltage();
-
-        SignalManager.register(LINEAR.CAN_BUS, positionLinearSignal, velocityLinearSignal, accelerationLinearSignal,
-                voltageLinearSignal);
+        SignalManager.register(LINEAR.CAN_BUS, positionLeftLinearSignal, velocityLeftLinearSignal,
+                accelerationLeftLinearSignal, voltageLeftLinearSignal, positionRightLinearSignal,
+                velocityRightLinearSignal, accelerationRightLinearSignal, voltageRightLinearSignal);
 
         sysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(Volts.of(.5).per(Second), Volts.of(2), Seconds.of(5),
@@ -276,12 +295,12 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                         log -> {
                             log.motor("intake_linearMotors")
                                     .voltage(sysIdAppliedVoltageMeasure
-                                            .mut_replace(voltageLinearSignal.getValueAsDouble(), Volts))
+                                            .mut_replace(voltageLeftLinearSignal.getValueAsDouble(), Volts))
                                     .linearPosition(sysIdPositionMeasure.mut_replace(getPosition().in(Meters),
                                             Meters))
                                     .linearVelocity(
                                             sysIdVelocityMeasure.mut_replace(
-                                                    velocityLinearSignal.getValueAsDouble()
+                                                    velocityLeftLinearSignal.getValueAsDouble()
                                                             * LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)
                                                             * Math.cos(LINEAR.RACK_ANGLE.in(Radians)),
                                                     MetersPerSecond));
@@ -312,29 +331,35 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Log
     @Override
     public Distance getPosition() {
-        return Meters.of(positionLinearSignal.getValue().in(Rotations) * LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)
-                * Math.cos(LINEAR.RACK_ANGLE.in(Radians)));
+        return Meters.of(
+                positionLeftLinearSignal.getValue().plus(positionRightLinearSignal.getValue()).div(2.0).in(Rotations)
+                        * LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) * Math.cos(LINEAR.RACK_ANGLE.in(Radians)));
     }
 
     @Override
     public void resetPosition() {
-        leftLinearMotor.setPosition(Rotations.of(LINEAR.POSITION.ZERO.value.in(Meters)
-                / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
+        Angle linearResetPosition = Rotations.of(LINEAR.POSITION.ZERO.value.in(Meters)
+                / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians)));
+        leftLinearMotor.setPosition(linearResetPosition);
+        rightLinearMotor.setPosition(linearResetPosition);
     }
 
     @Override
     public void setVoltage(Voltage voltage) {
-        leftLinearMotor.setControl(
-                voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
-                        getPosition(), LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value)));
+        Voltage linearSetVoltage = Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
+                getPosition(), LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value);
+        leftLinearMotor.setControl(linearVoltageRequest.withOutput(linearSetVoltage));
+        rightLinearMotor.setControl(linearVoltageRequest.withOutput(linearSetVoltage));
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            leftLinearMotor.setControl(positionRequest.withPosition(
-                    Utils.applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
-                            / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
+            double currentGoalRotations = Utils
+                    .applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
+                    / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians));
+            leftLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations));
+            rightLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations));
         });
     }
 
@@ -428,6 +453,18 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     }
 
     /**
+     * Creates a command that has both motors target the average position between
+     * them, and then go to extended
+     * 
+     * @return the command
+     */
+    public Command unbindCommand() {
+        return Commands.sequence(
+                holdCurrentPositionCommand().withTimeout(0.5),
+                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED));
+    }
+
+    /**
      * A command to run the WPILib System Identification routine quasistatically in
      * the desired direction
      * 
@@ -457,7 +494,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Log
     public boolean atGoal() {
         return EqualsUtil.epsilonEquals(getPosition(), goalPosition, LINEAR.TOLERANCE);
-    }
+    } // TODO StatusSignal::IsNear(target, tolerance)
 
     /**
      * Get the pose of the intake
@@ -473,15 +510,15 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command runRollersCommand() {
-        return startEnd(
-                () -> leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
+        return Commands.startEnd(
+                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
                 () -> leftRollerMotor.stopMotor());
     }
 
     @Override
     public Command reverseRollersCommand() {
         return startEnd(
-                () -> leftRollerMotor.setControl(voltageRequest.withOutput(ROLLER.REVERSE_VOLTAGE)),
+                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.REVERSE_VOLTAGE)),
                 () -> leftRollerMotor.stopMotor());
     }
 

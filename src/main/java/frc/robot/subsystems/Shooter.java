@@ -103,6 +103,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
+            // Tested
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(5.0), RPM.of(2000.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(6.3), RPM.of(2100.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(7.1), RPM.of(2200.0));
@@ -116,6 +117,14 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(15.8), RPM.of(2725.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(16.75), RPM.of(2800.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(17.45), RPM.of(2800.0));
+            // Theoretical
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(19.0), RPM.of(2900.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(20.0), RPM.of(2975.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(22.0), RPM.of(3075.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(24.0), RPM.of(3200.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(26.0), RPM.of(3300.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(28.0), RPM.of(3425.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(30.0), RPM.of(3550.0));
         }
     }
 
