@@ -454,7 +454,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     /**
      * Creates a command that has both motors target the average position between
-     * them, and then go to extended
+     * them, and then go to extended in order to unbind the intake
      * 
      * @return the command
      */

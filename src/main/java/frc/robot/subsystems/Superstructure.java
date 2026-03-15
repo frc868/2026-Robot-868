@@ -34,19 +34,10 @@ public class Superstructure extends SubsystemBase {
         isReadyToShoot = shooter.isAtGoal.and(turret.isAtGoal);
     }
 
-    public Command prepareShootOnTheMoveCommand() {
-        return Commands.parallel(
-                turret.trackTargetCommand(() -> shotCalculator.getEffectiveTargetPose()),
-                shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE
-                        .get(shotCalculator.getXYDistanceToTarget(shotCalculator.getEffectiveTargetPose()))),
-                shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
-                        .get(shotCalculator.getXYDistanceToTarget(shotCalculator.getEffectiveTargetPose()))));
-    }
-
     public Command feedCommand() {
         return Commands.sequence(
             feeder.runRollersCommand(),
-            Commands.waitSeconds(.5),
-            spindex.setOverridenSpeedCommand(() -> 1.0));
+            Commands.waitSeconds(0.4),
+            spindex.runCommand());
     }
 }
