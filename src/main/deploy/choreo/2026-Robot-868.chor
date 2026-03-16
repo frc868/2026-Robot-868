@@ -35,8 +35,8 @@
    },
    "Depot_EndPos":{
     "x":{
-     "exp":"0.4125 m",
-     "val":0.4125
+     "exp":"0.6 m",
+     "val":0.6
     },
     "y":{
      "exp":"5.95 m",
@@ -89,7 +89,7 @@
      "val":0.0
     }
    },
-   "Mid_DepotPos_End":{
+   "Mid_Depot_Pos_End":{
     "x":{
      "exp":"0.4125 m",
      "val":0.4125
@@ -103,7 +103,7 @@
      "val":1.5707963267948966
     }
    },
-   "Mid_DepotStart_Pos":{
+   "Mid_Depot_Start_Pos":{
     "x":{
      "exp":"0.4125 m",
      "val":0.4125
@@ -131,18 +131,32 @@
      "val":3.141592653589793
     }
    },
-   "Neutral_Depot":{
+   "Neutral_Depot_Intake":{
     "x":{
-     "exp":"7.75 m",
-     "val":7.75
+     "exp":"8 m",
+     "val":8.0
     },
     "y":{
      "exp":"4.45 m",
      "val":4.45
     },
     "heading":{
-     "exp":"270 deg",
-     "val":4.71238898038469
+     "exp":"255 deg",
+     "val":4.4505895925855405
+    }
+   },
+   "Neutral_Depot_Setup":{
+    "x":{
+     "exp":"8 m",
+     "val":8.0
+    },
+    "y":{
+     "exp":"7 m",
+     "val":7.0
+    },
+    "heading":{
+     "exp":"255 deg",
+     "val":4.4505895925855405
     }
    },
    "Neutral_HP_Intake":{
@@ -179,8 +193,8 @@
      "val":4.375
     },
     "y":{
-     "exp":"7.45 m",
-     "val":7.45
+     "exp":"7.55 m",
+     "val":7.55
     },
     "heading":{
      "exp":"270 deg",
@@ -201,10 +215,10 @@
      "val":1.5707963267948966
     }
    },
-   "Second_Neutral_Depot":{
+   "Second_Neutral_Depot_Intake":{
     "x":{
-     "exp":"5.75 m",
-     "val":5.75
+     "exp":"5.875 m",
+     "val":5.875
     },
     "y":{
      "exp":"4.45 m",
@@ -231,16 +245,16 @@
    },
    "Shoot_Depot":{
     "x":{
-     "exp":"3.55 m",
-     "val":3.55
+     "exp":"3.75 m",
+     "val":3.75
     },
     "y":{
-     "exp":"7.45 m",
-     "val":7.45
+     "exp":"7.55 m",
+     "val":7.55
     },
     "heading":{
-     "exp":"270 deg",
-     "val":4.71238898038469
+     "exp":"180 deg",
+     "val":3.141592653589793
     }
    },
    "Shoot_HPS":{
@@ -253,8 +267,8 @@
      "val":0.5
     },
     "heading":{
-     "exp":"90 deg",
-     "val":1.5707963267948966
+     "exp":"180 deg",
+     "val":3.141592653589793
     }
    }
   }
@@ -310,16 +324,16 @@
   },
   "bumper":{
    "front":{
-    "exp":"16.625 in",
-    "val":0.422275
+    "exp":"17.25 in",
+    "val":0.43815
    },
    "side":{
     "exp":"16.5 in",
     "val":0.4191
    },
    "back":{
-    "exp":"16.625 in",
-    "val":0.422275
+    "exp":"16.5 in",
+    "val":0.4191
    }
   },
   "differentialTrackWidth":{

@@ -94,6 +94,7 @@ public class RobotContainer {
             AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
             AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
             AutoManager.getInstance().addRoutine(Autos.HPS_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
+            AutoManager.getInstance().addRoutine(Autos.Depot_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }

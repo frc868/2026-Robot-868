@@ -96,8 +96,10 @@ public class Autos {
         Command command = Commands.sequence(
                 // Moves intake out and move robot to neutral zone where we have a good angle to
                 // intake balls from center
-                Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathStartToNeutralHPSetup))
-                        .alongWith(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED),
+                drivetrain.followPathCommand(pathStartToNeutralHPSetup)
+                        .alongWith(
+                                Commands.waitSeconds(0.4).andThen(
+                                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
                                 // Intakes balls from center
                                 drivetrain.followPathCommand(pathNeutralHPSetupToNeutralHPIntake)),
                 // Goes back under trench on HP side and shoots intaken balls
@@ -120,15 +122,80 @@ public class Autos {
                         .withTimeout(2),
                 // Slowly moves intake in while shooting balls at the hp station
                 superstructure.prepareShootInPlaceCommand()
-                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
-                        .alongWith(intake.stowSlowCommand()).withTimeout(5),
+                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand())
+                                .alongWith(intake.stowSlowCommand()))
+                        .withTimeout(5),
                 // Moves to HP climbing position
                 Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathHPSPosToHPNewClimb)));
 
-        return new AutoRoutine("FDC", command,
+        return new AutoRoutine("HPS_Dub_Swipe", command,
                 List.of(pathStartToNeutralHPSetup, pathNeutralHPSetupToNeutralHPIntake, pathNeutralHPIntakeToShootHPS,
                         pathShootHPSToSecondNeutralHPS, pathSecondNeutralHPSToShootHPS, pathShootHPSToHPSPos,
                         pathHPSPosToHPNewClimb),
+                startingPose);
+    }
+
+    public static AutoRoutine Depot_Dub_Swipe(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+            ShooterHood shooterHood) throws IOException, ParseException {
+        PathPlannerPath pathStartToNeutralDepotSetup = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 0);
+        PathPlannerPath pathNeutralDepotSetupToNeutralDepotIntake = PathPlannerPath.fromChoreoTrajectory(
+                "Blue_Depot_2_Swipe",
+                1);
+        PathPlannerPath pathNeutralDepotIntakeToTrenchPrep = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe",
+                2);
+        PathPlannerPath pathTrenchPrepToShootDepot = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 3);
+        PathPlannerPath pathShootDepotToDepotStartPos = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 4);
+        PathPlannerPath pathDepotStartPosToDepotEndPos = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 5);
+        PathPlannerPath pathDepotEndPosToStart = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 6);
+        PathPlannerPath pathStartToDepotSecondNeutralSetup = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe",
+                7);
+        PathPlannerPath pathSecondNeutralSetupToSecondNeutralIntake = PathPlannerPath
+                .fromChoreoTrajectory("Blue_Depot_2_Swipe", 8);
+        PathPlannerPath pathSecondNeutralIntakeToTrenchPrep = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe",
+                9);
+        PathPlannerPath pathTrenchPrepToShootDepot2 = PathPlannerPath
+                .fromChoreoTrajectory("Blue_Depot_2_Swipe", 10);
+        Pose2d startingPose = pathStartToNeutralDepotSetup.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                // Moves intake out and move robot to neutral zone where we have a good angle to
+                // intake balls from center
+                drivetrain.followPathCommand(pathStartToNeutralDepotSetup)
+                        .alongWith(
+                                Commands.waitSeconds(0.8).andThen(
+                                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                // Intakes balls from center
+                drivetrain.followPathCommand(pathNeutralDepotSetupToNeutralDepotIntake)),
+                // Goes back under trench on HP side and shoots intaken balls
+                drivetrain.followPathCommand(pathNeutralDepotIntakeToTrenchPrep),
+                drivetrain.followPathCommand(pathTrenchPrepToShootDepot),
+                superstructure.prepareShootInPlaceCommand()
+                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .withTimeout(3),
+                // Goes to depot to grab more balls and shoots them
+                drivetrain.followPathCommand(pathShootDepotToDepotStartPos),
+                Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathDepotStartPosToDepotEndPos)),
+                superstructure.prepareShootInPlaceCommand()
+                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand(),intake.stowSlowCommand()))
+                        .withTimeout(5),
+                // Drives to neutral zone and intake more balls
+                drivetrain.followPathCommand(pathDepotEndPosToStart),
+                drivetrain.followPathCommand(pathStartToDepotSecondNeutralSetup)
+                        .alongWith(Commands.waitSeconds(0.4).andThen(
+                                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))),
+                // Drives back to neutral and intakes balls, then brings them back under trench to shoot
+                drivetrain.followPathCommand(pathSecondNeutralSetupToSecondNeutralIntake),
+                drivetrain.followPathCommand(pathSecondNeutralIntakeToTrenchPrep),
+                drivetrain.followPathCommand(pathTrenchPrepToShootDepot2),
+                // Slowly moves intake in while shooting balls
+                superstructure.prepareShootInPlaceCommand()
+                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand(),intake.stowSlowCommand()))
+                        .withTimeout(5));
+
+        return new AutoRoutine("Depot_Dub_Swipe", command,
+                List.of(pathStartToNeutralDepotSetup, pathNeutralDepotSetupToNeutralDepotIntake, pathNeutralDepotIntakeToTrenchPrep,
+                        pathTrenchPrepToShootDepot, pathShootDepotToDepotStartPos, pathDepotStartPosToDepotEndPos, pathDepotEndPosToStart,
+                        pathStartToDepotSecondNeutralSetup, pathSecondNeutralSetupToSecondNeutralIntake, pathSecondNeutralIntakeToTrenchPrep, pathTrenchPrepToShootDepot2),
                 startingPose);
     }
 }
