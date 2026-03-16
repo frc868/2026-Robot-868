@@ -76,9 +76,9 @@ public class Autos {
 
     public static AutoRoutine Shoot_Preloads(Drivetrain drivetrain, Superstructure superstructure) {
         Command command = Commands.sequence(
-                superstructure.prepareShootInPlaceCommand(),
+                superstructure.prepareHubScoreInPlaceCommand(),
                 superstructure.feedCommand().onlyIf(superstructure.isReadyToShoot));
-        return new AutoRoutine("MOVE_OUT_AND_SHOOT_PRELOAD", command);
+        return new AutoRoutine("Shoot_Preloads", command);
     }
 
     public static AutoRoutine HPS_Dub_Swipe(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
@@ -104,21 +104,21 @@ public class Autos {
                                 drivetrain.followPathCommand(pathNeutralHPSetupToNeutralHPIntake)),
                 // Goes back under trench on HP side and shoots intaken balls
                 drivetrain.followPathCommand(pathNeutralHPIntakeToShootHPS),
-                superstructure.prepareShootInPlaceCommand()
-                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                superstructure.prepareHubScoreInPlaceCommand()
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
                         .withTimeout(3),
                 // Stows hood and goes back to intake more balls from center
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW)
                         .andThen(drivetrain.followPathCommand(pathShootHPSToSecondNeutralHPS)),
                 // Drives back to shooting position and shoots intaken balls
                 drivetrain.followPathCommand(pathSecondNeutralHPSToShootHPS),
-                superstructure.prepareShootInPlaceCommand()
-                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                superstructure.prepareHubScoreInPlaceCommand()
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
                         .withTimeout(3),
                 // Drives to hp station shooting position and shoots intaken balls from hp
                 drivetrain.followPathCommand(pathShootHPSToHPSPos),
-                superstructure.prepareShootInPlaceCommand()
-                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                superstructure.prepareHubScoreInPlaceCommand()
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
                         .withTimeout(2),
                 // Slowly moves intake in while shooting balls at the hp station
                 superstructure.prepareShootInPlaceCommand()
@@ -128,6 +128,7 @@ public class Autos {
                 // Moves to HP climbing position
                 Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathHPSPosToHPNewClimb)));
 
+        return new AutoRoutine("HPS_Dub_Swipe", command,
         return new AutoRoutine("HPS_Dub_Swipe", command,
                 List.of(pathStartToNeutralHPSetup, pathNeutralHPSetupToNeutralHPIntake, pathNeutralHPIntakeToShootHPS,
                         pathShootHPSToSecondNeutralHPS, pathSecondNeutralHPSToShootHPS, pathShootHPSToHPSPos,
