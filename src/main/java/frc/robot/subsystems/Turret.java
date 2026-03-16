@@ -98,7 +98,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
         /** The cruise velocity for motion profiling */
-        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(1.0);
+        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.0);
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(Double.MAX_VALUE);
 

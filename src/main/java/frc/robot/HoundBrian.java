@@ -7,6 +7,7 @@ import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
@@ -29,7 +30,7 @@ public class HoundBrian {
     @Log
     private final DigitalInput coastSwitch = new DigitalInput(6);
 
-    public HoundBrian(Drivetrain drivetrain, Intake intake, Turret turret, ShooterHood shooterHood, Shooter shooter,
+    public HoundBrian(Climber climber, Drivetrain drivetrain, Intake intake, Turret turret, ShooterHood shooterHood, Shooter shooter,
             Spindex spindex) {
         new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -52,7 +53,7 @@ public class HoundBrian {
                         intake.coastMotorsCommand(),
                         turret.coastMotorsCommand(),
                         shooterHood.coastMotorsCommand(),
-                        Commands.none(),
+                        climber.coastMotorsCommand(),
                         shooter.coastMotorsCommand(),
                         spindex.coastMotorsCommand()).ignoringDisable(true));
     }

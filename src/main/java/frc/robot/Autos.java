@@ -121,8 +121,8 @@ public class Autos {
                         .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
                         .withTimeout(2),
                 // Slowly moves intake in while shooting balls at the hp station
-                superstructure.prepareShootInPlaceCommand()
-                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand())
+                superstructure.prepareHubScoreInPlaceCommand()
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand())
                                 .alongWith(intake.stowSlowCommand()))
                         .withTimeout(5),
                 // Moves to HP climbing position
@@ -169,14 +169,14 @@ public class Autos {
                 // Goes back under trench on HP side and shoots intaken balls
                 drivetrain.followPathCommand(pathNeutralDepotIntakeToTrenchPrep),
                 drivetrain.followPathCommand(pathTrenchPrepToShootDepot),
-                superstructure.prepareShootInPlaceCommand()
-                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                superstructure.prepareHubScoreInPlaceCommand()
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
                         .withTimeout(3),
                 // Goes to depot to grab more balls and shoots them
                 drivetrain.followPathCommand(pathShootDepotToDepotStartPos),
                 Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathDepotStartPosToDepotEndPos)),
-                superstructure.prepareShootInPlaceCommand()
-                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand(),intake.stowSlowCommand()))
+                superstructure.prepareHubScoreInPlaceCommand()
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand(),intake.stowSlowCommand()))
                         .withTimeout(5),
                 // Drives to neutral zone and intake more balls
                 drivetrain.followPathCommand(pathDepotEndPosToStart),
@@ -188,8 +188,8 @@ public class Autos {
                 drivetrain.followPathCommand(pathSecondNeutralIntakeToTrenchPrep),
                 drivetrain.followPathCommand(pathTrenchPrepToShootDepot2),
                 // Slowly moves intake in while shooting balls
-                superstructure.prepareShootInPlaceCommand()
-                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand(),intake.stowSlowCommand()))
+                superstructure.prepareHubScoreInPlaceCommand()
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand(),intake.stowSlowCommand()))
                         .withTimeout(5));
 
         return new AutoRoutine("Depot_Dub_Swipe", command,

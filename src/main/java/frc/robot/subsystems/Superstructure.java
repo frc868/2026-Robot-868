@@ -17,14 +17,16 @@ public class Superstructure extends SubsystemBase {
     private final ShooterHood shooterHood;
     private final Spindex spindex;
     private final Turret turret;
+    private final Climber climber;
     private final ShotCalculator shotCalculator;
 
     public final Trigger isReadyToShoot;
 
     /** Initialize the superstructure */
-    public Superstructure(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter, ShooterHood shooterHood,
-            Spindex spindex, Turret turret, ShotCalculator shotCalculator) {
+    public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
+            ShooterHood shooterHood, Spindex spindex, Turret turret, ShotCalculator shotCalculator) {
 
+        this.climber = climber;
         this.drivetrain = drivetrain;
         this.feeder = feeder;
         this.intake = intake;

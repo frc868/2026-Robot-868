@@ -18,6 +18,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
@@ -50,8 +51,10 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
     @Log(groups = "subsystems")
+    Climber climber = new Climber();
+    @Log(groups = "subsystems")
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret, shooter);
-    Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood, spindex,
+    Superstructure superstructure = new Superstructure(climber, drivetrain, feeder, intake, shooter, shooterHood, spindex,
             turret, shotCalculator);
     
     @Log(groups = "components")
@@ -81,7 +84,7 @@ public class RobotContainer {
 
     private void configureBindings() {
         Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure, turret,
-                Constants.Controls.VIRPIL_DRIVER_PORT, shotCalculator);
+                Constants.Controls.VIRPIL_DRIVER_PORT, shotCalculator, climber);
         Controls.configureManualControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,
                 turret, Constants.Controls.XBOX_MANUAL_PORT);
         Controls.configureTestingControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,
