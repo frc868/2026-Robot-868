@@ -129,7 +129,6 @@ public class Autos {
                 Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathHPSPosToHPNewClimb)));
 
         return new AutoRoutine("HPS_Dub_Swipe", command,
-        return new AutoRoutine("HPS_Dub_Swipe", command,
                 List.of(pathStartToNeutralHPSetup, pathNeutralHPSetupToNeutralHPIntake, pathNeutralHPIntakeToShootHPS,
                         pathShootHPSToSecondNeutralHPS, pathSecondNeutralHPSToShootHPS, pathShootHPSToHPSPos,
                         pathHPSPosToHPNewClimb),
