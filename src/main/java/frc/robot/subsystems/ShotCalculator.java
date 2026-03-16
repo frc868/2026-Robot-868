@@ -2,13 +2,8 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.Feet;
 import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Milliseconds;
-import static edu.wpi.first.units.Units.RPM;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Seconds;
-import static frc.robot.subsystems.ShotCalculator.Constants.*;
-
-import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.ShootOnTheFlyCalculator;
 import com.techhounds.houndutil.houndlib.Utils;
@@ -17,11 +12,10 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
-import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.FieldConstants;
 
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
@@ -53,57 +47,86 @@ public class ShotCalculator extends SubsystemBase {
         this.shooter = shooter;
     }
 
-    public Pose3d getAllianceHub() {
-        return Utils.shouldFlipValueToRed() ? frc.robot.Constants.FieldConstants.RED_HUB_POSE
-                : frc.robot.Constants.FieldConstants.BLUE_HUB_POSE;
-    }
-
-    public Pose3d getEffectiveTargetPose(Supplier<Pose3d> targetPoseSupplier) {
+    /**
+     * Get the effective pose of a given target pose, considering robot velocities,
+     * accelerations, and time of flight
+     * 
+     * @param targetPose a supplier of the pose to target
+     * @return
+     */
+    public Pose3d getEffectiveTargetPose(Pose3d targetPose) {
         return ShootOnTheFlyCalculator
-                .solveShootOnTheFly(turret.getAbsolutePose(), targetPoseSupplier.get(),
+                .solveShootOnTheFly(turret.getAbsolutePose(), targetPose,
                         drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
                         shooter.goalVelocity.in(RotationsPerSecond),
-                        (distance) -> DISTANCE_TO_SHOT_TIME.get(Meters.of(distance)).in(Seconds), MAX_INTERATIONS,
-                        TIME_TOLERANCE.in(Seconds))
+                        (distance) -> Constants.DISTANCE_TO_SHOT_TIME.get(Meters.of(distance)).in(Seconds),
+                        Constants.MAX_INTERATIONS,
+                        Constants.TIME_TOLERANCE.in(Seconds))
                 .effectiveTargetPose();
     }
 
-    @Log
-    public Pose3d getEffectiveAllianceHubPose() {
-        return getEffectiveTargetPose(() -> getAllianceHub());
-    }
-
-    @Log
-    public double getTime() {
-        return ShootOnTheFlyCalculator.solveShootOnTheFly(turret.getAbsolutePose(), getAllianceHub(),
-                drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
-                shooter.goalVelocity.in(RPM), (distance) -> DISTANCE_TO_SHOT_TIME.get(Meters.of(distance)).in(Seconds),
-                MAX_INTERATIONS, TIME_TOLERANCE.in(Seconds)).flightTime();
-    }
-
+    /**
+     * Get the shortest distance to any pose
+     * 
+     * @param targetPose the pose to target
+     * @return the distance
+     */
     public Distance getXYDistanceToTarget(Pose3d targetPose) {
         return Meters.of(Math.hypot(turret.getAbsolutePose().minus(targetPose).getX(),
                 turret.getAbsolutePose().minus(targetPose).getY()));
     }
 
-    // NOT shoot on the move
+    /**
+     * Get the pose of the current alliance's hub
+     * 
+     * @return the pose
+     */
     @Log
-    public Distance getXYDistanceToAllianceHub() {
-            return getXYDistanceToTarget(getAllianceHub());
+    public Pose3d getAllianceHubPose() {
+        return Utils.shouldFlipValueToRed() ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
     }
 
-    // shoot on the move
+    // only for logging
     @Log
-    public Distance getEffectiveXYDistanceToAllianceHub() {
-            return getXYDistanceToTarget(getEffectiveAllianceHubPose());
+    public Distance getXYDistanceToAllianceHubPose() {
+        return getXYDistanceToTarget(getAllianceHubPose());
     }
 
+    /**
+     * Get the nearest passing pose on the current alliance's side
+     * 
+     * @return the pose
+     */
     @Log
-    public Distance getXYDistanceToNearestPassingPoint() {
+    public Pose3d getNearestAlliancePassingPose() {
         if (Utils.shouldFlipValueToRed()) {
-            return getXYDistanceToTarget(frc.robot.Constants.FieldConstants.RED_HUB_POSE);
+            if (drivetrain.swerve.getPose().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
+                return FieldConstants.LEFT_RED_PASSING_POSE;
+            } else {
+                return FieldConstants.RIGHT_RED_PASSING_POSE;
+            }
         } else {
-            return getXYDistanceToTarget(frc.robot.Constants.FieldConstants.BLUE_HUB_POSE);
+            if (drivetrain.swerve.getPose().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
+                return FieldConstants.LEFT_BLUE_PASSING_POSE;
+            } else {
+                return FieldConstants.RIGHT_BLUE_PASSING_POSE;
+            }
+        }
+    }
+
+    /**
+     * Get the adaptive pose for shooting. Either nearest passing pose if in the
+     * neutral zone or the alliance hub pose if on the alliance side
+     * 
+     * @return the pose
+     */
+    @Log
+    public Pose3d getAdaptiveShootingPose() {
+        if (drivetrain.swerve.getPose().getX() > FieldConstants.BLUE_HUB_POSE.getX()
+                && drivetrain.swerve.getPose().getX() < FieldConstants.RED_HUB_POSE.getX()) {
+            return getNearestAlliancePassingPose();
+        } else {
+            return getAllianceHubPose();
         }
     }
 }

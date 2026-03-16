@@ -41,7 +41,7 @@ public class Controls {
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
 
-        joystick.triggerSoftPress().or(joystick.triggerHardPress()).whileTrue(superstructure.prepareShootOnTheMoveCommand());
+        joystick.triggerSoftPress().or(joystick.triggerHardPress()).whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
         joystick.triggerHardPress().and(superstructure.isReadyToShoot)
                 .whileTrue(superstructure.feedCommand().alongWith(intake.stowSlowCommand()));
 

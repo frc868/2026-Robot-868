@@ -445,7 +445,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command stowSlowCommand() {
         return Commands.repeatingSequence(
-                movePositionDeltaCommand(() -> Inches.of(-2)).raceWith(Commands.waitSeconds(1)))
+                movePositionDeltaCommand(() -> Inches.of(-2)).withTimeout(1.0))
                 .until(isStowed).withName("superstructure.stowIntakeCommand");
     }
 
