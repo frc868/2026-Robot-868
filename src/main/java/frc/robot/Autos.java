@@ -63,9 +63,8 @@ public class Autos {
         return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
     }
 
+    // test
     public static AutoRoutine Blue_MID_Depot_HPS_Auto_IN(Drivetrain drivetrain) throws IOException, ParseException {
-        // this is just a test and should NOT be used for anything. it can be deleted
-        // later
         PathPlannerPath path = PathPlannerPath.fromChoreoTrajectory("Blue_MID_Depot_HPS_Auto_IN");
 
         Command command = drivetrain.followPathCommand(path);
@@ -73,12 +72,10 @@ public class Autos {
         return new AutoRoutine("Blue_MID_Depot_HPS_Auto_IN", command);
     }
 
-    public static AutoRoutine Move_Out_and_Shoot_Preloads(Drivetrain drivetrain, Superstructure superstructure) {
-        Command command = Commands.parallel(
-                drivetrain.teleopDriveCommand(() -> 0.0, () -> -0.05, () -> 0.0),
-                Commands.sequence(
-                        superstructure.prepareShootInPlaceCommand(),
-                        superstructure.feedCommand().onlyIf(superstructure.isReadyToShoot)));
+    public static AutoRoutine Shoot_Preloads(Drivetrain drivetrain, Superstructure superstructure) {
+        Command command = Commands.sequence(
+                superstructure.prepareShootInPlaceCommand(),
+                superstructure.feedCommand().onlyIf(superstructure.isReadyToShoot));
         return new AutoRoutine("MOVE_OUT_AND_SHOOT_PRELOAD", command);
     }
 }
