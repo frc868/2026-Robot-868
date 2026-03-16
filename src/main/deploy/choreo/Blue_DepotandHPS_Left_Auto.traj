@@ -39,7 +39,7 @@
     {"x":{"exp":"2.162233352661133 m", "val":2.162233352661133}, "y":{"exp":"3.5569093227386475 m", "val":3.5569093227386475}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":30, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
     {"x":{"exp":"HPS_Pos.x", "val":0.4125}, "y":{"exp":"HPS_Pos.y", "val":0.62}, "heading":{"exp":"HPS_Pos.heading", "val":3.141592653589793}, "intervals":35, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"1.6194217205047607 m", "val":1.6194217205047607}, "y":{"exp":"1.971899390220642 m", "val":1.971899390220642}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":37, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
-    {"x":{"exp":"Climb_Depot.x", "val":1.5}, "y":{"exp":"Climb_Depot.y", "val":4.25}, "heading":{"exp":"Climb_Depot.heading", "val":0.0}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":{"exp":"Climb_Depot.x", "val":1.5}, "y":{"exp":"Climb_Depot.y", "val":4.25}, "heading":{"exp":"Climb_Depot.heading", "val":3.141592653589793}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
     {"from":"last", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},

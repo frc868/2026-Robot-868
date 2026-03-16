@@ -24,7 +24,7 @@
     {"x":{"exp":"6 m", "val":6.0}, "y":{"exp":"6.5 m", "val":6.5}, "heading":{"exp":"90 deg", "val":1.5707963267948966}, "intervals":34, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"4.603297710418701 m", "val":4.603297710418701}, "y":{"exp":"7.5469136238098145 m", "val":7.5469136238098145}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":24, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"2.617755651473999 m", "val":2.617755651473999}, "y":{"exp":"6.634020805358887 m", "val":6.634020805358887}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":27, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"Climb_Depot.x", "val":1.5}, "y":{"exp":"Climb_Depot.y", "val":4.25}, "heading":{"exp":"Climb_Depot.heading", "val":0.0}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":{"exp":"Climb_Depot.x", "val":1.5}, "y":{"exp":"Climb_Depot.y", "val":4.25}, "heading":{"exp":"Climb_Depot.heading", "val":3.141592653589793}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":1, "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true}],
   "targetDt":{

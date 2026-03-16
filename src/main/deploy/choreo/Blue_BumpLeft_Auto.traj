@@ -26,7 +26,7 @@
     {"x":{"exp":"6 m", "val":6.0}, "y":{"exp":"2.2876901626586914 m", "val":2.2876901626586914}, "heading":{"exp":"-90 deg", "val":-1.5707963267948966}, "intervals":20, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"6 m", "val":6.0}, "y":{"exp":"0.8505626320838928 m", "val":0.8505626320838928}, "heading":{"exp":"-90 deg", "val":-1.5707963267948966}, "intervals":39, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"2.72517466545105 m", "val":2.72517466545105}, "y":{"exp":"1.0809322595596313 m", "val":1.0809322595596311}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":35, "split":false, "fixTranslation":true, "fixHeading":false, "overrideIntervals":false},
-    {"x":{"exp":"Climb_HPS.x", "val":1.5}, "y":{"exp":"Climb_HPS.y", "val":3.375}, "heading":{"exp":"Climb_HPS.heading", "val":0.0}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":{"exp":"Climb_HPS.x", "val":1.5}, "y":{"exp":"Climb_HPS.y", "val":3.375}, "heading":{"exp":"Climb_HPS.heading", "val":3.141592653589793}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
     {"from":"last", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},

@@ -17,6 +17,8 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.Superstructure;
 
 public class Autos {
@@ -77,5 +79,56 @@ public class Autos {
                 superstructure.prepareShootInPlaceCommand(),
                 superstructure.feedCommand().onlyIf(superstructure.isReadyToShoot));
         return new AutoRoutine("MOVE_OUT_AND_SHOOT_PRELOAD", command);
+    }
+
+    public static AutoRoutine HPS_Dub_Swipe(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+            ShooterHood shooterHood) throws IOException, ParseException {
+        PathPlannerPath pathStartToNeutralHPSetup = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 0);
+        PathPlannerPath pathNeutralHPSetupToNeutralHPIntake = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe",
+                1);
+        PathPlannerPath pathNeutralHPIntakeToShootHPS = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 2);
+        PathPlannerPath pathShootHPSToSecondNeutralHPS = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 3);
+        PathPlannerPath pathSecondNeutralHPSToShootHPS = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 4);
+        PathPlannerPath pathShootHPSToHPSPos = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 5);
+        PathPlannerPath pathHPSPosToHPNewClimb = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 6);
+        Pose2d startingPose = pathStartToNeutralHPSetup.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                // Moves intake out and move robot to neutral zone where we have a good angle to
+                // intake balls from center
+                Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathStartToNeutralHPSetup))
+                        .alongWith(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED),
+                                // Intakes balls from center
+                                drivetrain.followPathCommand(pathNeutralHPSetupToNeutralHPIntake)),
+                // Goes back under trench on HP side and shoots intaken balls
+                drivetrain.followPathCommand(pathNeutralHPIntakeToShootHPS),
+                superstructure.prepareShootInPlaceCommand()
+                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .withTimeout(3),
+                // Stows hood and goes back to intake more balls from center
+                shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW)
+                        .andThen(drivetrain.followPathCommand(pathShootHPSToSecondNeutralHPS)),
+                // Drives back to shooting position and shoots intaken balls
+                drivetrain.followPathCommand(pathSecondNeutralHPSToShootHPS),
+                superstructure.prepareShootInPlaceCommand()
+                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .withTimeout(3),
+                // Drives to hp station shooting position and shoots intaken balls from hp
+                drivetrain.followPathCommand(pathShootHPSToHPSPos),
+                superstructure.prepareShootInPlaceCommand()
+                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .withTimeout(2),
+                // Slowly moves intake in while shooting balls at the hp station
+                superstructure.prepareShootInPlaceCommand()
+                        .andThen(superstructure.prepareShootInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .alongWith(intake.stowSlowCommand()).withTimeout(5),
+                // Moves to HP climbing position
+                Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathHPSPosToHPNewClimb)));
+
+        return new AutoRoutine("FDC", command,
+                List.of(pathStartToNeutralHPSetup, pathNeutralHPSetupToNeutralHPIntake, pathNeutralHPIntakeToShootHPS,
+                        pathShootHPSToSecondNeutralHPS, pathSecondNeutralHPSToShootHPS, pathShootHPSToHPSPos,
+                        pathHPSPosToHPNewClimb),
+                startingPose);
     }
 }
