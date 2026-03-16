@@ -110,9 +110,6 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The D gain for the intake extension */
             public static final double kD = RobotBase.isReal() ? 0.73 : 0.6;
 
-            /** How much to multiply the skew by for the adjusted set position */
-            public static final double kSkewCorrection = 0.25;
-
             /** The linear cruise velocity for motion profiling */
             public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(3.65);
             /** The linear acceleration for motion profiling */
@@ -448,7 +445,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command stowSlowCommand() {
         return Commands.repeatingSequence(
-                movePositionDeltaCommand(() -> Inches.of(2)).raceWith(Commands.waitSeconds(1)))
+                movePositionDeltaCommand(() -> Inches.of(-2)).raceWith(Commands.waitSeconds(1)))
                 .until(isStowed).withName("superstructure.stowIntakeCommand");
     }
 
