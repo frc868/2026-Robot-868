@@ -35,7 +35,9 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 /** The adjusting hood of the robot's shooter */
 @LoggedObject
@@ -177,6 +179,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     private final Turret turret;
 
+    public final Trigger isAtGoal;
+
     /** Initialize the shooter hood */
     public ShooterHood(PositionTracker positionTracker, Turret turret) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
@@ -224,6 +228,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                                             RotationsPerSecond));
                         },
                         this));
+
+        isAtGoal = new Trigger(() -> atGoal());
     }
 
     /** Update simulation specific stuff */

@@ -32,19 +32,16 @@ public class Controls {
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
                 () -> -joystick.getTwist()));
 
-        intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        turret.setDefaultCommand(turret.trackTargetCommand(() -> Constants.FieldConstants.RED_HUB_POSE));
-        shooterHood.setDefaultCommand(shooterHood.moveToArbitraryPositionCommand(
-                () -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE.get(shotCalculator.getXYDistanceToAllianceHub())));
+        turret.setDefaultCommand(turret.moveToPositionCommand(() -> Turret.Constants.POSITION.STOW));
+        shooterHood.setDefaultCommand(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
+        intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
 
         intake.isStowed.whileFalse(intake.runRollersCommand());
-        intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
 
-        joystick.triggerSoftPress().or(joystick.triggerHardPress()).whileTrue(shooter.spinAtVelocityCommand(
-                () -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED.get(shotCalculator.getXYDistanceToAllianceHub())));
+        joystick.triggerSoftPress().or(joystick.triggerHardPress()).whileTrue(superstructure.prepareShootOnTheMoveCommand());
         joystick.triggerHardPress().and(superstructure.isReadyToShoot)
                 .whileTrue(superstructure.feedCommand().alongWith(intake.stowSlowCommand()));
 
@@ -56,9 +53,6 @@ public class Controls {
 
         // joystick.triggerHardPress()
         // .whileTrue(feeder.runRollersCommand().alongWith(spindex.runCommand()));
-
-        joystick.blackLeftThumbButton().whileTrue(turret.moveToPositionCommand(() -> Turret.Constants.POSITION.STOW)
-                .alongWith(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW)));
 
         joystick.centerBottomHatUp().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.zero()));
         joystick.centerBottomHatRight().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(270)));

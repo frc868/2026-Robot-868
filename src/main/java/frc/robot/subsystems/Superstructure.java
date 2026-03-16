@@ -31,13 +31,35 @@ public class Superstructure extends SubsystemBase {
         this.turret = turret;
         this.shotCalculator = shotCalculator;
 
-        isReadyToShoot = shooter.isAtGoal.and(turret.isAtGoal);
+        isReadyToShoot = shooter.isAtGoal.and(turret.isAtGoal).and(shooterHood.isAtGoal);
     }
 
     public Command feedCommand() {
-        return Commands.sequence(
-            feeder.runRollersCommand(),
-            Commands.waitSeconds(0.4),
-            spindex.runCommand());
+        return Commands.parallel(
+                feeder.runRollersCommand().asProxy(),
+                Commands.sequence(
+                        Commands.waitSeconds(0.4),
+                        spindex.runCommand().asProxy()))
+                .withName("superstructure.feedCommand");
+    }
+
+    public Command prepareShootOnTheMoveCommand() {
+        return Commands.parallel(
+                turret.trackTargetCommand(() -> shotCalculator.getEffectiveAllianceHubPose()).asProxy(),
+                shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE
+                        .get(shotCalculator.getEffectiveXYDistanceToAllianceHub())).asProxy(),
+                shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
+                        .get(shotCalculator.getEffectiveXYDistanceToAllianceHub())).asProxy())
+                .withName("superstructure.prepareShootOnTheMove");
+    }
+
+    public Command prepareShootInPlaceCommand() {
+        return Commands.parallel(
+                turret.trackTargetCommand(() -> shotCalculator.getAllianceHub()),
+                shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE
+                        .get(shotCalculator.getXYDistanceToAllianceHub())),
+                shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
+                        .get(shotCalculator.getXYDistanceToAllianceHub())))
+                .withName("superstructure.prepareShootInPlace");
     }
 }

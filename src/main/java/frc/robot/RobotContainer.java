@@ -90,6 +90,7 @@ public class RobotContainer {
 
     public void configureAuto() {
         try {
+            AutoManager.getInstance().addRoutine(Autos.Move_Out_and_Shoot_Preloads(drivetrain, superstructure));
             AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
             AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
         } catch (IOException | ParseException e) {

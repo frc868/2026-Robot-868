@@ -135,7 +135,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /** The position for the turret to target */
     @Log
-    private Angle goalPosition = Radians.of(0.0);
+    private Angle goalPosition = POSITION.STOW.value;
 
     /** The controller to request a position */
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,

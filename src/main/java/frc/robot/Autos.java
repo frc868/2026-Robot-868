@@ -17,6 +17,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Superstructure;
 
 public class Autos {
     public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
@@ -32,7 +33,8 @@ public class Autos {
                                     initialGyroRotation.value = drivetrain.swerve.getRawYaw().in(Radians);
                                     initialWheelPosition.value = Rotations
                                             .of(drivetrain.swerve.getModulePositions()[0].distanceMeters
-                                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters))
+                                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
+                                                            .in(Meters))
                                             .in(Radians);
                                 })))
                         .withTimeout(10),
@@ -44,8 +46,10 @@ public class Autos {
                     System.out.println("################################################");
 
                     double gyroDelta = drivetrain.swerve.getRawYaw().in(Radians) - initialGyroRotation.value;
-                    double wheelPositionDelta = Math.abs(Rotations.of(drivetrain.swerve.getModulePositions()[0].distanceMeters
-                            / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)).in(Radians)
+                    double wheelPositionDelta = Math.abs(Rotations
+                            .of(drivetrain.swerve.getModulePositions()[0].distanceMeters
+                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters))
+                            .in(Radians)
                             - initialWheelPosition.value);
 
                     double wheelRadius = (gyroDelta * Drivetrain.Constants.DRIVE_BASE_RADIUS.in(Meters))
@@ -58,13 +62,23 @@ public class Autos {
 
         return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
     }
-    
+
     public static AutoRoutine Blue_MID_Depot_HPS_Auto_IN(Drivetrain drivetrain) throws IOException, ParseException {
-        // this is just a test and should NOT be used for anything. it can be deleted later
+        // this is just a test and should NOT be used for anything. it can be deleted
+        // later
         PathPlannerPath path = PathPlannerPath.fromChoreoTrajectory("Blue_MID_Depot_HPS_Auto_IN");
 
         Command command = drivetrain.followPathCommand(path);
 
         return new AutoRoutine("Blue_MID_Depot_HPS_Auto_IN", command);
+    }
+
+    public static AutoRoutine Move_Out_and_Shoot_Preloads(Drivetrain drivetrain, Superstructure superstructure) {
+        Command command = Commands.parallel(
+                drivetrain.teleopDriveCommand(() -> 0.0, () -> -0.05, () -> 0.0),
+                Commands.sequence(
+                        superstructure.prepareShootInPlaceCommand(),
+                        superstructure.feedCommand().onlyIf(superstructure.isReadyToShoot)));
+        return new AutoRoutine("MOVE_OUT_AND_SHOOT_PRELOAD", command);
     }
 }

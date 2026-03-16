@@ -62,25 +62,23 @@ public class ShotCalculator extends SubsystemBase {
         return ShootOnTheFlyCalculator
                 .solveShootOnTheFly(turret.getAbsolutePose(), targetPoseSupplier.get(),
                         drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
-                        shooter.goalVelocity.in(RotationsPerSecond), (distance) -> DISTANCE_TO_SHOT_TIME.get(Meters.of(distance)).in(Seconds), MAX_INTERATIONS,
+                        shooter.goalVelocity.in(RotationsPerSecond),
+                        (distance) -> DISTANCE_TO_SHOT_TIME.get(Meters.of(distance)).in(Seconds), MAX_INTERATIONS,
                         TIME_TOLERANCE.in(Seconds))
                 .effectiveTargetPose();
     }
 
     @Log
-    public Pose3d getEffectiveHubPose() {
+    public Pose3d getEffectiveAllianceHubPose() {
         return getEffectiveTargetPose(() -> getAllianceHub());
     }
 
     @Log
     public double getTime() {
-        return ShootOnTheFlyCalculator
-                .solveShootOnTheFly(turret.getAbsolutePose(),
-                        getAllianceHub(),
-                        drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
-                        shooter.goalVelocity.in(RPM), (distance) -> DISTANCE_TO_SHOT_TIME.get(Meters.of(distance)).in(Seconds), MAX_INTERATIONS,
-                        TIME_TOLERANCE.in(Seconds))
-                .flightTime();
+        return ShootOnTheFlyCalculator.solveShootOnTheFly(turret.getAbsolutePose(), getAllianceHub(),
+                drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
+                shooter.goalVelocity.in(RPM), (distance) -> DISTANCE_TO_SHOT_TIME.get(Meters.of(distance)).in(Seconds),
+                MAX_INTERATIONS, TIME_TOLERANCE.in(Seconds)).flightTime();
     }
 
     public Distance getXYDistanceToTarget(Pose3d targetPose) {
@@ -88,8 +86,20 @@ public class ShotCalculator extends SubsystemBase {
                 turret.getAbsolutePose().minus(targetPose).getY()));
     }
 
+    // NOT shoot on the move
     @Log
     public Distance getXYDistanceToAllianceHub() {
+            return getXYDistanceToTarget(getAllianceHub());
+    }
+
+    // shoot on the move
+    @Log
+    public Distance getEffectiveXYDistanceToAllianceHub() {
+            return getXYDistanceToTarget(getEffectiveAllianceHubPose());
+    }
+
+    @Log
+    public Distance getXYDistanceToNearestPassingPoint() {
         if (Utils.shouldFlipValueToRed()) {
             return getXYDistanceToTarget(frc.robot.Constants.FieldConstants.RED_HUB_POSE);
         } else {
