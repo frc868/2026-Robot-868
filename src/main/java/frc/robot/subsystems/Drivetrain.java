@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.pathplanner.lib.commands.FollowPathCommand;
@@ -83,7 +84,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
             SWERVE_CONSTANTS.COUPLING_RATIO = 54.0 / 16.0; // SDS MK5n
             SWERVE_CONSTANTS.STEER_ENCODER_ROTATIONS_TO_RADIANS = 2.0 * Math.PI / SWERVE_CONSTANTS.STEER_GEARING;
-            SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE = Meters.of(0.049878205733306875).times(2 * Math.PI);
+            SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE = Meters.of(0.050115896846539346).times(2 * Math.PI);
             SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
@@ -327,6 +328,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
 
         driveController.setTolerance(0.05, 0.05);
+
+        // pigeon upside down
+        Pigeon2Configuration pigeonConfig = new Pigeon2Configuration();
+        pigeonConfig.MountPose.withMountPoseRoll(180.0);
+        pigeon.getConfigurator().apply(pigeonConfig);
     }
 
     /** Draw the robot on a Field2d every 20ms */

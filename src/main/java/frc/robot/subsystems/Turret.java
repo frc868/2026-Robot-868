@@ -58,7 +58,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 24.0 / 1.0;
+        public static final double GEAR_RATIO = 33.75 / 1.0;
 
         /** The CAN ID of the motor */
         public static final int CAN_ID = 8;
@@ -98,7 +98,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
         /** The cruise velocity for motion profiling */
-        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.0);
+        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.66);
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(Double.MAX_VALUE);
     }

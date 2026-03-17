@@ -42,12 +42,15 @@ public class Controls {
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
 
-        joystick.triggerSoftPress().or(joystick.triggerHardPress()).whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
-        joystick.triggerHardPress().and(superstructure.isReadyToShoot)
-                .whileTrue(superstructure.feedCommand().alongWith(intake.stowSlowCommand()));
+        joystick.triggerSoftPress().or(joystick.triggerHardPress())
+                .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
+        joystick.triggerHardPress().whileTrue(
+                superstructure.feedCommand().alongWith(Commands.waitSeconds(2.0).andThen(intake.shuffleCommand())));
 
-        joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() -> 0.3));
-        joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() -> -0.3));
+        // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() ->
+        // 0.3));
+        // joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() ->
+        // -0.3));
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         // .whileTrue(shooter.spinAtVelocityCommand(() ->

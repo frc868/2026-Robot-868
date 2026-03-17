@@ -51,7 +51,7 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
     @Log(groups = "subsystems")
-    Climber climber = new Climber();
+    Climber climber = null;
     @Log(groups = "subsystems")
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret, shooter);
     Superstructure superstructure = new Superstructure(climber, drivetrain, feeder, intake, shooter, shooterHood, spindex,
@@ -95,8 +95,8 @@ public class RobotContainer {
         try {
             AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));
             AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
-            AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
-            AutoManager.getInstance().addRoutine(Autos.HPS_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
+            // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
+            // AutoManager.getInstance().addRoutine(Autos.HPS_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
             AutoManager.getInstance().addRoutine(Autos.Depot_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");

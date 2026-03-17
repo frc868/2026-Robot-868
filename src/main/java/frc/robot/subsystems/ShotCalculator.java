@@ -101,15 +101,15 @@ public class ShotCalculator extends SubsystemBase {
     public Pose3d getNearestAlliancePassingPose() {
         if (Utils.shouldFlipValueToRed()) {
             if (drivetrain.swerve.getPose().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
-                return FieldConstants.LEFT_RED_PASSING_POSE;
-            } else {
                 return FieldConstants.RIGHT_RED_PASSING_POSE;
+            } else {
+                return FieldConstants.LEFT_RED_PASSING_POSE;
             }
         } else {
             if (drivetrain.swerve.getPose().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
-                return FieldConstants.LEFT_BLUE_PASSING_POSE;
-            } else {
                 return FieldConstants.RIGHT_BLUE_PASSING_POSE;
+            } else {
+                return FieldConstants.LEFT_BLUE_PASSING_POSE;
             }
         }
     }

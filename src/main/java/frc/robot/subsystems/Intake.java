@@ -64,7 +64,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 ZERO(Inches.of(0.0)), // Slightly inside frame perimeter
                 STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
-                MAX(EXTENDED.value);
+                MAX(EXTENDED.value),
+                SHUFFLE(Inches.of(8.0));
 
                 public final Distance value;
 
@@ -104,14 +105,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final double kA = RobotBase.isReal() ? 0.02 : 0.1;
 
             /** The P gain for the intake extension */
-            public static final double kP = RobotBase.isReal() ? 5.8 : 22.0;
+            public static final double kP = RobotBase.isReal() ? 2.8 : 22.0;
             /** The I gain for the intake extension */
             public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
             /** The D gain for the intake extension */
             public static final double kD = RobotBase.isReal() ? 0.73 : 0.6;
 
             /** The linear cruise velocity for motion profiling */
-            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(3.65);
+            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(1.65);
             /** The linear acceleration for motion profiling */
             public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(5.0);
             /** The acceptable linear distance from the goal position */
@@ -148,7 +149,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
             /** The voltage used to index a fuel into the robot */
-            public static final Voltage FORWARD_VOLTAGE = Volts.of(8.2);
+            public static final Voltage FORWARD_VOLTAGE = Volts.of(10.0);
 
             /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
@@ -220,6 +221,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     private final MutLinearVelocity sysIdVelocityMeasure = MetersPerSecond.mutable(0);
 
     /** Whether the intake is stowed */
+    @Log
     public final Trigger isStowed;
 
     /** Initialize the intake */
@@ -439,14 +441,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     }
 
     /**
-     * Creates a command that slowly stows the intake
+     * Creates a command that moves the intake in and out to shuffle the Fuel
      * 
      * @return the command
      */
-    public Command stowSlowCommand() {
+    public Command shuffleCommand() {
         return Commands.repeatingSequence(
-                movePositionDeltaCommand(() -> Inches.of(-2)).withTimeout(1.0))
-                .until(isStowed).withName("superstructure.stowIntakeCommand");
+        moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE),
+        moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED)).withName("superstructure.stowIntakeCommand");
     }
 
     /**

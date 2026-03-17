@@ -92,7 +92,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kA = RobotBase.isReal() ? 0.0 : 0.08; // .1
 
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(3.0);
+        public static final Angle TOLERANCE = Degrees.of(5.0);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
         /** The acceleration for motion profiling */

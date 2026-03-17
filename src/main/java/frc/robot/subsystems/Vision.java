@@ -272,8 +272,7 @@ public class Vision extends SubsystemBase implements BaseVision {
         List<Pose3d> poses = new ArrayList<>();
         Pose2d robotPose = poseEstimator.getEstimatedPosition();
         for (Transform3d transform : ROBOT_TO_CAMS) {
-            poses.add(new Pose3d(robotPose).plus(transform)
-                    .plus(new Transform3d(0, 0, 0, new Rotation3d(0, 0, Math.PI))));
+            poses.add(new Pose3d(robotPose).plus(transform));
         }
         return poses.toArray(Pose3d[]::new);
     }
