@@ -127,11 +127,11 @@ public class Superstructure extends SubsystemBase {
      */
     public Command prepareShootToArbitraryPoseCommand(Supplier<Pose3d> targetPoseSupplier) {
         return Commands.parallel(
-                turret.trackTargetCommand(targetPoseSupplier),
+                turret.trackTargetCommand(targetPoseSupplier).asProxy(),
                 shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE
-                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))),
+                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))).asProxy(),
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
-                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))))
+                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))).asProxy())
                 .withName("superstructure.prepareShootToArbitraryPose");
     }
 
@@ -166,7 +166,7 @@ public class Superstructure extends SubsystemBase {
      */
     public Command preparePassingInPlaceCommand() {
         return prepareShootToArbitraryPoseCommand(() -> shotCalculator.getNearestAlliancePassingPose())
-                .withName("superstructure.prepareHubScoreInPlace");
+                .withName("superstructure.preparePassingInPlace");
     }
 
     /**
@@ -178,7 +178,7 @@ public class Superstructure extends SubsystemBase {
     public Command preparePassingOnTheMoveCommand() {
         return prepareShootToArbitraryPoseCommand(
                 () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getNearestAlliancePassingPose()))
-                .withName("superstructure.prepareHubScoreOnTheMove");
+                .withName("superstructure.preparePassingOnTheMove");
     }
 
     /**

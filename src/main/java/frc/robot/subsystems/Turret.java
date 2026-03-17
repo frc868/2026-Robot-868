@@ -28,6 +28,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
@@ -96,6 +97,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the turret rotation */
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
+
+        public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV;
 
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.66);
@@ -240,7 +243,9 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
             motor.setControl(positionRequest
-                    .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value)));
+                    .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value))
+                    .withFeedForward(RadiansPerSecond.of(drivetrain.swerve.getChassisSpeeds().omegaRadiansPerSecond)
+                            .in(RotationsPerSecond) * kAngularVelocityCompensation));
         }).withName("turret.moveToCurrentGoal");
     }
 

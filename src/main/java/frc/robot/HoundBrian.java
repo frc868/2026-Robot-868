@@ -30,7 +30,8 @@ public class HoundBrian {
     @Log
     private final DigitalInput coastSwitch = new DigitalInput(6);
 
-    public HoundBrian(Climber climber, Drivetrain drivetrain, Intake intake, Turret turret, ShooterHood shooterHood, Shooter shooter,
+    public HoundBrian(Climber climber, Drivetrain drivetrain, Intake intake, Turret turret, ShooterHood shooterHood,
+            Shooter shooter,
             Spindex spindex) {
         new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -44,8 +45,9 @@ public class HoundBrian {
         new Trigger(shooterHoodButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 shooterHood.resetPositionCommand().ignoringDisable(true));
 
-        new Trigger(climberButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                Commands.none().ignoringDisable(true));
+        // new
+        // Trigger(climberButton::get).negate().and(DriverStation::isDisabled).onTrue(
+        // climber.resetPositionCommand().ignoringDisable(true));
 
         new Trigger(coastSwitch::get).negate().and(DriverStation::isDisabled).whileTrue(
                 Commands.parallel(

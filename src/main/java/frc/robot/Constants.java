@@ -2,6 +2,7 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.Inches;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.units.measure.Distance;
@@ -33,5 +34,7 @@ public class Constants {
         public static final Pose3d RIGHT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(255.3), Inches.zero(), new Rotation3d());
 
         public static final Distance FIELD_Y_CENTER = Inches.of(160.343750);
+
+        public static final Pose2d INTAKE_FROM_HP = new Pose2d();
     }
 }

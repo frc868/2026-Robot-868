@@ -149,13 +149,11 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
             /** The voltage used to index a fuel into the robot */
-            public static final Voltage FORWARD_VOLTAGE = Volts.of(10.0);
+            public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
 
             /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
         }
-
-        // public static final double STALL_VELOCITY = 10;
     }
 
     /** The motor that drives the roller on the left */
@@ -256,8 +254,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         TalonFXConfiguration linearMotorsConfig = new TalonFXConfiguration();
 
         linearMotorsConfig.Slot0.withKP(LINEAR.kP).withKI(LINEAR.kI).withKD(LINEAR.kD).withKG(LINEAR.kG)
-                .withKS(LINEAR.kS)
-                .withKV(LINEAR.kV).withKA(LINEAR.kA);
+                .withKS(LINEAR.kS).withKV(LINEAR.kV).withKA(LINEAR.kA);
 
         if (RobotBase.isReal()) {
             linearMotorsConfig.CurrentLimits.withStatorCurrentLimit(LINEAR.CURRENT_LIMIT)
@@ -447,8 +444,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command shuffleCommand() {
         return Commands.repeatingSequence(
-        moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE),
-        moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED)).withName("superstructure.stowIntakeCommand");
+                moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE),
+                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED)).withName("superstructure.stowIntakeCommand");
     }
 
     /**
