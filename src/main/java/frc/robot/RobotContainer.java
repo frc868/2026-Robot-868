@@ -54,9 +54,11 @@ public class RobotContainer {
     Climber climber = null;
     @Log(groups = "subsystems")
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret, shooter);
-    Superstructure superstructure = new Superstructure(climber, drivetrain, feeder, intake, shooter, shooterHood, spindex,
-            turret, shotCalculator);
-    
+    Superstructure superstructure = new Superstructure(climber, drivetrain, feeder, intake, shooter, shooterHood,
+            spindex,turret, shotCalculator);
+    @Log
+    HoundBrian houndbrian = new HoundBrian(climber, drivetrain, intake, turret, shooterHood, shooter, spindex);
+
     @Log(groups = "components")
     private Pose3d climberInside = new Pose3d(-0.28025533961921, -0.09356660326695, .25, new Rotation3d());
     @Log(groups = "components")
@@ -96,8 +98,10 @@ public class RobotContainer {
             AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));
             AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
             // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
-            // AutoManager.getInstance().addRoutine(Autos.HPS_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
-            AutoManager.getInstance().addRoutine(Autos.Depot_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
+            // AutoManager.getInstance().addRoutine(Autos.HPS_Dub_Swipe(drivetrain,
+            // superstructure, intake, shooterHood));
+            AutoManager.getInstance()
+                    .addRoutine(Autos.Depot_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }

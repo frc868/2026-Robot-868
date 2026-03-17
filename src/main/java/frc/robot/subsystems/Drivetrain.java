@@ -45,6 +45,8 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
@@ -54,6 +56,10 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 /**
  * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve
@@ -583,5 +589,86 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     public ChassisAccelerations getFieldRelativeAccelerations() {
         return new ChassisAccelerations(swerve.getFieldRelativeSpeeds(), lastFieldRelativeChassisSpeeds, 0.02);
+    }
+
+    public Command lockToLineCommand(Supplier<Pose2d> poseSupplier, Supplier<Rotation2d> rotationTransformSupplier,
+            DoubleSupplier xJoystickSupplier,
+            DoubleSupplier yJoystickSupplier) {
+        SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
+        SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
+
+        return runOnce(() -> {
+            Translation2d currentPos = swerve.getPrecisePose().getTranslation();
+            Pose2d closestPoseOnLine = Utils.getClosestPoseOnLine(swerve.getPrecisePose(), poseSupplier.get());
+            Translation2d closestPos = closestPoseOnLine.getTranslation();
+
+            Rotation2d lineDirection = poseSupplier.get().getRotation();
+
+            Translation2d toLine = closestPos.minus(currentPos);
+
+            Translation2d perpToLine = new Translation2d(-lineDirection.getSin(), lineDirection.getCos());
+
+            double signedPerpendicularDistance = toLine.getX() * perpToLine.getX() + toLine.getY() * perpToLine.getY();
+
+            Translation2d fieldRelativeVelocity = new Translation2d(
+                    swerve.getFieldRelativeSpeeds().vxMetersPerSecond,
+                    swerve.getFieldRelativeSpeeds().vyMetersPerSecond);
+
+            double signedPerpendicularVelocity = fieldRelativeVelocity.getX() * perpToLine.getX() +
+                    fieldRelativeVelocity.getY() * perpToLine.getY();
+
+            driveController.reset(-signedPerpendicularDistance,
+                    signedPerpendicularDistance < 0 ? signedPerpendicularVelocity : 0);
+            rotationController.reset(swerve.getPrecisePose().getRotation().getRadians());
+        }).andThen(run(() -> {
+            Pose2d pose = poseSupplier.get();
+            double cosTheta = pose.getRotation().getCos();
+            double sinTheta = pose.getRotation().getSin();
+
+            // formula for distance between point and line given Ax + By + C = 0
+            driveToPoseDistance = Utils.getLineDistance(swerve.getPrecisePose(), pose);
+
+            double ySpeedRelStage = driveController.calculate(driveToPoseDistance, 0.0)
+                    + driveController.getSetpoint().velocity;
+
+            double xJoystick = xJoystickSupplier.getAsDouble();
+            xJoystick = MathUtil.applyDeadband(xJoystick, Controls.JOYSTICK_INPUT_DEADBAND);
+            xJoystick = Math.copySign(Math.pow(xJoystick, Controls.JOYSTICK_CURVE_EXP), xJoystick);
+            xJoystick = xSpeedLimiter.calculate(xJoystick);
+            xJoystick *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+            if (DriverStation.getAlliance().isPresent() &&
+                    DriverStation.getAlliance().get() == Alliance.Red) {
+                xJoystick *= -1;
+            }
+
+            double yJoystick = yJoystickSupplier.getAsDouble();
+            yJoystick = MathUtil.applyDeadband(yJoystick, Controls.JOYSTICK_INPUT_DEADBAND);
+            yJoystick = Math.copySign(Math.pow(yJoystick, Controls.JOYSTICK_CURVE_EXP), yJoystick);
+            yJoystick = ySpeedLimiter.calculate(yJoystick);
+            yJoystick *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
+            if (Utils.shouldFlipValueToRed()) {
+                yJoystick *= -1;
+            }
+
+            // transforms the vector created by the joystick input to the line created by
+            // extending the ray from the trap to the edge of the field
+            double lineDirX = Math.cos(pose.getRotation().getRadians());
+            double lineDirY = Math.sin(pose.getRotation().getRadians());
+
+            double xJoystickSpeedRelStage = xJoystick * lineDirX + yJoystick * lineDirY;
+
+            double xSpeed = xJoystickSpeedRelStage * cosTheta - ySpeedRelStage * sinTheta;
+            double ySpeed = xJoystickSpeedRelStage * sinTheta + ySpeedRelStage * cosTheta;
+
+            if (Utils.shouldFlipValueToRed()) {
+                xSpeed *= -1;
+                ySpeed *= -1;
+            }
+
+            double thetaSpeed = rotationController.calculate(swerve.getRotation().getRadians(),
+                    pose.getRotation().plus(rotationTransformSupplier.get()).getRadians());
+
+            swerve.driveClosedLoop(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
+        })).withName("drivetrain.lockToLine");
     }
 }

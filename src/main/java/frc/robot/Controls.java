@@ -4,8 +4,10 @@ import static edu.wpi.first.units.Units.*;
 
 import java.util.Map;
 
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
 
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -43,9 +45,16 @@ public class Controls {
         joystick.pinkieButton().onTrue(intake.unbindCommand());
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
+                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress().whileTrue(
                 superstructure.feedCommand().alongWith(Commands.waitSeconds(2.0).andThen(intake.shuffleCommand())));
+
+        // drive to alliance HP
+        joystick.centerTopHatRight()
+                .whileTrue(drivetrain.driveToPoseCommand(
+                        () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.INTAKE_FROM_RED_HP
+                                : Constants.FieldConstants.INTAKE_FROM_BLUE_HP)
+                        .until(joystick.centerTopHatButton()));
 
         // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() ->
         // 0.3));

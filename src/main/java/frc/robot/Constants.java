@@ -4,8 +4,11 @@ import static edu.wpi.first.units.Units.Inches;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.units.measure.Distance;
+import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Intake;
 
 public class Constants {
     public static final double LOOP_TIME = 0.020; // 20 ms
@@ -28,13 +31,26 @@ public class Constants {
         public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84), Inches.of(72.0),
                 new Rotation3d());
 
-        public static final Pose3d LEFT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(62.3), Inches.zero(), new Rotation3d());
-        public static final Pose3d RIGHT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(255.3), Inches.zero(), new Rotation3d());
-        public static final Pose3d LEFT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(62.3), Inches.zero(), new Rotation3d());
-        public static final Pose3d RIGHT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(255.3), Inches.zero(), new Rotation3d());
+        public static final Pose3d LEFT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(62.3), Inches.zero(),
+                new Rotation3d());
+        public static final Pose3d RIGHT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(255.3),
+                Inches.zero(), new Rotation3d());
+        public static final Pose3d LEFT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(62.3), Inches.zero(),
+                new Rotation3d());
+        public static final Pose3d RIGHT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(255.3),
+                Inches.zero(), new Rotation3d());
 
         public static final Distance FIELD_Y_CENTER = Inches.of(160.343750);
 
-        public static final Pose2d INTAKE_FROM_HP = new Pose2d();
+        public static final Pose2d INTAKE_FROM_RED_HP = new Pose2d(
+                Inches.of(650.861280 - (Drivetrain.Constants.WHEEL_BASE.in(Inches) / 2.0)
+                        - Intake.Constants.LINEAR.POSITION.EXTENDED.value.in(Inches)),
+                Inches.of(291.600507), new Rotation2d());
+        public static final Pose2d INTAKE_FROM_BLUE_HP = new Pose2d(
+                Inches.of(0.0 + (Drivetrain.Constants.WHEEL_BASE.in(Inches) / 2.0)
+                        + Intake.Constants.LINEAR.POSITION.EXTENDED.value.in(Inches)),
+                Inches.of(26.100507), Rotation2d.kPi);
+
+        // public static final Pose2d RED_DRIVER_STATION_LINE = new Pose2d(Inches.of(650.597500 - Drivetrain.Constants.WHEEL_BASE), Inches.of(0.0), Rotation2d.kCW_Pi_2);
     }
 }

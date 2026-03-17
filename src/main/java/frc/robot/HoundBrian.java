@@ -31,8 +31,7 @@ public class HoundBrian {
     private final DigitalInput coastSwitch = new DigitalInput(6);
 
     public HoundBrian(Climber climber, Drivetrain drivetrain, Intake intake, Turret turret, ShooterHood shooterHood,
-            Shooter shooter,
-            Spindex spindex) {
+            Shooter shooter, Spindex spindex) {
         new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 drivetrain.resetGyroCommand().ignoringDisable(true));
 
@@ -55,7 +54,7 @@ public class HoundBrian {
                         intake.coastMotorsCommand(),
                         turret.coastMotorsCommand(),
                         shooterHood.coastMotorsCommand(),
-                        climber.coastMotorsCommand(),
+                        // climber.coastMotorsCommand(),
                         shooter.coastMotorsCommand(),
                         spindex.coastMotorsCommand()).ignoringDisable(true));
     }
