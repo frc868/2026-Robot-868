@@ -9,6 +9,7 @@ import java.util.List;
 
 import org.json.simple.parser.ParseException;
 
+import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
 import com.techhounds.houndutil.houndlib.DoubleContainer;
@@ -16,6 +17,7 @@ import com.techhounds.houndutil.houndlib.DoubleContainer;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.ShooterHood;
@@ -80,6 +82,46 @@ public class Autos {
                 superstructure.feedCommand().onlyIf(superstructure.isReadyToShoot));
         return new AutoRoutine("Shoot_Preloads", command);
     }
+
+    public static AutoRoutine LeftSideThreeCenter(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+        throws IOException, ParseException {
+            PathPlannerPath startToCenter1 = PathPlannerPath.fromChoreoTrajectory("LeftSideThreeCenter", 0);
+            PathPlannerPath centerToScore1 = PathPlannerPath.fromChoreoTrajectory("LeftSideThreeCenter", 1);
+            PathPlannerPath score1Center2 = PathPlannerPath.fromChoreoTrajectory("LeftSideThreeCenter", 2);
+            PathPlannerPath center2Score2 = PathPlannerPath.fromChoreoTrajectory("LeftSideThreeCenter", 3);
+
+            Pose2d startingPose = startToCenter1.getStartingHolonomicPose()
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+
+                Command command = new SequentialCommandGroup(
+                        superstructure.deployIntakeCommand().withTimeout(0.3),
+
+                        Commands.deadline(
+                                new SequentialCommandGroup(
+                                        drivetrain.followPathCommand(startToCenter1),
+                                        drivetrain.followPathCommand(centerToScore1)
+                                ),
+                                superstructure.intakeCommand()
+                        ),
+
+                        superstructure.shootHubWhenReadyCommand()
+                                .alongWith(Commands.waitSeconds(1.2).andThen(intake.shuffleCommand())).withTimeout(4),
+
+                        Commands.deadline(
+                                new SequentialCommandGroup(
+                                        drivetrain.followPathCommand(score1Center2),
+                                        drivetrain.followPathCommand(center2Score2)
+                                ),
+                                superstructure.intakeCommand()
+                        ),
+
+                        superstructure.shootHubWhenReadyCommand()
+                                .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand())).withTimeout(5)
+                );
+
+        return new AutoRoutine("LeftSideThreeCenter", command, List.of(startToCenter1, centerToScore1, score1Center2, center2Score2), startingPose);
+    }   
+
 
     public static AutoRoutine HPS_Dub_Swipe(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShooterHood shooterHood) throws IOException, ParseException {
