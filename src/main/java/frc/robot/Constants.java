@@ -26,16 +26,20 @@ public class Constants {
     }
 
     public static final class FieldConstants {
-        public static final Pose3d RED_HUB_POSE = new Pose3d(Inches.of(469.11), Inches.of(158.84), Inches.of(72.0),
+        public static final Pose3d RED_HUB_POSE = new Pose3d(Inches.of(469.11), Inches.of(158.84),
+                Inches.of(72.0),
                 new Rotation3d());
-        public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84), Inches.of(72.0),
+        public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84),
+                Inches.of(72.0),
                 new Rotation3d());
 
-        public static final Pose3d LEFT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(62.3), Inches.zero(),
+        public static final Pose3d LEFT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(62.3),
+                Inches.zero(),
                 new Rotation3d());
         public static final Pose3d RIGHT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(255.3),
                 Inches.zero(), new Rotation3d());
-        public static final Pose3d LEFT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(62.3), Inches.zero(),
+        public static final Pose3d LEFT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(62.3),
+                Inches.zero(),
                 new Rotation3d());
         public static final Pose3d RIGHT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(255.3),
                 Inches.zero(), new Rotation3d());
@@ -51,7 +55,11 @@ public class Constants {
                         + Intake.Constants.LINEAR.POSITION.EXTENDED.value.in(Inches) + 3.0),
                 Inches.of(26.100507), Rotation2d.kPi);
 
-        public static final Pose2d RED_DRIVER_STATION_LINE = new Pose2d(Inches.of(650.597500 - Drivetrain.Constants.WHEEL_BASE.in(Inches) - 7.0), Inches.of(0.0), Rotation2d.kCW_Pi_2);
-        public static final Pose2d BLUE_DRIVER_STATION_LINE = new Pose2d(Inches.of(Drivetrain.Constants.WHEEL_BASE.in(Inches) + 7.0), Inches.of(0.0), Rotation2d.kCCW_Pi_2);
+        public static final Pose2d RED_DRIVER_STATION_LINE = new Pose2d(
+                Inches.of(650.597500 - Drivetrain.Constants.WHEEL_BASE.in(Inches) - 7.0),
+                Inches.of(0.0), Rotation2d.kCW_Pi_2);
+        public static final Pose2d BLUE_DRIVER_STATION_LINE = new Pose2d(
+                Inches.of(Drivetrain.Constants.WHEEL_BASE.in(Inches) + 7.0), Inches.of(0.0),
+                Rotation2d.kCCW_Pi_2);
     }
 }

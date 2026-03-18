@@ -222,6 +222,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Log
     public final Trigger isStowed;
 
+    private boolean initialized = RobotBase.isSimulation();
+
     /** Initialize the intake */
     public Intake() {
         // Rollers
@@ -338,6 +340,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians)));
         leftLinearMotor.setPosition(linearResetPosition);
         rightLinearMotor.setPosition(linearResetPosition);
+
+        initialized = true;
     }
 
     @Override
@@ -510,6 +514,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         return new Pose3d(0.3415501645 + getPosition().in(Meters), -0.00974660326693,
                 0.27139436637091 + (-getPosition().in(Meters) * Math.tan(LINEAR.RACK_ANGLE.in(Radians))),
                 new Rotation3d());
+    }
+
+    public boolean getInitialized() {
+        return initialized;
     }
 
     @Override

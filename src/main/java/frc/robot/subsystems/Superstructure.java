@@ -3,6 +3,9 @@ package frc.robot.subsystems;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -12,6 +15,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 /** The multi-subsystem functions of the robot */
+@LoggedObject
 public class Superstructure extends SubsystemBase {
     private final Drivetrain drivetrain;
     private final Feeder feeder;
@@ -23,8 +27,12 @@ public class Superstructure extends SubsystemBase {
     private final Climber climber;
     private final ShotCalculator shotCalculator;
 
+    @Log
     public final Trigger isReadyToShoot;
+    @Log
     public final Trigger isAllianceHubActive;
+    @Log
+    public final Trigger isInitialized;
 
     /** Initialize the superstructure */
     public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
@@ -101,6 +109,8 @@ public class Superstructure extends SubsystemBase {
                 return true;
             }
         });
+        isInitialized = new Trigger(() -> drivetrain.swerve.getInitialized() && turret.getInitialized()
+                && intake.getInitialized() && shooterHood.getInitialized());
     }
 
     /**
@@ -127,7 +137,7 @@ public class Superstructure extends SubsystemBase {
     public Command intakeCommand() {
         return intake.runRollersCommand()
                 .withName("superstructure.intake");
-    }    
+    }
 
     public Command shootHubWhenReadyCommand() {
         return Commands.sequence(
@@ -135,7 +145,7 @@ public class Superstructure extends SubsystemBase {
                 feedCommand())
                 .deadlineWith(prepareHubScoreInPlaceCommand())
                 .withName("superstructure.shootHubWhenReady");
-    }   
+    }
 
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to

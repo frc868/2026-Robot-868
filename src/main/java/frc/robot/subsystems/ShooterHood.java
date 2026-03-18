@@ -181,6 +181,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     public final Trigger isAtGoal;
 
+    private boolean initialized = RobotBase.isSimulation();
+
     /** Initialize the shooter hood */
     public ShooterHood(PositionTracker positionTracker, Turret turret) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
@@ -256,6 +258,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     @Override
     public void resetPosition() {
         motor.setPosition((POSITION.ZERO.value));
+
+        initialized = true;
     }
 
     @Override
@@ -365,5 +369,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     public Pose3d getComponentPose() {
         return turret.getComponentPose().transformBy(new Transform3d(-0.10936124320449, 0.0, 0.11448387412632,
                 new Rotation3d(Radians.zero(), getPosition().unaryMinus(), Radians.zero())));
+    }
+
+    public boolean getInitialized() {
+        return initialized;
     }
 }

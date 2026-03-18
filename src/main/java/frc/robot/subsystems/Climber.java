@@ -91,6 +91,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
     /** A signal containing the applied voltage of the spool */
     private final StatusSignal<Voltage> voltageSignal;
 
+    private boolean initialized = RobotBase.isSimulation();
+
     /** The position for the climber to target */
     @Log
     private Distance goalPosition = POSITION.ZERO.value;
@@ -128,6 +130,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
     @Override
     public void resetPosition() {
         motor.setPosition(POSITION.ZERO.value.in(Meters) / DRUM_CIRCUMFERENCE.in(Meters));
+
+        initialized = true;
     }
 
     @Override
@@ -188,5 +192,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
 
             goalPosition = getPosition();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("intake.coastMotors");
+    }
+
+    public boolean getInitialized() {
+        return initialized;
     }
 }

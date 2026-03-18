@@ -38,6 +38,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Turret.Constants.POSITION;
 
 /** The rotating turret of the robot */
 @LoggedObject
@@ -156,6 +157,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     public final Trigger isAtGoal;
 
+    private boolean initialized = RobotBase.isSimulation();
+
     /** Initialize the turret */
     public Turret(PositionTracker positionTracker, Drivetrain drivetrain) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
@@ -230,6 +233,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     @Override
     public void resetPosition() {
         motor.setPosition(POSITION.ZERO.value);
+
+        initialized = true;
     }
 
     @Override
@@ -400,5 +405,9 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         return new Pose3d(drivetrain.swerve.getPose()).plus(new Transform3d(
                 getComponentPose().getTranslation(),
                 getComponentPose().getRotation()));
+    }
+
+    public boolean getInitialized() {
+        return initialized;
     }
 }
