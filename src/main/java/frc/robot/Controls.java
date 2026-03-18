@@ -7,7 +7,6 @@ import java.util.Map;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
 
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -36,7 +35,7 @@ public class Controls {
                 () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        turret.setDefaultCommand(turret.moveToPositionCommand(() -> Turret.Constants.POSITION.STOW));
+        turret.setDefaultCommand(turret.trackTargetCommand(() -> shotCalculator.getAdaptiveShootingPose()));
         shooterHood.setDefaultCommand(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
         intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
 
@@ -45,7 +44,7 @@ public class Controls {
         joystick.pinkieButton().onTrue(intake.unbindCommand());
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
+                .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
         joystick.triggerHardPress().whileTrue(
                 superstructure.feedCommand().alongWith(Commands.waitSeconds(2.0).andThen(intake.shuffleCommand())));
 
@@ -55,6 +54,13 @@ public class Controls {
                         () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.INTAKE_FROM_RED_HP
                                 : Constants.FieldConstants.INTAKE_FROM_BLUE_HP)
                         .until(joystick.centerTopHatButton()));
+        // lock to alliance DS line
+        joystick.centerTopHatLeft().whileTrue(drivetrain.lockToLineCommand(
+                () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.RED_DRIVER_STATION_LINE
+                        : Constants.FieldConstants.BLUE_DRIVER_STATION_LINE,
+                () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.RED_DRIVER_STATION_LINE.getRotation()
+                        : Constants.FieldConstants.BLUE_DRIVER_STATION_LINE.getRotation(),
+                () -> -joystick.getX(), () -> -joystick.getY()).until(joystick.centerTopHatButton()));
 
         // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() ->
         // 0.3));

@@ -56,7 +56,7 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
         /** The gear ratio between the motor and the flywheel */
-        public static final double GEAR_RATIO = 12.0 / 1.0;
+        public static final double GEAR_RATIO = 9.0 / 1.0;
 
         /** The current limit of the motors */
         public static final Current CURRENT_LIMIT = Amps.of(40);
@@ -242,10 +242,10 @@ public class Spindex extends SubsystemBase implements BaseFlywheel {
     public Command runCommand() {
         return Commands.sequence(
                 setOverridenSpeedCommand(() -> .5).withTimeout(.5),
-                setOverridenSpeedCommand(() -> 0.6))
+                setOverridenSpeedCommand(() -> 1.0))
                 // spindex.spinAtVelocityCommand(() ->
-                // RotationsPerSecond.of(1.0)).withTimeout(.5).asProxy(),
-                // spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)).asProxy())
+                // RotationsPerSecond.of(1.0)).withTimeout(.5),
+                // spindex.spinAtVelocityCommand(() -> RotationsPerSecond.of(2.0)))
                 .withName("spindex.run");
     }
 

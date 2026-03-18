@@ -334,11 +334,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
 
         driveController.setTolerance(0.05, 0.05);
-
-        // pigeon upside down
-        Pigeon2Configuration pigeonConfig = new Pigeon2Configuration();
-        pigeonConfig.MountPose.withMountPoseRoll(180.0);
-        pigeon.getConfigurator().apply(pigeonConfig);
     }
 
     /** Draw the robot on a Field2d every 20ms */
@@ -545,6 +540,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Override
     public Command resetGyroCommand() {
         return runOnce(() -> {
+            // pigeon upside down
+            Pigeon2Configuration pigeonConfig = new Pigeon2Configuration();
+            pigeonConfig.MountPose.withMountPoseRoll(180.0);
+            pigeon.getConfigurator().apply(pigeonConfig);
+            
             swerve.resetGyro();
         });
     }

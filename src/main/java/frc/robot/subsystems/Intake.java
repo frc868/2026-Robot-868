@@ -65,7 +65,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
                 MAX(EXTENDED.value),
-                SHUFFLE(Inches.of(8.0));
+                SHUFFLE(Inches.of(10.0));
 
                 public final Distance value;
 
@@ -82,7 +82,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(40);
+            public static final Current CURRENT_LIMIT = Amps.of(60);
 
             /** The direction the linear motors should spin with positive voltage */
             public static final InvertedValue LEFT_INVERSION = InvertedValue.Clockwise_Positive;
@@ -354,8 +354,16 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             double currentGoalRotations = Utils
                     .applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
                     / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians));
-            leftLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations));
-            rightLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations));
+
+            if (currentGoalRotations > (getPosition().in(Meters) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)
+                    / Math.cos(LINEAR.RACK_ANGLE.in(Radians)))) {
+                leftLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations));
+                rightLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations).withFeedForward(0.5));
+            } else {
+                leftLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations).withFeedForward(0.5));
+                rightLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations));
+            }
+
         });
     }
 

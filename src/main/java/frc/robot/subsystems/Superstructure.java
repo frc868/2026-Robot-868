@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -25,6 +26,8 @@ public class Superstructure extends SubsystemBase {
 
     public final Trigger isReadyToShoot;
     public final Trigger isAllianceHubActive;
+
+    Timer timer = new Timer();
 
     /** Initialize the superstructure */
     public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
@@ -127,11 +130,11 @@ public class Superstructure extends SubsystemBase {
      */
     public Command prepareShootToArbitraryPoseCommand(Supplier<Pose3d> targetPoseSupplier) {
         return Commands.parallel(
-                turret.trackTargetCommand(targetPoseSupplier).asProxy(),
+                turret.trackTargetCommand(targetPoseSupplier),
                 shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE
-                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))).asProxy(),
+                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))),
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
-                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))).asProxy())
+                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))))
                 .withName("superstructure.prepareShootToArbitraryPose");
     }
 
