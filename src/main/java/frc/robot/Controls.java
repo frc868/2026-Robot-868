@@ -7,6 +7,7 @@ import java.util.Map;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -31,34 +32,42 @@ public class Controls {
             int port, ShotCalculator shotCalculator, Climber climber) {
         CommandVirpilAlphaPrime joystick = new CommandVirpilAlphaPrime(port);
 
-        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
-                () -> -joystick.getTwist()));
+        drivetrain.setDefaultCommand(
+                drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
+                        () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
         turret.setDefaultCommand(turret.trackTargetCommand(() -> shotCalculator.getAdaptiveShootingPose()));
-        shooterHood.setDefaultCommand(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
+        shooterHood.setDefaultCommand(
+                shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
         intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
 
-        intake.isStowed.whileFalse(intake.runRollersCommand());
+        intake.isStowed.whileFalse(intake.runRollersCommand().repeatedly());
         joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
+        joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
+                intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
-        joystick.triggerHardPress().whileTrue(
-                superstructure.feedCommand().alongWith(Commands.waitSeconds(2.0).andThen(intake.shuffleCommand())));
+        joystick.triggerHardPress()
+                .whileTrue(superstructure.feedCommand()
+                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()).finallyDo(
+                                () -> intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))));
 
         // drive to alliance HP
         joystick.centerTopHatRight()
                 .whileTrue(drivetrain.driveToPoseCommand(
-                        () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.INTAKE_FROM_RED_HP
+                        () -> Utils.shouldFlipValueToRed()
+                                ? Constants.FieldConstants.INTAKE_FROM_RED_HP
                                 : Constants.FieldConstants.INTAKE_FROM_BLUE_HP)
                         .until(joystick.centerTopHatButton()));
         // lock to alliance DS line
         joystick.centerTopHatLeft().whileTrue(drivetrain.lockToLineCommand(
                 () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.RED_DRIVER_STATION_LINE
                         : Constants.FieldConstants.BLUE_DRIVER_STATION_LINE,
-                () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.RED_DRIVER_STATION_LINE.getRotation()
+                () -> Utils.shouldFlipValueToRed()
+                        ? Constants.FieldConstants.RED_DRIVER_STATION_LINE.getRotation()
                         : Constants.FieldConstants.BLUE_DRIVER_STATION_LINE.getRotation(),
                 () -> -joystick.getX(), () -> -joystick.getY()).until(joystick.centerTopHatButton()));
 
@@ -78,7 +87,8 @@ public class Controls {
         joystick.centerBottomHatDown().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(180)));
         joystick.centerBottomHatLeft().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
 
-        joystick.stickButton().onTrue(drivetrain.resetGyroCommand());
+        joystick.stickButton().onTrue(drivetrain.resetGyroCommand()
+                .alongWith(Commands.runOnce(() -> drivetrain.swerve.resetPoseEstimator(Pose2d.kZero))));
     }
 
     /**
@@ -97,7 +107,10 @@ public class Controls {
         controller.rightStick()
                 .onTrue(intake.resetPositionCommand().ignoringDisable(true)
                         .alongWith(turret.resetPositionCommand().ignoringDisable(true))
-                        .alongWith(shooterHood.resetPositionCommand()).ignoringDisable(true));
+                        .alongWith(shooterHood.resetPositionCommand()).ignoringDisable(true)
+                        .alongWith(drivetrain.resetGyroCommand())
+                        .alongWith(Commands.runOnce(() -> drivetrain.swerve
+                                .resetPoseEstimator(Pose2d.kZero))));
 
         controller.leftBumper()
                 .onTrue(Commands.runOnce(() -> subsystemSelector = (subsystemSelector - 1 + 4) % 4));

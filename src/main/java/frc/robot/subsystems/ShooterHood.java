@@ -127,9 +127,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         }
     }
 
-    public static TunableDouble shooterHoodTestingAngleDegrees = new TunableDouble(
-            "shooterHoodTestingAngleDegrees",
-            ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
+    // public static TunableDouble shooterHoodTestingAngleDegrees = new TunableDouble(
+    //         "shooterHoodTestingAngleDegrees",
+    //         ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
 
     /** The position for the hood to target */
     @Log
@@ -246,7 +246,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public void periodic() {
-        shooterHoodTestingAngleDegrees.get();
+        // shooterHoodTestingAngleDegrees.get();
     }
 
     @Log

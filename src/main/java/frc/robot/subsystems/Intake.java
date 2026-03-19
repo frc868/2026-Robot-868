@@ -65,7 +65,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
                 MAX(EXTENDED.value),
-                SHUFFLE(Inches.of(10.0));
+                SHUFFLE(Inches.of(6.0));
 
                 public final Distance value;
 
@@ -96,23 +96,23 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44(2);
 
             /** The S gain for the intake extension */
-            public static final double kS = RobotBase.isReal() ? 0.22 : 0.22;
+            public static final double kS = RobotBase.isReal() ? 0.20 : 0.22;
             /** The V gain for the intake extension */
-            public static final double kV = RobotBase.isReal() ? 5.93 : 1.25;
+            public static final double kV = RobotBase.isReal() ? 0.15 : 1.25;
             /** The G gain for the intake extension */
             public static final double kG = RobotBase.isReal() ? 0.03 : 0.05;
             /** The A gain for the intake extension */
             public static final double kA = RobotBase.isReal() ? 0.02 : 0.1;
 
             /** The P gain for the intake extension */
-            public static final double kP = RobotBase.isReal() ? 2.8 : 22.0;
+            public static final double kP = RobotBase.isReal() ? 8.0 : 22.0;
             /** The I gain for the intake extension */
             public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
             /** The D gain for the intake extension */
-            public static final double kD = RobotBase.isReal() ? 0.73 : 0.6;
+            public static final double kD = RobotBase.isReal() ? 0.2 : 0.6;
 
             /** The linear cruise velocity for motion profiling */
-            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(1.65);
+            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(2.5);
             /** The linear acceleration for motion profiling */
             public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(5.0);
             /** The acceptable linear distance from the goal position */
@@ -221,6 +221,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** Whether the intake is stowed */
     @Log
     public final Trigger isStowed;
+    @Log
+    public final Trigger isZeroed;
 
     private boolean initialized = RobotBase.isSimulation();
 
@@ -307,6 +309,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         isStowed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters));
+        isZeroed = new Trigger(
+                () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
     }
 
     /** Update simulation specific stuff */
@@ -362,12 +366,17 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             if (currentGoalRotations > (getPosition().in(Meters) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)
                     / Math.cos(LINEAR.RACK_ANGLE.in(Radians)))) {
                 leftLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations));
-                rightLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations).withFeedForward(0.5));
+                rightLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations)/*
+                                                                                               * .withFeedForward(
+                                                                                               * getSkew() * .5)
+                                                                                               */);
             } else {
-                leftLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations).withFeedForward(0.5));
+                leftLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations)/*
+                                                                                              * .withFeedForward(getSkew
+                                                                                              * () * .5)
+                                                                                              */);
                 rightLinearMotor.setControl(positionRequest.withPosition(currentGoalRotations));
             }
-
         });
     }
 
@@ -470,6 +479,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         return Commands.sequence(
                 holdCurrentPositionCommand().withTimeout(0.5),
                 moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED));
+    }
+
+    public double getSkew() {
+        return positionLeftLinearSignal.getValue().minus(positionRightLinearSignal.getValue()).in(Radians);
     }
 
     /**

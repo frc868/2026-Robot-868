@@ -128,8 +128,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
     }
 
-    public static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM",
-            0.0);
+    // public static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM",
+    //         0.0);
 
     /** The left motor that drives the flywheel */
     @Log
@@ -251,7 +251,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     @Override
     public void periodic() {
-        shooterTestingVelocityRPM.get();
+        // shooterTestingVelocityRPM.get();
     }
 
     @Log
