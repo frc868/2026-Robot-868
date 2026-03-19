@@ -40,10 +40,9 @@ public class Controls {
         turret.setDefaultCommand(turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getAdaptiveShootingPose()));
         shooterHood.setDefaultCommand(
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
-        intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
+        intake.setDefaultCommand(intake.moveToCurrentGoalCommand().alongWith(intake.runRollersCommand()));
 
-        intake.isStowed.whileFalse(intake.runRollersCommand().repeatedly());
-        joystick.blackRightThumbButton().onTrue(intake.toggleExtensionCommand());
+        joystick.blackRightThumbButton().whileTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
         joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
                 intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));

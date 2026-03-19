@@ -77,11 +77,11 @@ public class Autos {
     }
 
     public static AutoRoutine Shoot_Preloads(Drivetrain drivetrain, Superstructure superstructure) {
-        Command command = Commands.sequence(
-                superstructure.prepareHubScoreInPlaceCommand(),
+        Command command = Commands.parallel(
+                superstructure.prepareHubScoreInPlaceCommand().withTimeout(10.0),
                 superstructure.feedCommand().onlyIf(superstructure.isReadyToShoot));
         return new AutoRoutine("Shoot_Preloads", command);
-    }
+    }                                                                                                  
 
     public static AutoRoutine LeftSideTwoCenter(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
