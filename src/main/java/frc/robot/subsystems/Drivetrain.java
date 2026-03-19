@@ -37,6 +37,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Twist2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
@@ -254,6 +255,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
                         DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
                 SWERVE_MODULE_LOCATIONS);
+
+        public static final Time phaseDelay = Seconds.of(0.03);
     }
 
     /** The drive mode of the robot */
@@ -672,5 +675,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
             swerve.driveClosedLoop(new ChassisSpeeds(xSpeed, ySpeed, thetaSpeed), DriveMode.FIELD_ORIENTED);
         })).withName("drivetrain.lockToLine");
+    }
+
+    // yoinked from 6328 mechanical advantage
+    public Pose2d getPoseAdjustedForPhaseDelay() {
+        return swerve.getPose().exp(new Twist2d(
+                swerve.getChassisSpeeds().vxMetersPerSecond * phaseDelay.in(Seconds),
+                swerve.getChassisSpeeds().vyMetersPerSecond * phaseDelay.in(Seconds),
+                swerve.getChassisSpeeds().omegaRadiansPerSecond * phaseDelay.in(Seconds)));
     }
 }

@@ -37,7 +37,7 @@ public class Controls {
                         () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        turret.setDefaultCommand(turret.trackTargetCommand(() -> shotCalculator.getAdaptiveShootingPose()));
+        turret.setDefaultCommand(turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getAdaptiveShootingPose()));
         shooterHood.setDefaultCommand(
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
         intake.setDefaultCommand(intake.moveToCurrentGoalCommand());
@@ -49,7 +49,7 @@ public class Controls {
                 intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
+                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress()
                 .whileTrue(superstructure.feedCommand()
                         .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()).finallyDo(

@@ -31,12 +31,15 @@ public class ShotCalculator extends SubsystemBase {
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Seconds.of(Utils.interpolate(a.in(Seconds), b.in(Seconds), t)));
         static {
-            // lifted from 6328 Mechanical Advantage
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Meters.of(5.68), Seconds.of(1.16));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Meters.of(4.55), Seconds.of(1.12));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Meters.of(3.15), Seconds.of(1.11));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Meters.of(1.88), Seconds.of(1.09));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Meters.of(1.38), Seconds.of(0.90));
+            // tested
+            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(6.2), Seconds.of(0.968));
+            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(7.9), Seconds.of(1.134));
+            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(9.6), Seconds.of(1.15));
+            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(11.3), Seconds.of(1.174));
+            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(13.1), Seconds.of(1.19));
+            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(15.0), Seconds.of(1.226));
+            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(17.0), Seconds.of(1.336));
+            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(18.3), Seconds.of(1.392));
         }
     }
 
@@ -59,7 +62,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     public Pose3d getEffectiveTargetPose(Pose3d targetPose) {
         return ShootOnTheFlyCalculator
-                .solveShootOnTheFly(turret.getAbsolutePose(), targetPose,
+                .solveShootOnTheFly(turret.getAbsolutePoseOnTheMove(), targetPose,
                         drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
                         shooter.goalVelocity.in(RotationsPerSecond),
                         (distance) -> Constants.DISTANCE_TO_TIME_OF_FLIGHT.get(Meters.of(distance)).in(Seconds),
@@ -81,8 +84,8 @@ public class ShotCalculator extends SubsystemBase {
      * @return the distance
      */
     public Distance getXYDistanceToTarget(Pose3d targetPose) {
-        return Meters.of(Math.hypot(turret.getAbsolutePose().minus(targetPose).getX(),
-                turret.getAbsolutePose().minus(targetPose).getY()));
+        return Meters.of(Math.hypot(turret.getAbsolutePoseInPlace().minus(targetPose).getX(),
+                turret.getAbsolutePoseInPlace().minus(targetPose).getY()));
     }
 
     /**

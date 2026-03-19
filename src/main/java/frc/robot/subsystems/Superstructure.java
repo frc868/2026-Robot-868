@@ -156,7 +156,7 @@ public class Superstructure extends SubsystemBase {
      */
     public Command prepareShootToArbitraryPoseCommand(Supplier<Pose3d> targetPoseSupplier) {
         return Commands.parallel(
-                turret.trackTargetCommand(targetPoseSupplier),
+                turret.trackTargetOnTheMoveCommand(targetPoseSupplier),
                 shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE
                         .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))),
                 shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED

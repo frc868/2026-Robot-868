@@ -335,9 +335,29 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      * @param targetPoseSupplier the pose to target
      * @return the command
      */
-    public Command trackTargetCommand(Supplier<Pose3d> targetPoseSupplier) {
+    public Command trackTargetInPlaceCommand(Supplier<Pose3d> targetPoseSupplier) {
         return Commands.run(() -> {
-            Translation2d absoluteTurretPose = getAbsolutePose().getTranslation().toTranslation2d();
+            Translation2d absoluteTurretPose = getAbsolutePoseInPlace().getTranslation().toTranslation2d();
+            Translation2d targetPose = targetPoseSupplier.get().getTranslation().toTranslation2d();
+
+            Rotation2d targetDirection = targetPose.minus(absoluteTurretPose).getAngle();
+
+            // get back to robot-relative rotation
+            Rotation2d turretTarget = targetDirection.minus(drivetrain.swerve.getRotation());
+
+            goalPosition = wrapRotation(getPosition(), turretTarget.getMeasure());
+        }).alongWith(moveToCurrentGoalCommand());
+    }
+
+    /**
+     * Creates a command that makes the turret target a given pose on the field.
+     * 
+     * @param targetPoseSupplier the pose to target
+     * @return the command
+     */
+    public Command trackTargetOnTheMoveCommand(Supplier<Pose3d> targetPoseSupplier) {
+        return Commands.run(() -> {
+            Translation2d absoluteTurretPose = getAbsolutePoseOnTheMove().getTranslation().toTranslation2d();
             Translation2d targetPose = targetPoseSupplier.get().getTranslation().toTranslation2d();
 
             Rotation2d targetDirection = targetPose.minus(absoluteTurretPose).getAngle();
@@ -399,8 +419,21 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      * @return the pose of the turret
      */
     @Log
-    public Pose3d getAbsolutePose() {
+    public Pose3d getAbsolutePoseInPlace() {
         return new Pose3d(drivetrain.swerve.getPose()).plus(new Transform3d(
+                getComponentPose().getTranslation(),
+                getComponentPose().getRotation()));
+    }
+
+    /**
+     * Get the absolute pose of the turret on the field (drivetrain pose + turret
+     * pose)
+     * 
+     * @return the pose of the turret
+     */
+    @Log
+    public Pose3d getAbsolutePoseOnTheMove() {
+        return new Pose3d(drivetrain.getPoseAdjustedForPhaseDelay()).plus(new Transform3d(
                 getComponentPose().getTranslation(),
                 getComponentPose().getRotation()));
     }
