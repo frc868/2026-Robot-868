@@ -5,7 +5,6 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Rotations;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
 
 import org.json.simple.parser.ParseException;
@@ -384,6 +383,72 @@ public class Autos {
                 drivetrain.followPathCommand(toTrench));
 
         return new AutoRoutine("Depot", command, List.of(toDepot1, toDepot2, toShoot, toTrench), startingPose);
+    }
+
+    public static AutoRoutine Depot_NeutralPass(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+            throws IOException, ParseException {
+        PathPlannerPath toDepot1 = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 0);
+        PathPlannerPath toDepot2 = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 1);
+        PathPlannerPath toShoot = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 2);
+        PathPlannerPath toPass = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 3);
+
+        Pose2d startingPose = toDepot1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                Commands.parallel(
+                        drivetrain.followPathCommand(toDepot1),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                drivetrain.followPathCommand(toDepot2),
+                Commands.parallel(
+                        drivetrain.followPathCommand(toShoot),
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.5),
+                                superstructure.feedCommand()))
+                        .withTimeout(6.0),
+                drivetrain.followPathCommand(toPass),
+                Commands.parallel(
+                        superstructure.preparePassingInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.0),
+                                superstructure.feedCommand()))
+                        .withTimeout(12.0));
+
+        return new AutoRoutine("Depot_NeutralPass", command, List.of(toDepot1, toDepot2, toShoot, toPass),
+                startingPose);
+    }
+
+    public static AutoRoutine Depot_Neutral_BumpShoot(Drivetrain drivetrain, Superstructure superstructure,
+            Intake intake) throws IOException, ParseException {
+        PathPlannerPath toDepot1 = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 0);
+        PathPlannerPath toDepot2 = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 1);
+        PathPlannerPath toShoot = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 2);
+        PathPlannerPath toNeutralAndShoot = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 3);
+
+        Pose2d startingPose = toDepot1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                Commands.parallel(
+                        drivetrain.followPathCommand(toDepot1),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                drivetrain.followPathCommand(toDepot2),
+                Commands.parallel(
+                        drivetrain.followPathCommand(toShoot),
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.5),
+                                superstructure.feedCommand()))
+                        .withTimeout(4.0),
+                drivetrain.followPathCommand(toNeutralAndShoot),
+                Commands.parallel(
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.0),
+                                superstructure.feedCommand()))
+                        .withTimeout(8.0));
+
+        return new AutoRoutine("Depot_Neutral_BumpShoot", command,
+                List.of(toDepot1, toDepot2, toShoot, toNeutralAndShoot), startingPose);
     }
 
 }

@@ -56,7 +56,7 @@ public class RobotContainer {
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret, shooter);
     @Log(groups = "subsystems")
     Superstructure superstructure = new Superstructure(climber, drivetrain, feeder, intake, shooter, shooterHood,
-            spindex,turret, shotCalculator);
+            spindex, turret, shotCalculator);
     @Log
     HoundBrian houndbrian = new HoundBrian(climber, drivetrain, intake, turret, shooterHood, shooter, spindex);
     @Log
@@ -69,11 +69,11 @@ public class RobotContainer {
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
-        SignalLogger.enableAutoLogging(false); // REENABLE
         if (RobotBase.isReal()) {
-            DataLogManager.logNetworkTables(false); // REENABLE
-            // DriverStation.startDataLog(DataLogManager.getLog());
-            // DataLogManager.start();
+            SignalLogger.enableAutoLogging(true);
+            DataLogManager.logNetworkTables(true);
+            DriverStation.startDataLog(DataLogManager.getLog());
+            DataLogManager.start();
         }
 
         vision.setSimPoseSupplier(drivetrain.swerve::getSimPose);
@@ -90,8 +90,9 @@ public class RobotContainer {
     private void configureBindings() {
         Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure, turret,
                 Constants.Controls.VIRPIL_DRIVER_PORT, shotCalculator, climber);
-        // Controls.configureManualControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,
-        //         turret, Constants.Controls.XBOX_MANUAL_PORT);
+        // Controls.configureManualControls(drivetrain, feeder, intake, shooter,
+        // shooterHood, spindex, superstructure,
+        // turret, Constants.Controls.XBOX_MANUAL_PORT);
         Controls.configureTestingControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,
                 turret, Constants.Controls.XBOX_TESTING_PORT);
     }
@@ -101,13 +102,16 @@ public class RobotContainer {
             AutoManager.getInstance().addRoutine(Autos.LeftSideTwoTrench(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));
             AutoManager.getInstance().addRoutine(Autos.Depot(drivetrain, superstructure, intake));
+            AutoManager.getInstance().addRoutine(Autos.Depot_NeutralPass(drivetrain, superstructure, intake));
+            AutoManager.getInstance().addRoutine(Autos.Depot_Neutral_BumpShoot(drivetrain, superstructure, intake));
             // AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
             AutoManager.getInstance().addRoutine(Autos.LeftSideTwoCenter(drivetrain, superstructure, intake));
             // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
             // AutoManager.getInstance().addRoutine(Autos.HPS_Dub_Swipe(drivetrain,
             // superstructure, intake, shooterHood));
             // AutoManager.getInstance()
-            //         .addRoutine(Autos.Depot_Dub_Swipe(drivetrain, superstructure, intake, shooterHood));
+            // .addRoutine(Autos.Depot_Dub_Swipe(drivetrain, superstructure, intake,
+            // shooterHood));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }
