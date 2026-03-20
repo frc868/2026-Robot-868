@@ -7,9 +7,11 @@ import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -115,8 +117,19 @@ public class Superstructure extends SubsystemBase {
         });
         isInitialized = new Trigger(() -> drivetrain.swerve.getInitialized() && turret.getInitialized()
                 && intake.getInitialized() && shooterHood.getInitialized());
-        isPassing = new Trigger(() -> true); // TODO make intake not shuffle when passing
+        isPassing = new Trigger(() -> {
+            if (Utils.shouldFlipValueToRed()) {
+                return shotCalculator.getAdaptiveShootingPose().getX() > Constants.FieldConstants.RED_HUB_POSE.getX();
+            } else {
+                return shotCalculator.getAdaptiveShootingPose().getX() < Constants.FieldConstants.BLUE_HUB_POSE.getX();
+            }
+        });
     }
+
+    // @Override
+    // public void periodic() {
+    //     DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    // }
 
     /**
      * Creates a command that waits to run the spindexer until the feeder has spun

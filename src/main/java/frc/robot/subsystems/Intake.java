@@ -468,7 +468,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE),
                 moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED))
                 .finallyDo(() -> moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED))
-                .withName("superstructure.stowIntakeCommand");
+                .withName("intake.shuffle");
     }
 
     /**

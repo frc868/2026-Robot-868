@@ -52,9 +52,9 @@ public class Controls {
                 .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
         joystick.triggerHardPress()
                 .whileTrue(superstructure.feedCommand()
-                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand())));
-        // TODO put intake shuffle in superstructure.feedCommand()
-        // TODO intake must extend after shooting
+                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()))
+                        .onlyIf(superstructure.isPassing.negate()))
+                .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 
         // drive to alliance HP
         joystick.centerTopHatRight()
@@ -153,10 +153,8 @@ public class Controls {
     }
 
     /** Controls on an Xbox controller used only for testing */
-    public static void configureTestingControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
-            Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret,
-            int port) {
+    public static void configureTestingControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
+            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port) {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.b().onTrue(intake.resetPositionCommand().ignoringDisable(true)

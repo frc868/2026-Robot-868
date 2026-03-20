@@ -5,6 +5,7 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Rotations;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 
 import org.json.simple.parser.ParseException;
@@ -33,9 +34,11 @@ public class Autos {
                 drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0.5).alongWith(
                         Commands.waitSeconds(1).andThen(
                                 Commands.runOnce(() -> {
-                                    initialGyroRotation.value = drivetrain.swerve.getRawYaw().in(Radians);
+                                    initialGyroRotation.value = drivetrain.swerve
+                                            .getRawYaw().in(Radians);
                                     initialWheelPosition.value = Rotations
-                                            .of(drivetrain.swerve.getModulePositions()[0].distanceMeters
+                                            .of(drivetrain.swerve
+                                                    .getModulePositions()[0].distanceMeters
                                                     / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
                                                             .in(Meters))
                                             .in(Radians);
@@ -48,14 +51,17 @@ public class Autos {
                     System.out.println("######## Wheel Characterization Results ########");
                     System.out.println("################################################");
 
-                    double gyroDelta = drivetrain.swerve.getRawYaw().in(Radians) - initialGyroRotation.value;
+                    double gyroDelta = drivetrain.swerve.getRawYaw().in(Radians)
+                            - initialGyroRotation.value;
                     double wheelPositionDelta = Math.abs(Rotations
                             .of(drivetrain.swerve.getModulePositions()[0].distanceMeters
-                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters))
+                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
+                                            .in(Meters))
                             .in(Radians)
                             - initialWheelPosition.value);
 
-                    double wheelRadius = (gyroDelta * Drivetrain.Constants.DRIVE_BASE_RADIUS.in(Meters))
+                    double wheelRadius = (gyroDelta
+                            * Drivetrain.Constants.DRIVE_BASE_RADIUS.in(Meters))
                             / wheelPositionDelta;
 
                     System.out.println("Gyro Delta (rad): " + gyroDelta);
@@ -92,7 +98,8 @@ public class Autos {
         PathPlannerPath score1Center2 = PathPlannerPath.fromChoreoTrajectory("LeftSideThreeCenter", 2);
 
         Pose2d startingPose = startToCenter1.getStartingHolonomicPose()
-                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+                .orElseThrow(() -> new IllegalStateException(
+                        "Segment 0 has no starting holonomic pose"));
 
         Command command = new SequentialCommandGroup(
                 superstructure.deployIntakeCommand().withTimeout(0.3),
@@ -113,7 +120,8 @@ public class Autos {
 
                 superstructure.shootHubWhenReadyCommand()
 
-                        .alongWith(Commands.waitSeconds(1.2).andThen(intake.shuffleCommand())).withTimeout(4),
+                        .alongWith(Commands.waitSeconds(1.2).andThen(intake.shuffleCommand()))
+                        .withTimeout(4),
 
                 Commands.deadline(
                         drivetrain.followPathCommand(score1Center2),
@@ -124,7 +132,8 @@ public class Autos {
 
                 superstructure.shootHubWhenReadyCommand()
 
-                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand())).withTimeout(5)
+                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()))
+                        .withTimeout(5)
 
         );
 
@@ -136,11 +145,15 @@ public class Autos {
     public static AutoRoutine HPS_Dub_Swipe(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShooterHood shooterHood) throws IOException, ParseException {
         PathPlannerPath pathStartToNeutralHPSetup = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 0);
-        PathPlannerPath pathNeutralHPSetupToNeutralHPIntake = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe",
+        PathPlannerPath pathNeutralHPSetupToNeutralHPIntake = PathPlannerPath.fromChoreoTrajectory(
+                "Blue_HPS_2_Swipe",
                 1);
-        PathPlannerPath pathNeutralHPIntakeToShootHPS = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 2);
-        PathPlannerPath pathShootHPSToSecondNeutralHPS = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 3);
-        PathPlannerPath pathSecondNeutralHPSToShootHPS = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 4);
+        PathPlannerPath pathNeutralHPIntakeToShootHPS = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe",
+                2);
+        PathPlannerPath pathShootHPSToSecondNeutralHPS = PathPlannerPath
+                .fromChoreoTrajectory("Blue_HPS_2_Swipe", 3);
+        PathPlannerPath pathSecondNeutralHPSToShootHPS = PathPlannerPath
+                .fromChoreoTrajectory("Blue_HPS_2_Swipe", 4);
         PathPlannerPath pathShootHPSToHPSPos = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 5);
         PathPlannerPath pathHPSPosToHPNewClimb = PathPlannerPath.fromChoreoTrajectory("Blue_HPS_2_Swipe", 6);
         Pose2d startingPose = pathStartToNeutralHPSetup.getStartingHolonomicPose().get();
@@ -151,13 +164,16 @@ public class Autos {
                 drivetrain.followPathCommand(pathStartToNeutralHPSetup)
                         .alongWith(
                                 Commands.waitSeconds(0.4).andThen(
-                                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                                        intake.moveToPositionCommand(
+                                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
                                 // Intakes balls from center
-                                drivetrain.followPathCommand(pathNeutralHPSetupToNeutralHPIntake)),
+                                drivetrain.followPathCommand(
+                                        pathNeutralHPSetupToNeutralHPIntake)),
                 // Goes back under trench on HP side and shoots intaken balls
                 drivetrain.followPathCommand(pathNeutralHPIntakeToShootHPS),
                 superstructure.prepareHubScoreInPlaceCommand()
-                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand()
+                                .alongWith(superstructure.feedCommand()))
                         .withTimeout(3),
                 // Stows hood and goes back to intake more balls from center
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW)
@@ -165,46 +181,61 @@ public class Autos {
                 // Drives back to shooting position and shoots intaken balls
                 drivetrain.followPathCommand(pathSecondNeutralHPSToShootHPS),
                 superstructure.prepareHubScoreInPlaceCommand()
-                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand()
+                                .alongWith(superstructure.feedCommand()))
                         .withTimeout(3),
                 // Drives to hp station shooting position and shoots intaken balls from hp
                 drivetrain.followPathCommand(pathShootHPSToHPSPos),
                 superstructure.prepareHubScoreInPlaceCommand()
-                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand()
+                                .alongWith(superstructure.feedCommand()))
                         .withTimeout(2),
                 // Slowly moves intake in while shooting balls at the hp station
                 superstructure.prepareHubScoreInPlaceCommand()
-                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand())
-                                .alongWith(intake.shuffleCommand().withTimeout(3.0).andThen(
-                                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW))))
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand()
+                                .alongWith(superstructure.feedCommand())
+                                .alongWith(intake.shuffleCommand().withTimeout(3.0)
+                                        .andThen(
+                                                intake.moveToPositionCommand(
+                                                        () -> Intake.Constants.LINEAR.POSITION.STOW))))
                         .withTimeout(5),
                 // Moves to HP climbing position
-                Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathHPSPosToHPNewClimb)));
+                Commands.waitSeconds(0.2)
+                        .andThen(drivetrain.followPathCommand(pathHPSPosToHPNewClimb)));
 
         return new AutoRoutine("HPS_Dub_Swipe", command,
-                List.of(pathStartToNeutralHPSetup, pathNeutralHPSetupToNeutralHPIntake, pathNeutralHPIntakeToShootHPS,
-                        pathShootHPSToSecondNeutralHPS, pathSecondNeutralHPSToShootHPS, pathShootHPSToHPSPos,
+                List.of(pathStartToNeutralHPSetup, pathNeutralHPSetupToNeutralHPIntake,
+                        pathNeutralHPIntakeToShootHPS,
+                        pathShootHPSToSecondNeutralHPS, pathSecondNeutralHPSToShootHPS,
+                        pathShootHPSToHPSPos,
                         pathHPSPosToHPNewClimb),
                 startingPose);
     }
 
     public static AutoRoutine Depot_Dub_Swipe(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShooterHood shooterHood) throws IOException, ParseException {
-        PathPlannerPath pathStartToNeutralDepotSetup = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 0);
+        PathPlannerPath pathStartToNeutralDepotSetup = PathPlannerPath
+                .fromChoreoTrajectory("Blue_Depot_2_Swipe", 0);
         PathPlannerPath pathNeutralDepotSetupToNeutralDepotIntake = PathPlannerPath.fromChoreoTrajectory(
                 "Blue_Depot_2_Swipe",
                 1);
-        PathPlannerPath pathNeutralDepotIntakeToTrenchPrep = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe",
+        PathPlannerPath pathNeutralDepotIntakeToTrenchPrep = PathPlannerPath.fromChoreoTrajectory(
+                "Blue_Depot_2_Swipe",
                 2);
-        PathPlannerPath pathTrenchPrepToShootDepot = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 3);
-        PathPlannerPath pathShootDepotToDepotStartPos = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 4);
-        PathPlannerPath pathDepotStartPosToDepotEndPos = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 5);
+        PathPlannerPath pathTrenchPrepToShootDepot = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe",
+                3);
+        PathPlannerPath pathShootDepotToDepotStartPos = PathPlannerPath
+                .fromChoreoTrajectory("Blue_Depot_2_Swipe", 4);
+        PathPlannerPath pathDepotStartPosToDepotEndPos = PathPlannerPath
+                .fromChoreoTrajectory("Blue_Depot_2_Swipe", 5);
         PathPlannerPath pathDepotEndPosToStart = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe", 6);
-        PathPlannerPath pathStartToDepotSecondNeutralSetup = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe",
+        PathPlannerPath pathStartToDepotSecondNeutralSetup = PathPlannerPath.fromChoreoTrajectory(
+                "Blue_Depot_2_Swipe",
                 7);
         PathPlannerPath pathSecondNeutralSetupToSecondNeutralIntake = PathPlannerPath
                 .fromChoreoTrajectory("Blue_Depot_2_Swipe", 8);
-        PathPlannerPath pathSecondNeutralIntakeToTrenchPrep = PathPlannerPath.fromChoreoTrajectory("Blue_Depot_2_Swipe",
+        PathPlannerPath pathSecondNeutralIntakeToTrenchPrep = PathPlannerPath.fromChoreoTrajectory(
+                "Blue_Depot_2_Swipe",
                 9);
         PathPlannerPath pathTrenchPrepToShootDepot2 = PathPlannerPath
                 .fromChoreoTrajectory("Blue_Depot_2_Swipe", 10);
@@ -217,7 +248,8 @@ public class Autos {
                 drivetrain.followPathCommand(pathStartToNeutralDepotSetup)
                         .alongWith(
                                 Commands.waitSeconds(0.8).andThen(
-                                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
+                                        intake.moveToPositionCommand(
+                                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED)
                                                 .withTimeout(1.0))),
                 // Intakes balls from center
                 drivetrain.followPathCommand(pathNeutralDepotSetupToNeutralDepotIntake),
@@ -225,21 +257,26 @@ public class Autos {
                 drivetrain.followPathCommand(pathNeutralDepotIntakeToTrenchPrep),
                 drivetrain.followPathCommand(pathTrenchPrepToShootDepot),
                 superstructure.prepareHubScoreInPlaceCommand()
-                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand()))
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand()
+                                .alongWith(superstructure.feedCommand()))
                         .withTimeout(3),
                 // Goes to depot to grab more balls and shoots them
                 drivetrain.followPathCommand(pathShootDepotToDepotStartPos),
-                Commands.waitSeconds(0.2).andThen(drivetrain.followPathCommand(pathDepotStartPosToDepotEndPos)),
+                Commands.waitSeconds(0.2)
+                        .andThen(drivetrain.followPathCommand(pathDepotStartPosToDepotEndPos)),
                 superstructure.prepareHubScoreInPlaceCommand()
-                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand(),
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(
+                                superstructure.feedCommand(),
                                 intake.shuffleCommand().withTimeout(3.0).andThen(
-                                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW))))
+                                        intake.moveToPositionCommand(
+                                                () -> Intake.Constants.LINEAR.POSITION.STOW))))
                         .withTimeout(5),
                 // Drives to neutral zone and intake more balls
                 drivetrain.followPathCommand(pathDepotEndPosToStart),
                 drivetrain.followPathCommand(pathStartToDepotSecondNeutralSetup)
                         .alongWith(Commands.waitSeconds(0.4).andThen(
-                                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
+                                intake.moveToPositionCommand(
+                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED)
                                         .withTimeout(1.0))),
                 // Drives back to neutral and intakes balls, then brings them back under trench
                 // to shoot
@@ -248,17 +285,21 @@ public class Autos {
                 drivetrain.followPathCommand(pathTrenchPrepToShootDepot2),
                 // Slowly moves intake in while shooting balls
                 superstructure.prepareHubScoreInPlaceCommand()
-                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(superstructure.feedCommand(),
+                        .andThen(superstructure.prepareHubScoreInPlaceCommand().alongWith(
+                                superstructure.feedCommand(),
                                 intake.shuffleCommand().withTimeout(3.0).andThen(
-                                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW))))
+                                        intake.moveToPositionCommand(
+                                                () -> Intake.Constants.LINEAR.POSITION.STOW))))
                         .withTimeout(5));
 
         return new AutoRoutine("Depot_Dub_Swipe", command,
                 List.of(pathStartToNeutralDepotSetup, pathNeutralDepotSetupToNeutralDepotIntake,
                         pathNeutralDepotIntakeToTrenchPrep,
-                        pathTrenchPrepToShootDepot, pathShootDepotToDepotStartPos, pathDepotStartPosToDepotEndPos,
+                        pathTrenchPrepToShootDepot, pathShootDepotToDepotStartPos,
+                        pathDepotStartPosToDepotEndPos,
                         pathDepotEndPosToStart,
-                        pathStartToDepotSecondNeutralSetup, pathSecondNeutralSetupToSecondNeutralIntake,
+                        pathStartToDepotSecondNeutralSetup,
+                        pathSecondNeutralSetupToSecondNeutralIntake,
                         pathSecondNeutralIntakeToTrenchPrep, pathTrenchPrepToShootDepot2),
                 startingPose);
     }
@@ -273,7 +314,8 @@ public class Autos {
 
         Pose2d startingPose = split1.getStartingHolonomicPose()
 
-                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+                .orElseThrow(() -> new IllegalStateException(
+                        "Segment 0 has no starting holonomic pose"));
 
         Command command = new SequentialCommandGroup(
 
@@ -316,6 +358,32 @@ public class Autos {
         );
 
         return new AutoRoutine("LeftSideTwoTrench", command, List.of(split1, split2), startingPose);
-
     }
+
+    public static AutoRoutine Depot(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+            throws IOException, ParseException {
+        PathPlannerPath toDepot1 = PathPlannerPath.fromChoreoTrajectory("Depot", 0);
+        PathPlannerPath toDepot2 = PathPlannerPath.fromChoreoTrajectory("Depot", 1);
+        PathPlannerPath toShoot = PathPlannerPath.fromChoreoTrajectory("Depot", 2);
+        PathPlannerPath toTrench = PathPlannerPath.fromChoreoTrajectory("Depot", 3);
+
+        Pose2d startingPose = toDepot1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                Commands.parallel(
+                        drivetrain.followPathCommand(toDepot1),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                drivetrain.followPathCommand(toDepot2),
+                Commands.parallel(
+                        drivetrain.followPathCommand(toShoot),
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.5),
+                                superstructure.feedCommand()))
+                        .withTimeout(8.0),
+                drivetrain.followPathCommand(toTrench));
+
+        return new AutoRoutine("Depot", command, List.of(toDepot1, toDepot2, toShoot, toTrench), startingPose);
+    }
+
 }

@@ -100,6 +100,7 @@ public class RobotContainer {
         try {
             AutoManager.getInstance().addRoutine(Autos.LeftSideTwoTrench(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));
+            AutoManager.getInstance().addRoutine(Autos.Depot(drivetrain, superstructure, intake));
             // AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
             AutoManager.getInstance().addRoutine(Autos.LeftSideTwoCenter(drivetrain, superstructure, intake));
             // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));

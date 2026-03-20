@@ -134,8 +134,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getAdaptiveShootingPose() {
-        if (drivetrain.swerve.getPose().getX() > FieldConstants.BLUE_HUB_POSE.getX()
-                && drivetrain.swerve.getPose().getX() < FieldConstants.RED_HUB_POSE.getX()) {
+        if (Utils.shouldFlipValueToRed() ? drivetrain.swerve.getPose().getX() < FieldConstants.RED_HUB_POSE.getX() : drivetrain.swerve.getPose().getX() > FieldConstants.BLUE_HUB_POSE.getX()) {
             return getNearestAlliancePassingPose();
         } else {
             return getAllianceHubPose();
