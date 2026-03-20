@@ -99,19 +99,20 @@ public class RobotContainer {
 
     public void configureAuto() {
         try {
-            AutoManager.getInstance().addRoutine(Autos.LeftSideTwoTrench(drivetrain, superstructure, intake));
+            // AutoManager.getInstance().addRoutine(Autos.LeftSideTwoTrench(drivetrain,
+            // superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));
             AutoManager.getInstance().addRoutine(Autos.Depot(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Depot_NeutralPass(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Depot_Neutral_BumpShoot(drivetrain, superstructure, intake));
             // AutoManager.getInstance().addRoutine(Autos.Blue_MID_Depot_HPS_Auto_IN(drivetrain));
-            AutoManager.getInstance().addRoutine(Autos.LeftSideTwoCenter(drivetrain, superstructure, intake));
+            AutoManager.getInstance().addRoutine(Autos.LeftSide(drivetrain, superstructure, intake));
+            AutoManager.getInstance().addRoutine(Autos.RightSide(drivetrain, superstructure, intake));
             // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
             // AutoManager.getInstance().addRoutine(Autos.HPS_Dub_Swipe(drivetrain,
             // superstructure, intake, shooterHood));
-            // AutoManager.getInstance()
-            // .addRoutine(Autos.Depot_Dub_Swipe(drivetrain, superstructure, intake,
-            // shooterHood));
+            // AutoManager.getInstance().addRoutine(Autos.Depot_Dub_Swipe(drivetrain,
+            // superstructure, intake, shooterHood));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }

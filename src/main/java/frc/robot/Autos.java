@@ -23,6 +23,75 @@ import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.Superstructure;
 
 public class Autos {
+    public static AutoRoutine LeftSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+        throws IOException, ParseException {
+            PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 0);
+            PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 1);
+            PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("LeftScorePosition", 0);
+
+            Pose2d startingPose = split1.getStartingHolonomicPose()
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+
+                Command repeatingShuffle = new SequentialCommandGroup(
+                        Commands.waitSeconds(0.6),
+                        intake.shuffleCommand().withTimeout(0.3)
+                ).repeatedly();
+
+                Command command = new SequentialCommandGroup(
+                        superstructure.deployIntakeCommand().withTimeout(0.3),
+
+                        Commands.deadline(
+                                drivetrain.followPathCommand(split1),
+                                superstructure.intakeCommand()
+                        ),  
+                        drivetrain.followPathCommand(split2),
+                        drivetrain.followPathCommand(split3),
+                                        
+                        Commands.waitSeconds(1.),
+                        superstructure.shootHubWhenReadyCommand()
+                        .alongWith(repeatingShuffle)
+                        .withTimeout(10)
+                );
+
+        return new AutoRoutine("LeftSide", command, List.of(split1), startingPose);
+    } 
+
+    public static AutoRoutine RightSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+        throws IOException, ParseException {
+            PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 0);
+            PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 1);
+            PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("RightScorePosition", 0);
+
+            Pose2d startingPose = split1.getStartingHolonomicPose()
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+
+                Command repeatingShuffle = new SequentialCommandGroup(
+                        Commands.waitSeconds(0.6),
+                        intake.shuffleCommand().withTimeout(0.3)
+                ).repeatedly();
+
+                Command command = new SequentialCommandGroup(
+                        superstructure.deployIntakeCommand().withTimeout(0.3),
+
+                        Commands.deadline(
+                                drivetrain.followPathCommand(split1),
+                                superstructure.intakeCommand()
+                        ),  
+                        drivetrain.followPathCommand(split2),
+                        drivetrain.followPathCommand(split3),
+                                        
+                        Commands.waitSeconds(1.),
+                        superstructure.shootHubWhenReadyCommand()
+                        .alongWith(repeatingShuffle)
+                        .withTimeout(10)
+                );
+
+        return new AutoRoutine("RightSide", command, List.of(split1), startingPose);
+    } 
+
+
+
+
     public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
         // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
         // wheel position delta (radians)
@@ -33,11 +102,9 @@ public class Autos {
                 drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0.5).alongWith(
                         Commands.waitSeconds(1).andThen(
                                 Commands.runOnce(() -> {
-                                    initialGyroRotation.value = drivetrain.swerve
-                                            .getRawYaw().in(Radians);
+                                    initialGyroRotation.value = drivetrain.swerve.getRawYaw().in(Radians);
                                     initialWheelPosition.value = Rotations
-                                            .of(drivetrain.swerve
-                                                    .getModulePositions()[0].distanceMeters
+                                            .of(drivetrain.swerve.getModulePositions()[0].distanceMeters
                                                     / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
                                                             .in(Meters))
                                             .in(Radians);
@@ -50,17 +117,14 @@ public class Autos {
                     System.out.println("######## Wheel Characterization Results ########");
                     System.out.println("################################################");
 
-                    double gyroDelta = drivetrain.swerve.getRawYaw().in(Radians)
-                            - initialGyroRotation.value;
+                    double gyroDelta = drivetrain.swerve.getRawYaw().in(Radians) - initialGyroRotation.value;
                     double wheelPositionDelta = Math.abs(Rotations
                             .of(drivetrain.swerve.getModulePositions()[0].distanceMeters
-                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
-                                            .in(Meters))
+                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters))
                             .in(Radians)
                             - initialWheelPosition.value);
 
-                    double wheelRadius = (gyroDelta
-                            * Drivetrain.Constants.DRIVE_BASE_RADIUS.in(Meters))
+                    double wheelRadius = (gyroDelta * Drivetrain.Constants.DRIVE_BASE_RADIUS.in(Meters))
                             / wheelPositionDelta;
 
                     System.out.println("Gyro Delta (rad): " + gyroDelta);
