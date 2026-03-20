@@ -9,7 +9,6 @@ import java.util.List;
 
 import org.json.simple.parser.ParseException;
 
-import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
 import com.techhounds.houndutil.houndlib.DoubleContainer;
@@ -78,10 +77,12 @@ public class Autos {
 
     public static AutoRoutine Shoot_Preloads(Drivetrain drivetrain, Superstructure superstructure) {
         Command command = Commands.parallel(
-                superstructure.prepareHubScoreInPlaceCommand().withTimeout(10.0),
-                superstructure.feedCommand().onlyIf(superstructure.isReadyToShoot));
+                superstructure.prepareHubScoreInPlaceCommand().withTimeout(8.0),
+                Commands.sequence(
+                        Commands.waitSeconds(1.0),
+                        superstructure.feedCommand().withTimeout(7.0)));
         return new AutoRoutine("Shoot_Preloads", command);
-    }                                                                                                  
+    }
 
     public static AutoRoutine LeftSideTwoCenter(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
@@ -115,7 +116,7 @@ public class Autos {
                         .alongWith(Commands.waitSeconds(1.2).andThen(intake.shuffleCommand())).withTimeout(4),
 
                 Commands.deadline(
-                                drivetrain.followPathCommand(score1Center2),
+                        drivetrain.followPathCommand(score1Center2),
 
                         superstructure.intakeCommand()
 
@@ -260,5 +261,61 @@ public class Autos {
                         pathStartToDepotSecondNeutralSetup, pathSecondNeutralSetupToSecondNeutralIntake,
                         pathSecondNeutralIntakeToTrenchPrep, pathTrenchPrepToShootDepot2),
                 startingPose);
+    }
+
+    public static AutoRoutine LeftSideTwoTrench(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+
+            throws IOException, ParseException {
+
+        PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideTrench", 0);
+
+        PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("LeftSideTrench", 1);
+
+        Pose2d startingPose = split1.getStartingHolonomicPose()
+
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+
+        Command command = new SequentialCommandGroup(
+
+                superstructure.deployIntakeCommand().withTimeout(0.3),
+
+                Commands.deadline(
+
+                        drivetrain.followPathCommand(split1),
+
+                        superstructure.intakeCommand()
+
+                ),
+
+                superstructure.shootHubWhenReadyCommand()
+
+                        .alongWith(Commands.waitSeconds(1.2)
+
+                                .andThen(intake.shuffleCommand()))
+                        .withTimeout(4),
+
+                Commands.deadline(
+
+                        new SequentialCommandGroup(
+
+                                drivetrain.followPathCommand(split2)
+
+                        ),
+
+                        superstructure.intakeCommand()
+
+                ),
+
+                superstructure.shootHubWhenReadyCommand()
+
+                        .alongWith(Commands.waitSeconds(1.5)
+
+                                .andThen(intake.shuffleCommand()))
+                        .withTimeout(5)
+
+        );
+
+        return new AutoRoutine("LeftSideTwoTrench", command, List.of(split1, split2), startingPose);
+
     }
 }

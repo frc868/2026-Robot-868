@@ -28,31 +28,33 @@ public class Controls {
 
     /** The controls on the Virpil the driver will mostly use */
     public static void configureControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret,
-            int port, ShotCalculator shotCalculator, Climber climber) {
+            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port,
+            ShotCalculator shotCalculator, Climber climber) {
         CommandVirpilAlphaPrime joystick = new CommandVirpilAlphaPrime(port);
 
-        drivetrain.setDefaultCommand(
-                drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
-                        () -> -joystick.getTwist()));
+        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
+                () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        turret.setDefaultCommand(turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getAdaptiveShootingPose()));
+        turret.setDefaultCommand(turret.trackTargetInPlaceCommand(() -> shotCalculator.getAdaptiveShootingPose()));
         shooterHood.setDefaultCommand(
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
         intake.setDefaultCommand(intake.moveToCurrentGoalCommand().alongWith(intake.runRollersCommand()));
 
         joystick.blackRightThumbButton().whileTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
-        joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
+        joystick.blackLeftThumbButton().whileTrue(
                 intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
 
+        joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(spindex.setOverridenSpeedCommand(() -> -0.5));
+
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
+                .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
         joystick.triggerHardPress()
                 .whileTrue(superstructure.feedCommand()
-                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()).finallyDo(
-                                () -> intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))));
+                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand())));
+        // TODO put intake shuffle in superstructure.feedCommand()
+        // TODO intake must extend after shooting
 
         // drive to alliance HP
         joystick.centerTopHatRight()
@@ -95,8 +97,7 @@ public class Controls {
      * features stop working
      */
     public static void configureManualControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret,
-            int port) {
+            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port) {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.a().onTrue(intake.toggleExtensionCommand());

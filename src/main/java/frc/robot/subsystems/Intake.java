@@ -149,7 +149,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
             /** The voltage used to index a fuel into the robot */
-            public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
+            public static final Voltage FORWARD_VOLTAGE = Volts.of(11.0);
 
             /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
@@ -466,7 +466,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     public Command shuffleCommand() {
         return Commands.repeatingSequence(
                 moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE),
-                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED)).withName("superstructure.stowIntakeCommand");
+                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED))
+                .finallyDo(() -> moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED))
+                .withName("superstructure.stowIntakeCommand");
     }
 
     /**
@@ -535,9 +537,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command runRollersCommand() {
-        return Commands.startEnd(
-                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
-                () -> leftRollerMotor.stopMotor());
+        return Commands.run(
+                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE))/* , */
+        /* () -> leftRollerMotor.stopMotor() */);
     }
 
     @Override

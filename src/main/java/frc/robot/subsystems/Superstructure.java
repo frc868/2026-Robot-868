@@ -3,6 +3,7 @@ package frc.robot.subsystems;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
@@ -13,6 +14,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.Constants;
 
 /** The multi-subsystem functions of the robot */
 @LoggedObject
@@ -33,6 +35,8 @@ public class Superstructure extends SubsystemBase {
     public final Trigger isAllianceHubActive;
     @Log
     public final Trigger isInitialized;
+    @Log
+    public final Trigger isPassing;
 
     /** Initialize the superstructure */
     public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
@@ -111,6 +115,7 @@ public class Superstructure extends SubsystemBase {
         });
         isInitialized = new Trigger(() -> drivetrain.swerve.getInitialized() && turret.getInitialized()
                 && intake.getInitialized() && shooterHood.getInitialized());
+        isPassing = new Trigger(() -> true); // TODO make intake not shuffle when passing
     }
 
     /**
@@ -121,10 +126,10 @@ public class Superstructure extends SubsystemBase {
      */
     public Command feedCommand() {
         return Commands.parallel(
-                feeder.runRollersCommand().asProxy(),
+                feeder.runRollersCommand(),
                 Commands.sequence(
                         Commands.waitSeconds(0.4),
-                        spindex.runCommand().asProxy()))
+                        spindex.runCommand()))
                 .withName("superstructure.feedCommand");
     }
 
