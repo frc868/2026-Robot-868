@@ -24,73 +24,64 @@ import frc.robot.subsystems.Superstructure;
 
 public class Autos {
     public static AutoRoutine LeftSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
-        throws IOException, ParseException {
-            PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 0);
-            PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 1);
-            PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("LeftScorePosition", 0);
+            throws IOException, ParseException {
+        PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 0);
+        PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 1);
+        PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("LeftScorePosition", 0);
 
-            Pose2d startingPose = split1.getStartingHolonomicPose()
+        Pose2d startingPose = split1.getStartingHolonomicPose()
                 .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
 
-                Command repeatingShuffle = new SequentialCommandGroup(
-                        Commands.waitSeconds(0.6),
-                        intake.shuffleCommand().withTimeout(0.3)
-                ).repeatedly();
+        Command repeatingShuffle = new SequentialCommandGroup(
+                Commands.waitSeconds(0.6),
+                intake.shuffleCommand().withTimeout(0.3)).repeatedly();
 
-                Command command = new SequentialCommandGroup(
-                        superstructure.deployIntakeCommand().withTimeout(0.3),
+        Command command = new SequentialCommandGroup(
+                superstructure.deployIntakeCommand().withTimeout(0.3),
 
-                        Commands.deadline(
-                                drivetrain.followPathCommand(split1),
-                                superstructure.intakeCommand()
-                        ),  
-                        drivetrain.followPathCommand(split2),
-                        drivetrain.followPathCommand(split3),
-                                        
-                        Commands.waitSeconds(1.),
-                        superstructure.shootHubWhenReadyCommand()
+                Commands.deadline(
+                        drivetrain.followPathCommand(split1),
+                        superstructure.intakeCommand()),
+                drivetrain.followPathCommand(split2),
+                drivetrain.followPathCommand(split3),
+
+                Commands.waitSeconds(1.),
+                superstructure.shootHubWhenReadyCommand()
                         .alongWith(repeatingShuffle)
-                        .withTimeout(10)
-                );
+                        .withTimeout(10));
 
         return new AutoRoutine("LeftSide", command, List.of(split1), startingPose);
-    } 
+    }
 
     public static AutoRoutine RightSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
-        throws IOException, ParseException {
-            PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 0);
-            PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 1);
-            PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("RightScorePosition", 0);
+            throws IOException, ParseException {
+        PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 0);
+        PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 1);
+        PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("RightScorePosition", 0);
 
-            Pose2d startingPose = split1.getStartingHolonomicPose()
+        Pose2d startingPose = split1.getStartingHolonomicPose()
                 .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
 
-                Command repeatingShuffle = new SequentialCommandGroup(
-                        Commands.waitSeconds(0.6),
-                        intake.shuffleCommand().withTimeout(0.3)
-                ).repeatedly();
+        Command repeatingShuffle = new SequentialCommandGroup(
+                Commands.waitSeconds(0.6),
+                intake.shuffleCommand().withTimeout(0.3)).repeatedly();
 
-                Command command = new SequentialCommandGroup(
-                        superstructure.deployIntakeCommand().withTimeout(0.3),
+        Command command = new SequentialCommandGroup(
+                superstructure.deployIntakeCommand().withTimeout(0.3),
 
-                        Commands.deadline(
-                                drivetrain.followPathCommand(split1),
-                                superstructure.intakeCommand()
-                        ),  
-                        drivetrain.followPathCommand(split2),
-                        drivetrain.followPathCommand(split3),
-                                        
-                        Commands.waitSeconds(1.),
-                        superstructure.shootHubWhenReadyCommand()
+                Commands.deadline(
+                        drivetrain.followPathCommand(split1),
+                        superstructure.intakeCommand()),
+                drivetrain.followPathCommand(split2),
+                drivetrain.followPathCommand(split3),
+
+                Commands.waitSeconds(1.),
+                superstructure.shootHubWhenReadyCommand()
                         .alongWith(repeatingShuffle)
-                        .withTimeout(10)
-                );
+                        .withTimeout(10));
 
         return new AutoRoutine("RightSide", command, List.of(split1), startingPose);
-    } 
-
-
-
+    }
 
     public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
         // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /

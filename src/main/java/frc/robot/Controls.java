@@ -52,8 +52,8 @@ public class Controls {
                 .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
         joystick.triggerHardPress()
                 .whileTrue(superstructure.feedCommand()
-                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()))
-                        .onlyIf(superstructure.isPassing.negate()))
+                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand())
+                                .onlyIf(superstructure.isPassing.negate())))
                 .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 
         // drive to alliance HP
