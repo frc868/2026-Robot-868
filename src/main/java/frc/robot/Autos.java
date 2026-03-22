@@ -32,10 +32,6 @@ public class Autos {
         Pose2d startingPose = split1.getStartingHolonomicPose()
                 .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
 
-        Command repeatingShuffle = new SequentialCommandGroup(
-                Commands.waitSeconds(0.6),
-                intake.shuffleCommand().withTimeout(0.3)).repeatedly();
-
         Command command = new SequentialCommandGroup(
                 superstructure.deployIntakeCommand().withTimeout(0.3),
 
@@ -47,7 +43,7 @@ public class Autos {
 
                 Commands.waitSeconds(1.),
                 superstructure.shootHubWhenReadyCommand()
-                        .alongWith(repeatingShuffle)
+                        .alongWith(intake.shuffleCommand())
                         .withTimeout(10));
 
         return new AutoRoutine("LeftSide", command, List.of(split1), startingPose);
@@ -62,10 +58,6 @@ public class Autos {
         Pose2d startingPose = split1.getStartingHolonomicPose()
                 .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
 
-        Command repeatingShuffle = new SequentialCommandGroup(
-                Commands.waitSeconds(0.6),
-                intake.shuffleCommand().withTimeout(0.3)).repeatedly();
-
         Command command = new SequentialCommandGroup(
                 superstructure.deployIntakeCommand().withTimeout(0.3),
 
@@ -77,7 +69,7 @@ public class Autos {
 
                 Commands.waitSeconds(1.),
                 superstructure.shootHubWhenReadyCommand()
-                        .alongWith(repeatingShuffle)
+                        .alongWith(intake.shuffleCommand())
                         .withTimeout(10));
 
         return new AutoRoutine("RightSide", command, List.of(split1), startingPose);
