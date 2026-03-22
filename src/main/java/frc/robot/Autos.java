@@ -49,6 +49,37 @@ public class Autos {
         return new AutoRoutine("LeftSide", command, List.of(split1), startingPose);
     }
 
+    public static AutoRoutine LeftSideSlow(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+            throws IOException, ParseException {
+        PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideAutoSlow", 0);
+        PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("LeftSideAutoSlow", 1);
+        PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("LeftScorePositionSlow", 0);
+        PathPlannerPath split4 = PathPlannerPath.fromChoreoTrajectory("LeftScoreMIddleSlow", 0);
+
+        Pose2d startingPose = split1.getStartingHolonomicPose()
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+
+        Command command = new SequentialCommandGroup(
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).withTimeout(0.5),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(split1),
+                        superstructure.intakeCommand()),
+                drivetrain.followPathCommand(split2),
+                drivetrain.followPathCommand(split3),
+
+                Commands.waitSeconds(1.),
+                superstructure.shootHubWhenReadyCommand()
+                        .alongWith(intake.shuffleCommand())
+                        .withTimeout(6),
+                drivetrain.followPathCommand(split4),
+                superstructure.shootHubWhenReadyCommand()
+                        .alongWith(intake.shuffleCommand())
+                        .withTimeout(6));
+
+        return new AutoRoutine("LeftSideSlow", command, List.of(split1, split2, split3, split4), startingPose);
+    }
+
     public static AutoRoutine RightSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
         PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 0);
