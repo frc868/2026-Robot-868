@@ -38,12 +38,10 @@ public class Controls {
                 () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
+        turret.setDefaultCommand(turret.trackTargetInPlaceCommand(() -> shotCalculator.getAdaptiveShootingPose()));
         shooterHood.setDefaultCommand(
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
         intake.setDefaultCommand(intake.moveToCurrentGoalCommand().alongWith(intake.runRollersCommand()));
-        turret.setDefaultCommand(turret.trackTargetInPlaceCommand(() -> shotCalculator.getAdaptiveShootingPose()));
-        
-        superstructure.isPassing.whileTrue(turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getNearestAlliancePassingPose()));
 
         joystick.blackRightThumbButton().whileTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
@@ -52,9 +50,7 @@ public class Controls {
 
         joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(spindex.setOverridenSpeedCommand(() -> -0.5));
 
-        joystick.triggerSoftPress().or(joystick.triggerHardPress()).and(superstructure.isPassing)
-                .whileTrue(superstructure.preparePassingOnTheMoveCommand());
-        joystick.triggerSoftPress().or(joystick.triggerHardPress()).and(superstructure.isPassing.negate())
+        joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
         joystick.triggerHardPress()
                 .whileTrue(superstructure.feedCommand()
