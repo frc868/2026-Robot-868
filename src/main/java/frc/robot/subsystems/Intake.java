@@ -465,8 +465,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command shuffleCommand() {
         return Commands.repeatingSequence(
-                moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE),
-                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED))
+                moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE).withTimeout(1.5),
+                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).withTimeout(1.5))
                 .finallyDo(() -> moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED))
                 .withName("intake.shuffle");
     }
