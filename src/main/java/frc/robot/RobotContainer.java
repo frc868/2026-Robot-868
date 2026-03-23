@@ -18,7 +18,6 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
-import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
@@ -51,14 +50,12 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
     @Log(groups = "subsystems")
-    Climber climber = null;
-    @Log(groups = "subsystems")
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret, shooter);
     @Log(groups = "subsystems")
-    Superstructure superstructure = new Superstructure(climber, drivetrain, feeder, intake, shooter, shooterHood,
+    Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood,
             spindex, turret, shotCalculator);
     @Log
-    HoundBrian houndbrian = new HoundBrian(climber, drivetrain, intake, turret, shooterHood, shooter, spindex);
+    HoundBrian houndbrian = new HoundBrian(drivetrain, intake, turret, shooterHood, shooter, spindex);
     @Log
     MatchTimer matchTimer = new MatchTimer();
 
@@ -89,7 +86,7 @@ public class RobotContainer {
 
     private void configureBindings() {
         Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure, turret,
-                Constants.Controls.VIRPIL_DRIVER_PORT, shotCalculator, climber);
+                Constants.Controls.VIRPIL_DRIVER_PORT, shotCalculator);
         // Controls.configureManualControls(drivetrain, feeder, intake, shooter,
         // shooterHood, spindex, superstructure,
         // turret, Constants.Controls.XBOX_MANUAL_PORT);

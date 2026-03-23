@@ -13,7 +13,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
@@ -31,7 +30,7 @@ public class Controls {
     /** The controls on the Virpil the driver will mostly use */
     public static void configureControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
             ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port,
-            ShotCalculator shotCalculator, Climber climber) {
+            ShotCalculator shotCalculator) {
         CommandVirpilAlphaPrime joystick = new CommandVirpilAlphaPrime(port);
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
@@ -77,11 +76,6 @@ public class Controls {
                         ? Constants.FieldConstants.RED_DRIVER_STATION_LINE.getRotation()
                         : Constants.FieldConstants.BLUE_DRIVER_STATION_LINE.getRotation(),
                 () -> -joystick.getX(), () -> -joystick.getY()).until(joystick.centerTopHatButton()));
-
-        // joystick.topRightHatUp().whileTrue(climber.setOverridenSpeedCommand(() ->
-        // 0.3));
-        // joystick.topRightHatDown().whileTrue(climber.setOverridenSpeedCommand(() ->
-        // -0.3));
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         // .whileTrue(shooter.spinAtVelocityCommand(() ->
