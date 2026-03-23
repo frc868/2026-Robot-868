@@ -104,16 +104,16 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(5.0), RPM.of(2000.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(6.3), RPM.of(2100.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(7.1), RPM.of(2200.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(8.2), RPM.of(2300.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(9.3), RPM.of(2450.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(10.4), RPM.of(2450.0 - 75.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(11.25), RPM.of(2450.0 - 75.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.3), RPM.of(2450.0 - 75.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(13.7), RPM.of(2500.0 - 75.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(14.7), RPM.of(2625.0 - 75.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(5.0), RPM.of(2000.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(6.3), RPM.of(2100.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(7.1), RPM.of(2200.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(8.2), RPM.of(2300.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(9.3), RPM.of(2450.0 - 65.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(10.4), RPM.of(2450.0 - 50.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(11.25), RPM.of(2450.0 - 50.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.3), RPM.of(2450.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(13.7), RPM.of(2500.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(14.7), RPM.of(2625.0 - 50.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(15.8), RPM.of(2725.0 - 25.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(16.75), RPM.of(2800.0 - 25.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(17.45), RPM.of(2800.0 - 50.0));
