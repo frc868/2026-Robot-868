@@ -108,10 +108,10 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(6.3), POSITION.STOW.value);
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(7.1), POSITION.STOW.value);
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(8.2), POSITION.STOW.value);
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(9.3), POSITION.STOW.value);
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(9.3), Degrees.of(20.0));
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(10.4), Degrees.of(25.0));
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(11.25), Degrees.of(28.5));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(12.3), Degrees.of(30.0));
+            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(12.3), Degrees.of(29.0));
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(13.7), Degrees.of(32.5));
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(14.7), Degrees.of(32.5));
             DISTANCE_TO_HOOD_ANGLE.put(Feet.of(15.8), Degrees.of(32.5));

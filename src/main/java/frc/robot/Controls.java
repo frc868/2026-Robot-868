@@ -8,8 +8,10 @@ import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
@@ -52,9 +54,13 @@ public class Controls {
                 .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
         joystick.triggerHardPress()
                 .whileTrue(superstructure.feedCommand()
-                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()))
-                        .onlyIf(superstructure.isPassing.negate()))
+                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand())
+                                .onlyIf(superstructure.isPassing.negate())))
                 .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+
+        // TODO controlled rotate to nearest diagonal
+
+        new Trigger(DriverStation::isTeleopEnabled).onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 
         // drive to alliance HP
         joystick.centerTopHatRight()

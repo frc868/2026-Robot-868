@@ -108,23 +108,23 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(6.3), RPM.of(2100.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(7.1), RPM.of(2200.0));
             DISTANCE_TO_SHOT_SPEED.put(Feet.of(8.2), RPM.of(2300.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(9.3), RPM.of(2450.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(10.4), RPM.of(2450.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(11.25), RPM.of(2450.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.3), RPM.of(2450.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(13.7), RPM.of(2500.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(14.7), RPM.of(2625.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(15.8), RPM.of(2725.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(16.75), RPM.of(2800.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(17.45), RPM.of(2800.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(9.3), RPM.of(2450.0 - 65.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(10.4), RPM.of(2450.0 - 50.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(11.25), RPM.of(2450.0 - 50.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.3), RPM.of(2450.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(13.7), RPM.of(2500.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(14.7), RPM.of(2625.0 - 50.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(15.8), RPM.of(2725.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(16.75), RPM.of(2800.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(17.45), RPM.of(2800.0 - 50.0));
             // Theoretical
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(19.0), RPM.of(2900.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(20.0), RPM.of(2975.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(22.0), RPM.of(3075.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(24.0), RPM.of(3200.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(26.0), RPM.of(3300.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(28.0), RPM.of(3425.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(30.0), RPM.of(3550.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(19.0), RPM.of(2900.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(20.0), RPM.of(2975.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(22.0), RPM.of(3075.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(24.0), RPM.of(3200.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(26.0), RPM.of(3300.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(28.0), RPM.of(3425.0 - 25.0));
+            DISTANCE_TO_SHOT_SPEED.put(Feet.of(30.0), RPM.of(3550.0 - 25.0));
         }
     }
 

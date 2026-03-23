@@ -5,7 +5,6 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Rotations;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
 
 import org.json.simple.parser.ParseException;
@@ -24,6 +23,58 @@ import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.Superstructure;
 
 public class Autos {
+    public static AutoRoutine LeftSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+            throws IOException, ParseException {
+        PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 0);
+        PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 1);
+        PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("LeftScorePosition", 0);
+
+        Pose2d startingPose = split1.getStartingHolonomicPose()
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+
+        Command command = new SequentialCommandGroup(
+                superstructure.deployIntakeCommand().withTimeout(0.3),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(split1),
+                        superstructure.intakeCommand()),
+                drivetrain.followPathCommand(split2),
+                drivetrain.followPathCommand(split3),
+
+                Commands.waitSeconds(1.),
+                superstructure.shootHubWhenReadyCommand()
+                        .alongWith(intake.shuffleCommand())
+                        .withTimeout(10));
+
+        return new AutoRoutine("LeftSide", command, List.of(split1), startingPose);
+    }
+
+    public static AutoRoutine RightSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+            throws IOException, ParseException {
+        PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 0);
+        PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("RightSideAuto", 1);
+        PathPlannerPath split3 = PathPlannerPath.fromChoreoTrajectory("RightScorePosition", 0);
+
+        Pose2d startingPose = split1.getStartingHolonomicPose()
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+
+        Command command = new SequentialCommandGroup(
+                superstructure.deployIntakeCommand().withTimeout(0.3),
+
+                Commands.deadline(
+                        drivetrain.followPathCommand(split1),
+                        superstructure.intakeCommand()),
+                drivetrain.followPathCommand(split2),
+                drivetrain.followPathCommand(split3),
+
+                Commands.waitSeconds(1.),
+                superstructure.shootHubWhenReadyCommand()
+                        .alongWith(intake.shuffleCommand())
+                        .withTimeout(10));
+
+        return new AutoRoutine("RightSide", command, List.of(split1), startingPose);
+    }
+
     public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
         // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
         // wheel position delta (radians)
@@ -34,11 +85,9 @@ public class Autos {
                 drivetrain.teleopDriveCommand(() -> 0, () -> 0, () -> 0.5).alongWith(
                         Commands.waitSeconds(1).andThen(
                                 Commands.runOnce(() -> {
-                                    initialGyroRotation.value = drivetrain.swerve
-                                            .getRawYaw().in(Radians);
+                                    initialGyroRotation.value = drivetrain.swerve.getRawYaw().in(Radians);
                                     initialWheelPosition.value = Rotations
-                                            .of(drivetrain.swerve
-                                                    .getModulePositions()[0].distanceMeters
+                                            .of(drivetrain.swerve.getModulePositions()[0].distanceMeters
                                                     / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
                                                             .in(Meters))
                                             .in(Radians);
@@ -51,17 +100,14 @@ public class Autos {
                     System.out.println("######## Wheel Characterization Results ########");
                     System.out.println("################################################");
 
-                    double gyroDelta = drivetrain.swerve.getRawYaw().in(Radians)
-                            - initialGyroRotation.value;
+                    double gyroDelta = drivetrain.swerve.getRawYaw().in(Radians) - initialGyroRotation.value;
                     double wheelPositionDelta = Math.abs(Rotations
                             .of(drivetrain.swerve.getModulePositions()[0].distanceMeters
-                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE
-                                            .in(Meters))
+                                    / Drivetrain.Constants.SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters))
                             .in(Radians)
                             - initialWheelPosition.value);
 
-                    double wheelRadius = (gyroDelta
-                            * Drivetrain.Constants.DRIVE_BASE_RADIUS.in(Meters))
+                    double wheelRadius = (gyroDelta * Drivetrain.Constants.DRIVE_BASE_RADIUS.in(Meters))
                             / wheelPositionDelta;
 
                     System.out.println("Gyro Delta (rad): " + gyroDelta);
@@ -384,6 +430,72 @@ public class Autos {
                 drivetrain.followPathCommand(toTrench));
 
         return new AutoRoutine("Depot", command, List.of(toDepot1, toDepot2, toShoot, toTrench), startingPose);
+    }
+
+    public static AutoRoutine Depot_NeutralPass(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+            throws IOException, ParseException {
+        PathPlannerPath toDepot1 = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 0);
+        PathPlannerPath toDepot2 = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 1);
+        PathPlannerPath toShoot = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 2);
+        PathPlannerPath toPass = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 3);
+
+        Pose2d startingPose = toDepot1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                Commands.parallel(
+                        drivetrain.followPathCommand(toDepot1),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                drivetrain.followPathCommand(toDepot2),
+                Commands.parallel(
+                        drivetrain.followPathCommand(toShoot),
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.5),
+                                superstructure.feedCommand()))
+                        .withTimeout(6.0),
+                drivetrain.followPathCommand(toPass),
+                Commands.parallel(
+                        superstructure.preparePassingInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.0),
+                                superstructure.feedCommand()))
+                        .withTimeout(12.0));
+
+        return new AutoRoutine("Depot_NeutralPass", command, List.of(toDepot1, toDepot2, toShoot, toPass),
+                startingPose);
+    }
+
+    public static AutoRoutine Depot_Neutral_BumpShoot(Drivetrain drivetrain, Superstructure superstructure,
+            Intake intake) throws IOException, ParseException {
+        PathPlannerPath toDepot1 = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 0);
+        PathPlannerPath toDepot2 = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 1);
+        PathPlannerPath toShoot = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 2);
+        PathPlannerPath toNeutralAndShoot = PathPlannerPath.fromChoreoTrajectory("Depot_NeutralPass", 3);
+
+        Pose2d startingPose = toDepot1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                Commands.parallel(
+                        drivetrain.followPathCommand(toDepot1),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                drivetrain.followPathCommand(toDepot2),
+                Commands.parallel(
+                        drivetrain.followPathCommand(toShoot),
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.5),
+                                superstructure.feedCommand()))
+                        .withTimeout(4.0),
+                drivetrain.followPathCommand(toNeutralAndShoot),
+                Commands.parallel(
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.0),
+                                superstructure.feedCommand()))
+                        .withTimeout(8.0));
+
+        return new AutoRoutine("Depot_Neutral_BumpShoot", command,
+                List.of(toDepot1, toDepot2, toShoot, toNeutralAndShoot), startingPose);
     }
 
 }
