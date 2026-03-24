@@ -98,32 +98,42 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(12);
 
-        /** The look up table for the hood angle at a given distance from the target */
-        public static final InterpolatingTreeMap<Distance, Angle> DISTANCE_TO_HOOD_ANGLE = new InterpolatingTreeMap<>(
+        /** The look up table for the hood angle at a given distance from the hub */
+        public static final InterpolatingTreeMap<Distance, Angle> HUB_DISTANCE_TO_HOOD_ANGLE = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
         static {
             // Tested
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(5.0), POSITION.STOW.value);
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(6.3), POSITION.STOW.value);
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(7.1), POSITION.STOW.value);
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(8.2), POSITION.STOW.value);
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(9.3), Degrees.of(20.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(10.4), Degrees.of(25.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(11.25), Degrees.of(28.5));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(12.3), Degrees.of(29.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(13.7), Degrees.of(32.5));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(14.7), Degrees.of(32.5));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(15.8), Degrees.of(32.5));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(16.75), Degrees.of(37.5));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(17.45), Degrees.of(40.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(5.0), POSITION.STOW.value);
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(6.3), POSITION.STOW.value);
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(7.1), POSITION.STOW.value);
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(8.2), POSITION.STOW.value);
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(9.3), Degrees.of(20.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(10.4), Degrees.of(25.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(11.25), Degrees.of(28.5));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(12.3), Degrees.of(29.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(13.7), Degrees.of(32.5));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(14.7), Degrees.of(32.5));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(15.8), Degrees.of(32.5));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(16.75), Degrees.of(37.5));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(17.45), Degrees.of(40.0));
             // Theoretical
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(19.0), Degrees.of(40.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(20.0), Degrees.of(42.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(22.0), Degrees.of(43.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(24.0), Degrees.of(44.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(28.0), Degrees.of(45.0));
-            DISTANCE_TO_HOOD_ANGLE.put(Feet.of(30.0), Degrees.of(45.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(19.0), Degrees.of(40.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(20.0), Degrees.of(42.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(22.0), Degrees.of(43.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(24.0), Degrees.of(44.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(28.0), Degrees.of(45.0));
+            HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(30.0), Degrees.of(45.0));
+        }
+
+        /** The look up table for the hood angle at a given distance from the targeted passing location */
+        public static final InterpolatingTreeMap<Distance, Angle> PASSING_DISTANCE_TO_HOOD_ANGLE = new InterpolatingTreeMap<>(
+                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
+        static {
+            // Tested
+            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
         }
     }
 

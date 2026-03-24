@@ -479,7 +479,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command unbindCommand() {
         return Commands.sequence(
-                holdCurrentPositionCommand().withTimeout(0.5),
+                holdCurrentPositionCommand().withTimeout(1.0),
                 moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED));
     }
 

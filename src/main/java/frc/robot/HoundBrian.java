@@ -25,8 +25,6 @@ public class HoundBrian {
     @Log
     private final DigitalInput shooterHoodButton = new DigitalInput(3);
     @Log
-    private final DigitalInput climberButton = new DigitalInput(4);
-    @Log
     private final DigitalInput coastSwitch = new DigitalInput(6);
 
     public HoundBrian(Drivetrain drivetrain, Intake intake, Turret turret, ShooterHood shooterHood,

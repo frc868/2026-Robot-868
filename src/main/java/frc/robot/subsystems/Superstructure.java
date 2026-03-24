@@ -7,11 +7,10 @@ import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
-import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -126,7 +125,7 @@ public class Superstructure extends SubsystemBase {
 
     // @Override
     // public void periodic() {
-    //     DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    // DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
     // }
 
     /**
@@ -165,18 +164,31 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
-     * shoot to a given pose
+     * shoot to a given pose. Uses different LUTs depending on passing status.
      * 
      * @param targetPoseSupplier a supplier of the pose to target
      * @return the command
      */
     public Command prepareShootToArbitraryPoseCommand(Supplier<Pose3d> targetPoseSupplier) {
+        Supplier<Distance> xyDistanceToTarget = () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get());
+
         return Commands.parallel(
                 turret.trackTargetOnTheMoveCommand(targetPoseSupplier),
-                shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE
-                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))),
-                shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
-                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))))
+
+                Commands.either(
+                        Commands.parallel(
+                                shooterHood.moveToArbitraryPositionCommand(
+                                        () -> ShooterHood.Constants.PASSING_DISTANCE_TO_HOOD_ANGLE
+                                                .get(xyDistanceToTarget.get())),
+                                shooter.spinAtVelocityCommand(() -> Shooter.Constants.PASSING_DISTANCE_TO_SHOT_SPEED
+                                        .get(xyDistanceToTarget.get()))),
+                        Commands.parallel(
+                                shooterHood.moveToArbitraryPositionCommand(
+                                        () -> ShooterHood.Constants.HUB_DISTANCE_TO_HOOD_ANGLE
+                                                .get(xyDistanceToTarget.get())),
+                                shooter.spinAtVelocityCommand(() -> Shooter.Constants.HUB_DISTANCE_TO_SHOT_SPEED
+                                        .get(xyDistanceToTarget.get()))),
+                        isPassing))
                 .withName("superstructure.prepareShootToArbitraryPose");
     }
 

@@ -96,35 +96,43 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         /** The speed for the shooter to idle at when not in use */
         public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(10.0);
 
-        /**
-         * The look up table for the flywheel speed at a given distance from the target
-         */
-        public static final InterpolatingTreeMap<Distance, AngularVelocity> DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
+        /** The look up table for the flywheel speed at a given distance from the hub */
+        public static final InterpolatingTreeMap<Distance, AngularVelocity> HUB_DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(5.0), RPM.of(2000.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(6.3), RPM.of(2100.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(7.1), RPM.of(2200.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(8.2), RPM.of(2300.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(9.3), RPM.of(2450.0 - 65.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(10.4), RPM.of(2450.0 - 50.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(11.25), RPM.of(2450.0 - 50.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.3), RPM.of(2450.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(13.7), RPM.of(2500.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(14.7), RPM.of(2625.0 - 50.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(15.8), RPM.of(2725.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(16.75), RPM.of(2800.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(17.45), RPM.of(2800.0 - 50.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(5.0), RPM.of(2000.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(6.3), RPM.of(2100.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(7.1), RPM.of(2200.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(8.2), RPM.of(2300.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(9.3), RPM.of(2450.0 - 65.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(10.4), RPM.of(2450.0 - 50.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(11.25), RPM.of(2450.0 - 50.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.3), RPM.of(2450.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(13.7), RPM.of(2500.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(14.7), RPM.of(2625.0 - 50.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(15.8), RPM.of(2725.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(16.75), RPM.of(2800.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(17.45), RPM.of(2800.0 - 50.0));
             // Theoretical
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(19.0), RPM.of(2900.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(20.0), RPM.of(2975.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(22.0), RPM.of(3075.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(24.0), RPM.of(3200.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(26.0), RPM.of(3300.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(28.0), RPM.of(3425.0 - 25.0));
-            DISTANCE_TO_SHOT_SPEED.put(Feet.of(30.0), RPM.of(3550.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(19.0), RPM.of(2900.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(20.0), RPM.of(2975.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(22.0), RPM.of(3075.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(24.0), RPM.of(3200.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(26.0), RPM.of(3300.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(28.0), RPM.of(3425.0 - 25.0));
+            HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(30.0), RPM.of(3550.0 - 25.0));
+        }
+
+        /** The look up table for the flywheel speed at a given distance from the targeted passing location */
+        public static final InterpolatingTreeMap<Distance, AngularVelocity> PASSING_DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
+                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
+        static {
+            // Tested
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
         }
     }
 

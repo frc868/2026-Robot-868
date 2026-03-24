@@ -42,24 +42,23 @@ public class Controls {
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
         intake.setDefaultCommand(intake.moveToCurrentGoalCommand().alongWith(intake.runRollersCommand()));
 
-        joystick.blackRightThumbButton().whileTrue(intake.toggleExtensionCommand());
+        joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
-        joystick.blackLeftThumbButton().whileTrue(
+        joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
                 intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
+        joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand())
+                .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 
-        joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(spindex.setOverridenSpeedCommand(() -> -0.5));
+        joystick.bottomHatButton().whileTrue(spindex.setOverridenSpeedCommand(() -> -0.5));
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootInPlaceCommand());
-        joystick.triggerHardPress()
-                .whileTrue(superstructure.feedCommand()
-                        .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand())
-                                .onlyIf(superstructure.isPassing.negate())))
-                .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
+        joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
 
         // TODO controlled rotate to nearest diagonal
 
-        new Trigger(DriverStation::isTeleopEnabled).onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+        new Trigger(DriverStation::isTeleopEnabled)
+                .onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 
         // drive to alliance HP
         joystick.centerTopHatRight()
@@ -88,8 +87,7 @@ public class Controls {
         joystick.centerBottomHatDown().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(180)));
         joystick.centerBottomHatLeft().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(90)));
 
-        joystick.stickButton().onTrue(drivetrain.resetGyroCommand()
-                .alongWith(Commands.runOnce(() -> drivetrain.swerve.resetPoseEstimator(Pose2d.kZero))));
+        joystick.stickButton().onTrue(drivetrain.resetGyroCommand());
     }
 
     /**
