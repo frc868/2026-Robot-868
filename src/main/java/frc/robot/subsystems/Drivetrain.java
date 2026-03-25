@@ -256,7 +256,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                         DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
                 SWERVE_MODULE_LOCATIONS);
 
-        public static final Time phaseDelay = Seconds.of(0.03);
+        public static final Time PHASE_DELAY = Seconds.of(0.02);
     }
 
     /** The drive mode of the robot */
@@ -680,8 +680,18 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     // yoinked from 6328 mechanical advantage
     public Pose2d getPoseAdjustedForPhaseDelay() {
         return swerve.getPose().exp(new Twist2d(
-                swerve.getChassisSpeeds().vxMetersPerSecond * phaseDelay.in(Seconds),
-                swerve.getChassisSpeeds().vyMetersPerSecond * phaseDelay.in(Seconds),
-                swerve.getChassisSpeeds().omegaRadiansPerSecond * phaseDelay.in(Seconds)));
+                swerve.getChassisSpeeds().vxMetersPerSecond * PHASE_DELAY.in(Seconds),
+                swerve.getChassisSpeeds().vyMetersPerSecond * PHASE_DELAY.in(Seconds),
+                swerve.getChassisSpeeds().omegaRadiansPerSecond * PHASE_DELAY.in(Seconds)));
+    }
+
+    public Command snapToNearestDiagonalCommand() {
+        return controlledRotateCommand(() -> {
+            double currentDeg = swerve.getRotation().getDegrees();
+
+            double snappedDeg = Math.round((currentDeg - 45.0) / 90.0) * 90.0 + 45.0;
+
+            return Degrees.of(snappedDeg);
+        });
     }
 }

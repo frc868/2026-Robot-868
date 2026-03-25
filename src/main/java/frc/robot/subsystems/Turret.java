@@ -14,7 +14,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
-import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -148,9 +147,6 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             false,
             POSITION.ZERO.value.in(Radians));
 
-    /** The tracker for each subsystem's position */
-    private final PositionTracker positionTracker;
-
     private final Drivetrain drivetrain;
 
     public final Trigger isAtGoal;
@@ -158,7 +154,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     private boolean initialized = RobotBase.isSimulation();
 
     /** Initialize the turret */
-    public Turret(PositionTracker positionTracker, Drivetrain drivetrain) {
+    public Turret(Drivetrain drivetrain) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
 
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
@@ -185,10 +181,6 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         voltageSignal = motor.getMotorVoltage();
 
         SignalManager.register(CAN_BUS, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
-
-        this.positionTracker = positionTracker;
-
-        positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
 
         this.drivetrain = drivetrain;
 

@@ -15,7 +15,6 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.EqualsUtil;
-import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -164,9 +163,6 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     /** The controller to set a voltage */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
-    /** The tracker for each subsystem's position */
-    private final PositionTracker positionTracker;
-
     /** The simulation representation of the hood */
     private final SingleJointedArmSim sim = new SingleJointedArmSim(
             MOTOR_GEARBOX_REPR,
@@ -194,7 +190,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     private boolean initialized = RobotBase.isSimulation();
 
     /** Initialize the shooter hood */
-    public ShooterHood(PositionTracker positionTracker, Turret turret) {
+    public ShooterHood(Turret turret) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
 
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
@@ -220,8 +216,6 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         voltageSignal = motor.getMotorVoltage();
 
         SignalManager.register(CAN_BUS, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
-
-        this.positionTracker = positionTracker;
 
         this.turret = turret;
 

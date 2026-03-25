@@ -37,10 +37,10 @@ public class Controls {
                 () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        turret.setDefaultCommand(turret.trackTargetInPlaceCommand(() -> shotCalculator.getAdaptiveShootingPose()));
+        turret.setDefaultCommand(turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
         shooterHood.setDefaultCommand(
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
-        intake.setDefaultCommand(intake.moveToCurrentGoalCommand().alongWith(intake.runRollersCommand()));
+        intake.setDefaultCommand(intake.moveToCurrentGoalCommand()/*.alongWith(intake.runRollersCommand())*/);
 
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.pinkieButton().onTrue(intake.unbindCommand());
@@ -75,6 +75,8 @@ public class Controls {
                         ? Constants.FieldConstants.RED_DRIVER_STATION_LINE.getRotation()
                         : Constants.FieldConstants.BLUE_DRIVER_STATION_LINE.getRotation(),
                 () -> -joystick.getX(), () -> -joystick.getY()).until(joystick.centerTopHatButton()));
+
+        joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         // .whileTrue(shooter.spinAtVelocityCommand(() ->
