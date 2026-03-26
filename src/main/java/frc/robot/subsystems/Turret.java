@@ -36,6 +36,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Turret.Constants.POSITION;
 
 /** The rotating turret of the robot */
 @LoggedObject
@@ -128,7 +129,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /** The position for the turret to target */
     @Log
-    private Angle goalPosition = POSITION.STOW.value;
+    private Angle goalPosition = POSITION.ZERO.value;
 
     /** The controller to request a position */
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,
@@ -142,8 +143,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             GEAR_RATIO,
             SingleJointedArmSim.estimateMOI(ARM_LENGTH.in(Meters), MASS.in(Kilograms)),
             ARM_LENGTH.in(Meters),
-            -999999,
-            99999999,
+            Double.MAX_VALUE,
+            Double.MAX_VALUE,
             false,
             POSITION.ZERO.value.in(Radians));
 
@@ -151,6 +152,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     public final Trigger isAtGoal;
 
+    /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
 
     /** Initialize the turret */
@@ -274,14 +276,14 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(() -> {
-            resetPosition();
-        }).withName("turret.resetPosition");
+        return runOnce(() -> resetPosition()).withName("turret.resetPosition");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> setVoltage(Volts.of(0)))
+        return runEnd(
+                () -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> setVoltage(Volts.zero()))
                 .withName("turret.setOverridenSpeed");
     }
 
@@ -419,7 +421,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * Get the absolute pose of the turret on the field (drivetrain pose + turret
-     * pose)
+     * offset)
      * 
      * @return the pose of the turret
      */
@@ -430,6 +432,11 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
                 getComponentPose().getRotation()));
     }
 
+    /**
+     * A method to return whether the turret has been zeroed
+     * 
+     * @return true if yes, false otherwise
+     */
     public boolean getInitialized() {
         return initialized;
     }

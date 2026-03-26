@@ -253,7 +253,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
          */
         public static final RobotConfig ROBOT_CONFIG = new RobotConfig(ROBOT_MASS, ROBOT_MOI,
                 new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
-                        DCMotor.getKrakenX60(1), SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
+                        SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR, SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
                 SWERVE_MODULE_LOCATIONS);
 
         public static final Time PHASE_DELAY = Seconds.of(0.02);
@@ -329,6 +329,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     private SwerveModulePosition[] lastModulePositions = swerve.getModulePositions();
 
     private ChassisSpeeds lastFieldRelativeChassisSpeeds = swerve.getChassisSpeeds();
+
+    /** Whether the subsystem has been zeroed. Always true in sim */
+    private boolean initialized = RobotBase.isSimulation();
 
     /** Initialize the drivetrain */
     public Drivetrain() {
@@ -551,6 +554,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public Command resetGyroCommand() {
         return runOnce(() -> {
             swerve.resetGyro();
+
+            initialized = true;
         });
     }
 
@@ -693,5 +698,14 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
             return Degrees.of(snappedDeg);
         });
+    }
+
+    /**
+     * A method to return whether the intake has been zeroed
+     * 
+     * @return true if yes, false otherwise
+     */
+    public boolean getInitialized() {
+        return initialized;
     }
 }

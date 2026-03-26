@@ -18,13 +18,14 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.ShotCalculator;
-import frc.robot.subsystems.Spindex;
+import frc.robot.subsystems.Hopper;
 import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
@@ -44,18 +45,20 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Shooter shooter = new Shooter();
     @Log(groups = "subsystems")
-    Spindex spindex = new Spindex();
+    Hopper hopper = new Hopper();
     @Log(groups = "subsystems")
     Intake intake = new Intake();
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
     @Log(groups = "subsystems")
+    Climber climber = new Climber();
+    @Log(groups = "subsystems")
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, turret, shooter);
     @Log(groups = "subsystems")
-    Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood,
-            spindex, turret, shotCalculator);
+    Superstructure superstructure = new Superstructure(climber, drivetrain, feeder, intake, shooter, shooterHood,
+            hopper, turret, shotCalculator);
     @Log
-    HoundBrian houndbrian = new HoundBrian(drivetrain, intake, turret, shooterHood, shooter, spindex);
+    HoundBrian houndbrian = new HoundBrian(climber, drivetrain, intake, turret, shooterHood);
     @Log
     MatchTimer matchTimer = new MatchTimer();
 
@@ -85,12 +88,12 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure, turret,
-                Constants.Controls.VIRPIL_DRIVER_PORT, shotCalculator);
+        Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure, turret,
+                Constants.Controls.VIRPIL_DRIVER_PORT, shotCalculator, climber);
         // Controls.configureManualControls(drivetrain, feeder, intake, shooter,
-        // shooterHood, spindex, superstructure,
+        // shooterHood, hopper, superstructure,
         // turret, Constants.Controls.XBOX_MANUAL_PORT);
-        Controls.configureTestingControls(drivetrain, feeder, intake, shooter, shooterHood, spindex, superstructure,
+        Controls.configureTestingControls(drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
                 turret, Constants.Controls.XBOX_TESTING_PORT);
     }
 

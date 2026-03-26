@@ -25,8 +25,9 @@ public class Superstructure extends SubsystemBase {
     private final Intake intake;
     private final Shooter shooter;
     private final ShooterHood shooterHood;
-    private final Spindex spindex;
+    private final Hopper hopper;
     private final Turret turret;
+    private final Climber climber;
     private final ShotCalculator shotCalculator;
 
     @Log
@@ -39,15 +40,16 @@ public class Superstructure extends SubsystemBase {
     public final Trigger isPassing;
 
     /** Initialize the superstructure */
-    public Superstructure(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Turret turret, ShotCalculator shotCalculator) {
+    public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
+            ShooterHood shooterHood, Hopper hopper, Turret turret, ShotCalculator shotCalculator) {
 
+        this.climber = climber;
         this.drivetrain = drivetrain;
         this.feeder = feeder;
         this.intake = intake;
         this.shooter = shooter;
         this.shooterHood = shooterHood;
-        this.spindex = spindex;
+        this.hopper = hopper;
         this.turret = turret;
         this.shotCalculator = shotCalculator;
 
@@ -139,7 +141,7 @@ public class Superstructure extends SubsystemBase {
                 feeder.runRollersCommand(),
                 Commands.sequence(
                         Commands.waitSeconds(0.4),
-                        spindex.runCommand()))
+                        hopper.runRollersCommand()))
                 .withName("superstructure.feedCommand");
     }
 

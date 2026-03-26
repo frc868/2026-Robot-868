@@ -187,6 +187,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     public final Trigger isAtGoal;
 
+    /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
 
     /** Initialize the shooter hood */
@@ -310,14 +311,14 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(this::resetPosition).withName("shooterHood.resetPosition");
+        return runOnce(() -> resetPosition()).withName("shooterHood.resetPosition");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(
                 () -> setVoltage(Volts.of(speed.get() * 12.0)),
-                () -> setVoltage(Volts.of(0))).withName("shooterHood.setOverridenSpeed");
+                () -> setVoltage(Volts.zero())).withName("shooterHood.setOverridenSpeed");
     }
 
     @Override
@@ -375,6 +376,11 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                 new Rotation3d(Radians.zero(), getPosition().unaryMinus(), Radians.zero())));
     }
 
+    /**
+     * A method to return whether the hood has been zeroed
+     * 
+     * @return true if yes, false otherwise
+     */
     public boolean getInitialized() {
         return initialized;
     }

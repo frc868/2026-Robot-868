@@ -2,8 +2,6 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.*;
 
-import java.util.Map;
-
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
 
@@ -13,43 +11,40 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.ShotCalculator;
-import frc.robot.subsystems.Spindex;
+import frc.robot.subsystems.Hopper;
 import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Turret;
 
 public class Controls {
-    /** Which subsystem to take manual control of */
-    static int subsystemSelector = 0; // 0 = intake, 1 = spindex, 2 = feeder, 3 = turret
-
     /** The controls on the Virpil the driver will mostly use */
     public static void configureControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port,
-            ShotCalculator shotCalculator) {
+            ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret, int port,
+            ShotCalculator shotCalculator, Climber climber) {
         CommandVirpilAlphaPrime joystick = new CommandVirpilAlphaPrime(port);
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
                 () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        turret.setDefaultCommand(turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
-        shooterHood.setDefaultCommand(
-                shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
-        intake.setDefaultCommand(intake.moveToCurrentGoalCommand()/*.alongWith(intake.runRollersCommand())*/);
+        turret.setDefaultCommand(turret.trackTargetOnTheMoveCommand(
+                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
+        shooterHood.setDefaultCommand(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
+        intake.setDefaultCommand(intake.moveToCurrentGoalCommand()/* .alongWith(intake.runRollersCommand()) */);
 
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
-        joystick.pinkieButton().onTrue(intake.unbindCommand());
         joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
                 intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
         joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand())
                 .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 
-        joystick.bottomHatButton().whileTrue(spindex.setOverridenSpeedCommand(() -> -0.5));
+        joystick.bottomHatButton().whileTrue(hopper.reverseRollersCommand());
 
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
@@ -97,13 +92,13 @@ public class Controls {
      * features stop working
      */
     public static void configureManualControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port) {
+            ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret, int port) {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.a().onTrue(intake.toggleExtensionCommand());
         controller.b().toggleOnTrue(shooter.spinAtVelocityCommand(() -> RotationsPerSecond.of(2000)));
         controller.x().toggleOnTrue(feeder.runRollersCommand());
-        controller.y().toggleOnTrue(spindex.runCommand());
+        controller.y().toggleOnTrue(hopper.runRollersCommand());
         controller.rightStick()
                 .onTrue(intake.resetPositionCommand().ignoringDisable(true)
                         .alongWith(turret.resetPositionCommand().ignoringDisable(true))
@@ -111,50 +106,11 @@ public class Controls {
                         .alongWith(drivetrain.resetGyroCommand())
                         .alongWith(Commands.runOnce(() -> drivetrain.swerve
                                 .resetPoseEstimator(Pose2d.kZero))));
-
-        controller.leftBumper()
-                .onTrue(Commands.runOnce(() -> subsystemSelector = (subsystemSelector - 1 + 4) % 4));
-        controller.rightBumper()
-                .onTrue(Commands.runOnce(() -> subsystemSelector = (subsystemSelector - 1 + 4) % 4));
-
-        controller.start().whileFalse(
-                Commands.select(
-                        Map.of(
-                                0,
-                                intake.setOverridenSpeedCommand(
-                                        () -> -controller.getLeftY()),
-                                1,
-                                spindex.setOverridenSpeedCommand(
-                                        () -> -controller.getLeftY()),
-                                2,
-                                feeder.setOverridenSpeedCommand(
-                                        () -> -controller.getLeftY()),
-                                3,
-                                turret.setOverridenSpeedCommand(
-                                        () -> -controller.getLeftY())),
-                        () -> subsystemSelector));
-
-        controller.start().whileTrue(
-                Commands.select(
-                        Map.of(
-                                0,
-                                intake.setOverridenSpeedCommand(
-                                        () -> -controller.getLeftY() * .5),
-                                1,
-                                spindex.setOverridenSpeedCommand(
-                                        () -> -controller.getLeftY() * .5),
-                                2,
-                                feeder.setOverridenSpeedCommand(
-                                        () -> -controller.getLeftY() * .5),
-                                3,
-                                turret.setOverridenSpeedCommand(
-                                        () -> -controller.getLeftY() * .5)),
-                        () -> subsystemSelector));
     }
 
     /** Controls on an Xbox controller used only for testing */
     public static void configureTestingControls(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Superstructure superstructure, Turret turret, int port) {
+            ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret, int port) {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.b().onTrue(intake.resetPositionCommand().ignoringDisable(true)

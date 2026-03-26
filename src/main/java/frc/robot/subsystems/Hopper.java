@@ -1,0 +1,105 @@
+package frc.robot.subsystems;
+
+import static edu.wpi.first.units.Units.*;
+import static frc.robot.subsystems.Hopper.Constants.*;
+
+import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
+import com.techhounds.houndutil.houndlog.SignalManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+/** The hopper of the robot */
+@LoggedObject
+public class Hopper extends SubsystemBase implements BaseIntake {
+    /** The unchanging variables of this mechanism */
+    public static final class Constants {
+        /** The CAN ID of the motor */
+        public static final int CAN_ID = 7;
+        /** THe CAN bus the motor is on */
+        public static final String CAN_BUS = "canivore";
+
+        /** The direction the motor should spin with positive voltage */
+        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+
+        /** The current limit of the motors */
+        public static final Current CURRENT_LIMIT = Amps.of(80);
+
+        /** The voltage the hopper will run at when the robot is intaking */
+        public static final Voltage INTAKING_VOLTAGE = Volts.of(0.5);
+        /** The voltage the hopper will run at when feeding the shooter */
+        public static final Voltage FEEDING_VOLTAGE = Volts.of(8.0);
+        /** The voltage the hopper will run at when reversing */
+        public static final Voltage REVERSE_VOLTAGE = Volts.of(-6.0);
+    }
+
+    /** The motor that drives the hopper */
+    @Log
+    private final TalonFX motor;
+
+    /** The controller to set a voltage */
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
+
+    /** A signal containing the applied voltage of the motor */
+    private final StatusSignal<Voltage> voltageSignal;
+
+    /** Initialize the hopper */
+    public Hopper() {
+        motor = new TalonFX(CAN_ID, CAN_BUS);
+        TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+
+        if (RobotBase.isReal()) {
+            motorConfig.CurrentLimits
+                    .withStatorCurrentLimit(CURRENT_LIMIT)
+                    .withStatorCurrentLimitEnable(true);
+        }
+
+        motorConfig.MotorOutput.withInverted(INVERSION);
+
+        motor.getConfigurator().apply(motorConfig);
+
+        voltageSignal = motor.getMotorVoltage();
+
+        SignalManager.register(CAN_BUS, voltageSignal);
+    }
+
+    @Override
+    public Command runRollersCommand() {
+        return startEnd(
+                () -> motor.setControl(voltageRequest.withOutput(FEEDING_VOLTAGE)),
+                () -> motor.stopMotor());
+    }
+
+    /**
+     * Creates a command that spins the rollers slowly. Used to get fuel away from the intake while intaking.
+     * 
+     * @return the command
+     */
+    public Command runRollersSlowCommand() {
+        return startEnd(
+                () -> motor.setControl(voltageRequest.withOutput(INTAKING_VOLTAGE)),
+                () -> motor.stopMotor()); 
+    }
+
+    @Override
+    public Command reverseRollersCommand() {
+        return startEnd(
+                () -> motor.setControl(voltageRequest.withOutput(REVERSE_VOLTAGE)),
+                () -> motor.stopMotor());
+    }
+
+    @Override
+    public Command stopRollersCommand() {
+        return run(() -> motor.stopMotor());
+    }
+}
