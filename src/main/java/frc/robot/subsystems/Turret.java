@@ -58,7 +58,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 33.75 / 1.0;
+        public static final double GEAR_RATIO = 24.0 / 1.0;
 
         /** The CAN ID of the motor */
         public static final int CAN_ID = 8;
@@ -143,7 +143,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             GEAR_RATIO,
             SingleJointedArmSim.estimateMOI(ARM_LENGTH.in(Meters), MASS.in(Kilograms)),
             ARM_LENGTH.in(Meters),
-            Double.MAX_VALUE,
+            -Double.MAX_VALUE,
             Double.MAX_VALUE,
             false,
             POSITION.ZERO.value.in(Radians));
@@ -402,7 +402,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      */
     @Log(groups = "components")
     public Pose3d getComponentPose() {
-        return new Pose3d(-0.15439183211053, 0.12445935779643, 0.32385,
+        return new Pose3d(Inches.of(-5.25), Inches.of(7.0), Inches.of(13.0),
                 new Rotation3d(Radians.zero(), Radians.zero(), getPosition()));
     }
 

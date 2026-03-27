@@ -34,7 +34,6 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -372,8 +371,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
      */
     @Log(groups = "components")
     public Pose3d getComponentPose() {
-        return turret.getComponentPose().transformBy(new Transform3d(-0.10936124320449, 0.0, 0.11448387412632,
-                new Rotation3d(Radians.zero(), getPosition().unaryMinus(), Radians.zero())));
+        return turret.getComponentPose().transformBy(new Transform3d(0.10936124320449, 0.0, 0.11448387412632,
+                new Rotation3d(Radians.zero(), getPosition(), Radians.zero())));
     }
 
     /**

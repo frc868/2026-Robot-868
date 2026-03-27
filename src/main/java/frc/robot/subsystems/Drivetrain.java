@@ -57,10 +57,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 /**
  * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve
@@ -143,11 +139,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final double XY_FF_MAX_RANGE = 0.0;
 
         /** Distance between left and right wheels */
-        public static final Distance TRACK_WIDTH = Inches.of(21.75);
+        public static final Distance TRACK_WIDTH = Inches.of(24.75);
         /** Distance between front and back wheels */
-        public static final Distance WHEEL_BASE = Inches.of(21.75);
+        public static final Distance WHEEL_BASE = Inches.of(19.25);
         /** The distance between the bot center and swerve modules */
-        public static final Distance DRIVE_BASE_RADIUS = Inches.of(15.3795724908);
+        public static final Distance DRIVE_BASE_RADIUS = Meters
+                .of(Math.hypot(TRACK_WIDTH.div(2.0).in(Meters), WHEEL_BASE.div(2.0).in(Meters)));
         /** The mass of the robot as a whole (bumpers, battery, everything) */
         public static final Mass ROBOT_MASS = Pounds.of(135.0); // TODO
         /**
@@ -701,7 +698,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     /**
-     * A method to return whether the intake has been zeroed
+     * A method to return whether the drivetrain has been zeroed
      * 
      * @return true if yes, false otherwise
      */

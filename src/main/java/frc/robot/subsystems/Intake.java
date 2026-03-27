@@ -477,8 +477,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     @Log(groups = "components")
     public Pose3d getComponentPose() {
-        return new Pose3d(0.3415501645 + getPosition().in(Meters), -0.00974660326693,
-                0.27139436637091 + (-getPosition().in(Meters) * Math.tan(LINEAR.RACK_ANGLE.in(Radians))),
+        return new Pose3d(Inches.of(11.407).plus(getPosition()), Inches.zero(),
+                Inches.of(10.666).plus(getPosition().unaryMinus().times(Math.tan(LINEAR.RACK_ANGLE.in(Radians)))),
                 new Rotation3d());
     }
 
