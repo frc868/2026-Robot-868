@@ -23,6 +23,30 @@ import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.Superstructure;
 
 public class Autos {
+    public static AutoRoutine Two_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake) throws IOException, ParseException {
+        PathPlannerPath toIntaking1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0);
+        PathPlannerPath toShooting = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1);
+        PathPlannerPath toRestart = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2);
+
+        Pose2d startingPose = toIntaking1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                Commands.parallel(
+                        drivetrain.followPathCommand(toIntaking1),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).withTimeout(1.5)),
+                drivetrain.followPathCommand(toShooting),
+                Commands.deadline(
+                        drivetrain.followPathCommand(toRestart),
+                        superstructure.prepareHubScoreOnTheMoveCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(0.3),
+                                superstructure.feedCommand(),
+                                Commands.waitSeconds(0.5),
+                                intake.shuffleCommand().withTimeout(1.0))),
+        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW));
+
+        return new AutoRoutine("Two_Swipe_Left", command, List.of(toIntaking1, toShooting, toRestart), startingPose);
+    }
     public static AutoRoutine LeftSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
         PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideAuto", 0);

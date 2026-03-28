@@ -176,7 +176,6 @@ public class Superstructure extends SubsystemBase {
 
         return Commands.parallel(
                 turret.trackTargetOnTheMoveCommand(targetPoseSupplier),
-
                 Commands.either(
                         Commands.parallel(
                                 shooterHood.moveToArbitraryPositionCommand(

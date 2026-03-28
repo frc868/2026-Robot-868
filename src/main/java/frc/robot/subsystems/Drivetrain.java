@@ -152,7 +152,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
          */
         public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0); // TODO
         /** The radius of a swerve module's wheel */
-        public static final Distance WHEEL_RADIUS = Inches.of(4.0);
+        public static final Distance WHEEL_RADIUS = Inches.of(2.0);
         /** The coefficient of friction of the drive wheel on the playing field */
         public static final double WHEEL_COF = 1.3; // TODO
 
@@ -689,11 +689,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     public Command snapToNearestDiagonalCommand() {
         return controlledRotateCommand(() -> {
-            double currentDeg = swerve.getRotation().getDegrees();
-
-            double snappedDeg = Math.round((currentDeg - 45.0) / 90.0) * 90.0 + 45.0;
-
-            return Degrees.of(snappedDeg);
+            double currentAngleDegrees = MathUtil.inputModulus(swerve.getRawYaw().in(Degrees), 0.0, 360.0);
+            if (currentAngleDegrees > 270.0) {
+                return Degrees.of(315.0);
+            } else if (currentAngleDegrees > 180.0) {
+                return Degrees.of(225.0);
+            } else if (currentAngleDegrees > 90.0) {
+                return Degrees.of(135.0);
+            } else {
+                return Degrees.of(45.0);
+            }
         });
     }
 

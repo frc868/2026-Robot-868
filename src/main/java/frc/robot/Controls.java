@@ -33,10 +33,13 @@ public class Controls {
                 () -> -joystick.getTwist()));
 
         shooter.setDefaultCommand(shooter.spinAtVelocityCommand(() -> Shooter.Constants.IDLE_VELOCITY));
-        turret.setDefaultCommand(turret.trackTargetOnTheMoveCommand(
+        new Trigger(DriverStation::isTeleopEnabled).whileTrue(turret.trackTargetOnTheMoveCommand(
                 () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
+        turret.setDefaultCommand(turret.moveToCurrentGoalCommand());
         shooterHood.setDefaultCommand(shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.STOW));
         intake.setDefaultCommand(intake.moveToCurrentGoalCommand()/* .alongWith(intake.runRollersCommand()) */);
+
+        intake.isStowed.whileFalse(hopper.runRollersSlowCommand());
 
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
