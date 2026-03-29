@@ -53,8 +53,6 @@ public class Controls {
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
 
-        // TODO controlled rotate to nearest diagonal
-
         new Trigger(DriverStation::isTeleopEnabled)
                 .onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 

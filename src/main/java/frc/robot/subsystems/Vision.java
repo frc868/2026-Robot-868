@@ -55,8 +55,8 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 Inches.of(14.5 + (5.0 / 8.0))),
                         new Rotation3d(
                                 Degrees.of(0.0),
-                                Degrees.of(-10.0),
-                                Degrees.of(165.0))),
+                                Degrees.of(-20.0),
+                                Degrees.of(145.0))),
                 // Back left corner left-facing camera
                 new Transform3d(
                         new Translation3d(
@@ -65,8 +65,8 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 Inches.of(14.5)),
                         new Rotation3d(
                                 Degrees.of(0.0),
-                                Degrees.of(-10.0),
-                                Degrees.of(-45.0))),
+                                Degrees.of(-20.0),
+                                Degrees.of(-35.0))),
                 // Back right corner back-facing camera
                 new Transform3d(
                         new Translation3d(
@@ -375,5 +375,16 @@ public class Vision extends SubsystemBase implements BaseVision {
         }
 
         return result;
+    }
+
+    // only for checking if poses are right in AdvantageScope
+    @Log
+    public Pose3d[] getCameraPosesAgain() {
+        return new Pose3d[] {
+            new Pose3d().transformBy(ROBOT_TO_CAMS[0]),
+            new Pose3d().transformBy(ROBOT_TO_CAMS[1]),
+            new Pose3d().transformBy(ROBOT_TO_CAMS[2]),
+            new Pose3d().transformBy(ROBOT_TO_CAMS[3])
+        };
     }
 }

@@ -88,6 +88,8 @@ public class RobotContainer {
 
     public void configureAuto() {
         try {
+            AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Left(drivetrain, superstructure, intake));
+            AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Right(drivetrain, superstructure, intake));
             // AutoManager.getInstance().addRoutine(Autos.LeftSideTwoTrench(drivetrain,
             // superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Left(drivetrain, superstructure, intake));

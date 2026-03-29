@@ -30,7 +30,7 @@
                 },
                 {
                     "axis": "z",
-                    "degrees": 165
+                    "degrees": 145
                 }
             ],
             "position": [
@@ -49,11 +49,11 @@
             "rotations": [
                 {
                     "axis": "y",
-                    "degrees": -10
+                    "degrees": -20
                 },
                 {
                     "axis": "z",
-                    "degrees": -45
+                    "degrees": -35
                 }
             ],
             "position": [
@@ -72,7 +72,7 @@
             "rotations": [
                 {
                     "axis": "y",
-                    "degrees": -10
+                    "degrees": -20
                 },
                 {
                     "axis": "z",
