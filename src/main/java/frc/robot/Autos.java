@@ -52,7 +52,8 @@ public class Autos {
                                 superstructure.feedCommand())),
                 drivetrain.followPathCommand(toNeutral));
 
-        return new AutoRoutine("Two_Swipe_Left", command, List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2, toNeutral), startingPose);
+        return new AutoRoutine("Two_Swipe_Left", command,
+                List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2, toNeutral), startingPose);
     }
 
     public static AutoRoutine Two_Swipe_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
@@ -84,7 +85,8 @@ public class Autos {
                                 superstructure.feedCommand())),
                 drivetrain.followPathCommand(toNeutral));
 
-        return new AutoRoutine("Two_Swipe_Right", command, List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2, toNeutral), startingPose);
+        return new AutoRoutine("Two_Swipe_Right", command,
+                List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2, toNeutral), startingPose);
     }
 
     public static AutoRoutine LeftSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
@@ -182,15 +184,6 @@ public class Autos {
         return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
     }
 
-    // test
-    public static AutoRoutine Blue_MID_Depot_HPS_Auto_IN(Drivetrain drivetrain) throws IOException, ParseException {
-        PathPlannerPath path = PathPlannerPath.fromChoreoTrajectory("Blue_MID_Depot_HPS_Auto_IN");
-
-        Command command = drivetrain.followPathCommand(path);
-
-        return new AutoRoutine("Blue_MID_Depot_HPS_Auto_IN", command);
-    }
-
     public static AutoRoutine Shoot_Preloads(Drivetrain drivetrain, Superstructure superstructure) {
         Command command = Commands.parallel(
                 superstructure.prepareHubScoreInPlaceCommand().withTimeout(8.0),
@@ -202,7 +195,6 @@ public class Autos {
 
     public static AutoRoutine LeftSideTwoCenter(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
-
         PathPlannerPath startToCenter1 = PathPlannerPath.fromChoreoTrajectory("LeftSideThreeCenter", 0);
         PathPlannerPath centerToScore1 = PathPlannerPath.fromChoreoTrajectory("LeftSideThreeCenter", 1);
         PathPlannerPath score1Center2 = PathPlannerPath.fromChoreoTrajectory("LeftSideThreeCenter", 2);
@@ -211,44 +203,25 @@ public class Autos {
                 .orElseThrow(() -> new IllegalStateException(
                         "Segment 0 has no starting holonomic pose"));
 
-        Command command = new SequentialCommandGroup(
+        Command command = Commands.sequence(
                 superstructure.deployIntakeCommand().withTimeout(0.3),
-
                 Commands.deadline(
-
-                        new SequentialCommandGroup(
-
+                        Commands.sequence(
                                 drivetrain.followPathCommand(startToCenter1),
-
-                                drivetrain.followPathCommand(centerToScore1)
-
-                        ),
-
-                        superstructure.intakeCommand()
-
-                ),
-
+                                drivetrain.followPathCommand(centerToScore1)),
+                        superstructure.intakeCommand()),
                 superstructure.shootHubWhenReadyCommand()
-
                         .alongWith(Commands.waitSeconds(1.2).andThen(intake.shuffleCommand()))
                         .withTimeout(4),
-
                 Commands.deadline(
                         drivetrain.followPathCommand(score1Center2),
-
-                        superstructure.intakeCommand()
-
-                ),
-
+                        superstructure.intakeCommand()),
                 superstructure.shootHubWhenReadyCommand()
-
                         .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()))
-                        .withTimeout(5)
+                        .withTimeout(5));
 
-        );
-
-        return new AutoRoutine("LeftSideTwoCenter", command,
-                List.of(startToCenter1, centerToScore1, score1Center2), startingPose);
+        return new AutoRoutine("LeftSideTwoCenter", command, List.of(startToCenter1, centerToScore1, score1Center2),
+                startingPose);
 
     }
 
@@ -414,58 +387,29 @@ public class Autos {
                 startingPose);
     }
 
-    public static AutoRoutine LeftSideTwoTrench(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
-
-            throws IOException, ParseException {
-
+    public static AutoRoutine LeftSideTwoTrench(Drivetrain drivetrain, Superstructure superstructure, Intake intake) throws IOException, ParseException {
         PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideTrench", 0);
-
         PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("LeftSideTrench", 1);
 
-        Pose2d startingPose = split1.getStartingHolonomicPose()
+        Pose2d startingPose = split1.getStartingHolonomicPose().orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
 
-                .orElseThrow(() -> new IllegalStateException(
-                        "Segment 0 has no starting holonomic pose"));
-
-        Command command = new SequentialCommandGroup(
-
+        Command command = Commands.sequence(
                 superstructure.deployIntakeCommand().withTimeout(0.3),
-
                 Commands.deadline(
-
                         drivetrain.followPathCommand(split1),
-
-                        superstructure.intakeCommand()
-
-                ),
-
+                        superstructure.intakeCommand()),
                 superstructure.shootHubWhenReadyCommand()
-
                         .alongWith(Commands.waitSeconds(1.2)
-
                                 .andThen(intake.shuffleCommand()))
                         .withTimeout(4),
-
                 Commands.deadline(
-
-                        new SequentialCommandGroup(
-
-                                drivetrain.followPathCommand(split2)
-
-                        ),
-
-                        superstructure.intakeCommand()
-
-                ),
-
+                            Commands.sequence(
+                                drivetrain.followPathCommand(split2)),
+                        superstructure.intakeCommand()),
                 superstructure.shootHubWhenReadyCommand()
-
                         .alongWith(Commands.waitSeconds(1.5)
-
                                 .andThen(intake.shuffleCommand()))
-                        .withTimeout(5)
-
-        );
+                        .withTimeout(5));
 
         return new AutoRoutine("LeftSideTwoTrench", command, List.of(split1, split2), startingPose);
     }

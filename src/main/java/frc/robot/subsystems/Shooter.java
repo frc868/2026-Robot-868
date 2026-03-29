@@ -26,17 +26,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.AngularAccelerationUnit;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.MomentOfInertia;
-import edu.wpi.first.units.measure.MutAngle;
-import edu.wpi.first.units.measure.MutAngularVelocity;
-import edu.wpi.first.units.measure.MutVoltage;
-import edu.wpi.first.units.measure.Velocity;
-import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -57,18 +47,13 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         /** THe CAN bus the motors are on */
         public static final String CAN_BUS = "canivore";
 
-        /** The direction the motor should spin with positive voltage */
-        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
-        /** The gear ratio between the motor and the flywheel */
-        public static final double GEAR_RATIO = 17.0 / 12.0;
-
         /** The current limit of the motors */
         public static final Current CURRENT_LIMIT = Amps.of(40);
 
-        /** A representation of the motor's gearbox */
-        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(2);
-        /** The moment of inertia of the flywheel */
-        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
+        /** The gear ratio between the motor and the flywheel */
+        public static final double GEAR_RATIO = 17.0 / 12.0;
+        /** The direction the motor should spin with positive voltage */
+        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The S gain for the flywheel spinning */
         public static final double kS = RobotBase.isReal() ? 0.15 : 0.02;
@@ -84,17 +69,16 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         /** The D gain for the flywheel spinning */
         public static final double kD = RobotBase.isReal() ? 0.01 : 0.0025;
 
-        /** The acceleration for motion profiling */
-        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(10000);
-        /** The jerk for motion profiling */
-        public static final Velocity<AngularAccelerationUnit> MAX_JERK = RadiansPerSecondPerSecond.per(Second)
-                .of(10000);
-
         /** The acceptable velocity from the goal velocity */
         public static final AngularVelocity TOLERANCE = RPM.of(500.0);
 
+        /** The moment of inertia of the flywheel */
+        public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
+        /** A representation of the motor's gearbox */
+        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(2);
+
         /** The speed for the shooter to idle at when not in use */
-        public static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(10.0);
+        public static final AngularVelocity IDLE_VELOCITY = RPM.of(600.0);
 
         /** The look up table for the flywheel speed at a given distance from the hub */
         public static final InterpolatingTreeMap<Distance, AngularVelocity> HUB_DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
@@ -125,7 +109,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
             HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(30.0), RPM.of(3550.0 - 25.0));
         }
 
-        /** The look up table for the flywheel speed at a given distance from the targeted passing location */
+        /**
+         * The look up table for the flywheel speed at a given distance from the
+         * targeted passing location
+         */
         public static final InterpolatingTreeMap<Distance, AngularVelocity> PASSING_DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
@@ -136,8 +123,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
     }
 
-    // public static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM",
-    //         0.0);
+    // public static TunableDouble shooterTestingVelocityRPM = new
+    // TunableDouble("shooterTestingVelocityRPM",
+    // 0.0);
 
     /** The left motor that drives the flywheel */
     @Log
@@ -146,30 +134,22 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     @Log
     private TalonFX rightMotor;
 
+    /** The velocity for the flywheel to target */
+    @Log
+    public AngularVelocity goalVelocity = IDLE_VELOCITY;
+
+    /** The controller to request a velocity */
+    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(goalVelocity)
+            .withEnableFOC(true).withUseTimesync(true);
+    /** The controller to set a voltage */
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
+
     /** A signal containing the velocity of the flywheel */
     private final StatusSignal<AngularVelocity> velocitySignal;
     /** A signal containing the acceleration of the flywheel */
     private final StatusSignal<AngularAcceleration> accelerationSignal;
     /** A signal containing the applied voltage of the flywheel */
     private final StatusSignal<Voltage> voltageSignal;
-
-    /** The controller to request a velocity */
-    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0).withEnableFOC(true)
-            .withUseTimesync(true);
-    /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
-
-    /** The velocity for the flywheel to target */
-    @Log
-    public AngularVelocity goalVelocity = RadiansPerSecond.of(0);
-
-    /** The simulation representation of the flywheel */
-    private FlywheelSim sim = new FlywheelSim(
-            LinearSystemId.createFlywheelSystem(
-                    MOTOR_GEARBOX_REPR,
-                    MOMENT_OF_INERTIA.in(KilogramSquareMeters),
-                    GEAR_RATIO),
-            MOTOR_GEARBOX_REPR);
 
     /** The System Identification (SysId) routine of the flywheel */
     private final SysIdRoutine sysIdRoutine;
@@ -179,6 +159,14 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     private final MutAngle sysIdPositionMeasure = Rotations.mutable(0);
     /** The mutable velocity used when running a SysId routine */
     private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
+
+    /** The simulation representation of the flywheel */
+    private FlywheelSim sim = new FlywheelSim(
+            LinearSystemId.createFlywheelSystem(
+                    MOTOR_GEARBOX_REPR,
+                    MOMENT_OF_INERTIA.in(KilogramSquareMeters),
+                    GEAR_RATIO),
+            MOTOR_GEARBOX_REPR);
 
     /** Whether the shooter has reached its goal velocity */
     public final Trigger isAtGoal;
@@ -202,10 +190,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
 
         motorsConfig.Slot0.withKS(kS).withKV(kV).withKA(kA).withKP(kP).withKI(kI).withKD(kD);
-
-        motorsConfig.MotionMagic
-                .withMotionMagicAcceleration(MAX_ACCELERATION)
-                .withMotionMagicJerk(MAX_JERK);
 
         leftMotor = new TalonFX(LEFT_CAN_ID, CAN_BUS);
         leftMotor.getConfigurator().apply(motorsConfig);
@@ -240,6 +224,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         isAtGoal = new Trigger(() -> atGoal());
         isIdle = new Trigger(
                 () -> getVelocity().in(RadiansPerSecond) <= IDLE_VELOCITY.plus(TOLERANCE).in(RadiansPerSecond));
+
+        setDefaultCommand(spinAtVelocityCommand(() -> IDLE_VELOCITY));
     }
 
     /** Update simulation specific stuff */
@@ -257,10 +243,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
     }
 
-    @Override
-    public void periodic() {
-        // shooterTestingVelocityRPM.get();
-    }
+    // @Override
+    // public void periodic() {
+    //     shooterTestingVelocityRPM.get();
+    // }
 
     @Log
     @Override
@@ -300,6 +286,28 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
             goalVelocity = getVelocity();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("shooter.coastMotors");
+    }
+
+    /**
+     * Creates a command that has the flywheel spin up to target the hub from a
+     * given distance
+     * 
+     * @param distanceSupplier a supplier of the distance
+     * @return the command
+     */
+    public Command targetHubCommand(Supplier<Distance> distanceSupplier) {
+        return spinAtVelocityCommand(() -> HUB_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()));
+    }
+
+    /**
+     * Creates a command that has the flywheel spin up to target passing from a
+     * given distance
+     * 
+     * @param distanceSupplier a supplier of the distance
+     * @return the command
+     */
+    public Command targetPassingCommand(Supplier<Distance> distanceSupplier) {
+        return spinAtVelocityCommand(() -> PASSING_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()));
     }
 
     /**

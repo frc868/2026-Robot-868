@@ -16,8 +16,7 @@ import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -34,6 +33,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
 
         /** The current limit of the motor */
         public static final Current CURRENT_LIMIT = Amps.of(60);
+
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
@@ -41,6 +41,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
         /** The voltage to run at to eject a fuel */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-1.0);
+
     }
 
     /** The motor that drives the feeder */

@@ -13,8 +13,7 @@ import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -29,11 +28,11 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         /** THe CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
 
+        /** The current limit of the motors */
+        public static final Current CURRENT_LIMIT = Amps.of(40);
+
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
-
-        /** The current limit of the motors */
-        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The voltage the hopper will run at when the robot is intaking */
         public static final Voltage INTAKING_VOLTAGE = Volts.of(0.5);

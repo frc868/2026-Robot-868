@@ -75,7 +75,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
 
         /** The acceptable linear distance from the goal position */
         public static final Distance TOLERANCE = Inches.of(.5);
-
         /** The linear cruise velocity for motion profiling */
         public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(1.5);
         /** The linear acceleration for motion profiling */
@@ -87,21 +86,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
         public static final Distance DRUM_CIRCUMFERENCE = DRUM_DIAMETER.times(Math.PI);
     }
 
-    /** The motor that drives climber */
+    /** The motor that drives the climber */
     @Log
     private final TalonFX motor;
-
-    /** A signal containing the angle of the spool */
-    private final StatusSignal<Angle> positionSignal;
-    /** A signal containing the velocity of the spool */
-    private final StatusSignal<AngularVelocity> velocitySignal;
-    /** A signal containing the acceleration of the spool */
-    private final StatusSignal<AngularAcceleration> accelerationSignal;
-    /** A signal containing the applied voltage of the motor */
-    private final StatusSignal<Voltage> voltageSignal;
-
-    /** Whether the subsystem has been zeroed. Always true in sim */
-    private boolean initialized = RobotBase.isSimulation();
 
     /** The position for the climber to target */
     @Log
@@ -116,6 +103,18 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
             .withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a voltage */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+
+    /** A signal containing the angle of the spool */
+    private final StatusSignal<Angle> positionSignal;
+    /** A signal containing the velocity of the spool */
+    private final StatusSignal<AngularVelocity> velocitySignal;
+    /** A signal containing the acceleration of the spool */
+    private final StatusSignal<AngularAcceleration> accelerationSignal;
+    /** A signal containing the applied voltage of the motor */
+    private final StatusSignal<Voltage> voltageSignal;
+
+    /** Whether the subsystem has been zeroed. Always true in sim */
+    private boolean initialized = RobotBase.isSimulation();
 
     /** Intialize the climber */
     public Climber() {

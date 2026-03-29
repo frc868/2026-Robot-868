@@ -30,18 +30,7 @@ import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N2;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearAcceleration;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.units.measure.Mass;
-import edu.wpi.first.units.measure.MutDistance;
-import edu.wpi.first.units.measure.MutLinearVelocity;
-import edu.wpi.first.units.measure.MutVoltage;
-import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -84,14 +73,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The current limit of the linear motors */
             public static final Current CURRENT_LIMIT = Amps.of(60);
 
-            /** The direction the linear motors should spin with positive voltage */
-            public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
-
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
-
-            /** A representation of the linear motors' gearbox */
-            public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44(2);
+            /** The direction the linear motors should spin with positive voltage */
+            public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
             /** The S gain for the intake extension */
             public static final double kS = RobotBase.isReal() ? 0.20 : 0.22;
@@ -109,26 +94,23 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The D gain for the intake extension */
             public static final double kD = RobotBase.isReal() ? 0.2 : 0.6;
 
+            /** The acceptable linear distance from the goal position */
+            public static final Distance TOLERANCE = Inches.of(.5);
             /** The linear cruise velocity for motion profiling */
             public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(2.5);
             /** The linear acceleration for motion profiling */
             public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(5.0);
-            /** The acceptable linear distance from the goal position */
-            public static final Distance TOLERANCE = Inches.of(.5);
 
             /** The diameter of the pinion gear where the teeth mesh ('pitch diameter') */
             public static final Distance PINION_PITCH_DIAMETER = Inches.of(.9);
-            /**
-             * The circumference of the pinion gear where the teeth mesh ('pitch
-             * circumference')
-             */
+            /** The circumference of the pinion gear where the teeth mesh */
             public static final Distance PINION_PITCH_CIRCUMFERENCE = PINION_PITCH_DIAMETER.times(Math.PI);
-
             /** The angle of the rack relative to horizontal */
             public static final Angle RACK_ANGLE = Degrees.of(11.47);
-
             /** The combined mass of the moving parts */
             public static final Mass MASS = Pounds.of(10.599);
+            /** A representation of the linear motors' gearbox */
+            public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44(2);
         }
 
         /** The variables for the rollers for fuel intaking */
@@ -148,7 +130,6 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
             /** The voltage used to index a fuel into the robot */
             public static final Voltage FORWARD_VOLTAGE = Volts.of(11.0);
-
             /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
         }
@@ -195,11 +176,6 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** A signal containing the applied voltage of the motor */
     private final StatusSignal<Voltage> voltageRollerSignal;
 
-    /** The simulation representation of the linear intake extension */
-    private final LinearSystemSim<N2, N1, N2> sim = new LinearSystemSim<>(
-            LinearSystemId.createElevatorSystem(LINEAR.MOTOR_GEARBOX_REPR, LINEAR.MASS.in(Kilograms),
-                    LINEAR.PINION_PITCH_DIAMETER.div(2.0).in(Meters), LINEAR.GEAR_RATIO));
-
     /** The System Identification (SysId) routine of the intake */
     private final SysIdRoutine sysIdRoutine;
     /** The mutable voltage used when running a SysId routine */
@@ -209,9 +185,15 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** The mutable velocity used when running a SysId routine */
     private final MutLinearVelocity sysIdVelocityMeasure = MetersPerSecond.mutable(0);
 
-    /** Whether the intake is stowed */
+    /** The simulation representation of the linear intake extension */
+    private final LinearSystemSim<N2, N1, N2> sim = new LinearSystemSim<>(
+            LinearSystemId.createElevatorSystem(LINEAR.MOTOR_GEARBOX_REPR, LINEAR.MASS.in(Kilograms),
+                    LINEAR.PINION_PITCH_DIAMETER.div(2.0).in(Meters), LINEAR.GEAR_RATIO));
+
+    /** Whether the intake is at stow */
     @Log
     public final Trigger isStowed;
+    /** Whether the intake is at zero position */
     @Log
     public final Trigger isZeroed;
 
@@ -298,6 +280,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters));
         isZeroed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
+
+        setDefaultCommand(moveToCurrentGoalCommand());
     }
 
     /** Update simulation specific stuff */

@@ -36,7 +36,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Turret.Constants.POSITION;
 
 /** The rotating turret of the robot */
 @LoggedObject
@@ -57,31 +56,18 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             }
         }
 
-        /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 24.0 / 1.0;
-
         /** The CAN ID of the motor */
         public static final int CAN_ID = 8;
         /** The CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
+
         /** The current limit of the motor */
         public static final Current CURRENT_LIMIT = Amps.of(80);
+
+        /** The gear ratio between the motor and the turret */
+        public static final double GEAR_RATIO = 24.0 / 1.0;
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
-
-        /** A representation of the motor's gearbox */
-        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
-        /**
-         * The combined mass of the moving parts, including the shooter and shooter hood
-         */
-        public static final Mass MASS = Pounds.of(8.107);
-        /**
-         * The distance from the edge of center of rotation to the furthest point on the
-         * shooter
-         */
-        public static final Distance ARM_LENGTH = Meters.of(0.15);
-        /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(1.5);
 
         /** The S gain for the turret rotation */
         public static final double kS = RobotBase.isReal() ? 0.25 : 0.0;
@@ -97,12 +83,27 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         /** The D gain for the turret rotation */
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
+        /** How aggressively rotation should compensate for drivetrain velocity */
         public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV;
 
+        /** The acceptable distance from the goal position */
+        public static final Angle TOLERANCE = Degrees.of(1.5);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.66);
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(Double.MAX_VALUE);
+
+        /**
+         * The distance from the edge of center of rotation to the furthest point on the
+         * shooter
+         */
+        public static final Distance ARM_LENGTH = Meters.of(0.15);
+        /**
+         * The combined mass of the moving parts, including the shooter and shooter hood
+         */
+        public static final Mass MASS = Pounds.of(8.107);
+        /** A representation of the motor's gearbox */
+        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
     }
 
     /** The motor that drives the turret */
@@ -150,6 +151,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     private final Drivetrain drivetrain;
 
+    /** Whether the turret has reached its goal position */
     public final Trigger isAtGoal;
 
     /** Whether the subsystem has been zeroed. Always true in sim */
@@ -203,6 +205,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
                         this));
 
         isAtGoal = new Trigger(() -> atGoal());
+
+        setDefaultCommand(moveToCurrentGoalCommand());
     }
 
     /** Update simulation specific stuff */

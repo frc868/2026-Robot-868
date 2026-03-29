@@ -66,96 +66,7 @@ import frc.robot.Constants.Controls;
 public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     /** The unchanging variables for the robot's drivetrain */
     public static final class Constants {
-        /** Constants for all the swerve modules */
-        public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
-        static {
-            SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.50702 : 0.12;
-            SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.23941 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.73128 : 2.4;
-            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.088874 : 0.3;
-
-            SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
-            SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
-            SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.0 : 0.4;
-            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.039983 : 0.0;
-            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.098683 : 0.0;
-            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0075621 : 0.0;
-
-            SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
-            SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
-            SWERVE_CONSTANTS.COUPLING_RATIO = 54.0 / 16.0; // SDS MK5n
-            SWERVE_CONSTANTS.STEER_ENCODER_ROTATIONS_TO_RADIANS = 2.0 * Math.PI / SWERVE_CONSTANTS.STEER_GEARING;
-            SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE = Meters.of(0.050115896846539346).times(2 * Math.PI);
-            SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
-                    / SWERVE_CONSTANTS.DRIVE_GEARING;
-
-            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(16.8); // TODO test
-            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(1.0); // TODO test
-            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200 * Math.PI); // TODO test
-            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI); // TODO test
-
-            SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
-            SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
-
-            SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR = DCMotor.getKrakenX60(1);
-            SWERVE_CONSTANTS.STEER_GEARBOX_REPR = DCMotor.getKrakenX44(1);
-
-            SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01);
-            SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
-        }
-
-        /** The P gain to use when translating along a trajectory */
-        public static final double PATH_FOLLOWING_TRANSLATION_kP = 8.5;
-        /** The P gain to use when rotating along a trajectory */
-        public static final double PATH_FOLLOWING_ROTATION_kP = 8.0;
-
-        /** The P gain for rotating the robot as a whole */
-        public static final double THETA_kP = 8;
-        /** The I gain for rotating the robot as a whole */
-        public static final double THETA_kI = 0;
-        /** The D gain for rotating the robot as a whole */
-        public static final double THETA_kD = 0.5;
-        /** The maximum velocity of the robot robot as a whole */
-        public static final AngularVelocity THETA_MAX_VELOCITY = RadiansPerSecond.of(10.0); // TODO
-        /** The maxmimum acceleration of the robot robot as a whole */
-        public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0); // TODO
-        /** The tolerance in the rotational position of the robot as a whole */
-        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(4.0);
-        /** The tolerance in the rotational velocity of the robot as a whole */
-        public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
-
-        /** The P gain for translating the robot as a whole */
-        public static final double XY_kP = 8; // TODO
-        /** The I gain for translating the robot as a whole */
-        public static final double XY_kI = 0; // TODO
-        /** The D gain for translating the robot as a whole */
-        public static final double XY_kD = 0.05; // TODO
-
-        /** Used for driving to a specific pose */
-        public static final double XY_FF_MIN_RANGE = 0.0;
-        /** Used for driving to a specific pose */
-        public static final double XY_FF_MAX_RANGE = 0.0;
-
-        /** Distance between left and right wheels */
-        public static final Distance TRACK_WIDTH = Inches.of(24.75);
-        /** Distance between front and back wheels */
-        public static final Distance WHEEL_BASE = Inches.of(19.25);
-        /** The distance between the bot center and swerve modules */
-        public static final Distance DRIVE_BASE_RADIUS = Meters
-                .of(Math.hypot(TRACK_WIDTH.div(2.0).in(Meters), WHEEL_BASE.div(2.0).in(Meters)));
-        /** The mass of the robot as a whole (bumpers, battery, everything) */
-        public static final Mass ROBOT_MASS = Pounds.of(135.0); // TODO
-        /**
-         * The moment of inertia of the robot as a whole (bumpers, battery, everything)
-         */
-        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0); // TODO
-        /** The radius of a swerve module's wheel */
-        public static final Distance WHEEL_RADIUS = Inches.of(2.0);
-        /** The coefficient of friction of the drive wheel on the playing field */
-        public static final double WHEEL_COF = 1.3; // TODO
-
+        // MODULES
         /** The constants for the swerve module at the front left corner of the bot */
         public static final class FRONT_LEFT {
             /** The CAN ID of the front right drive motor */
@@ -207,6 +118,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The CAN ID of the Pigeon 2.0 gyro */
         public static final int PIGEON_ID = 0;
 
+        /**
+         * The name of the CAN bus containing the drive motors, steer motors, encoders,
+         * and pigeon
+         */
+        public static final String CAN_BUS = "canivore";
+
         /** Whether to invert all of the drive motors */
         public static final boolean DRIVE_MOTORS_INVERTED = false;
         /** Whether to invert all of the steer motors */
@@ -214,28 +131,117 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Whether to invert all of the steer encoders */
         public static final boolean STEER_ENCODERS_INVERTED = false;
 
-        /**
-         * The name of the CAN bus containing the drive motors, steer motors, encoders,
-         * and pigeon
-         */
-        public static final String CAN_BUS = "canivore";
+        /** The radius of a swerve module's wheel */
+        public static final Distance WHEEL_RADIUS = Meters.of(0.050115896846539346);
 
+        /** Constants for all the swerve modules */
+        public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
+        static {
+            SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.50702 : 0.12;
+            SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.23941 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.73128 : 2.4;
+            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.088874 : 0.3;
+
+            SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
+            SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
+            SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.0 : 0.4;
+            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.039983 : 0.0;
+            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.098683 : 0.0;
+            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0075621 : 0.0;
+
+            SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
+            SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
+            SWERVE_CONSTANTS.COUPLING_RATIO = 54.0 / 16.0; // SDS MK5n
+            SWERVE_CONSTANTS.STEER_ENCODER_ROTATIONS_TO_RADIANS = 2.0 * Math.PI / SWERVE_CONSTANTS.STEER_GEARING;
+            SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE = WHEEL_RADIUS.times(2 * Math.PI);
+            SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
+                    / SWERVE_CONSTANTS.DRIVE_GEARING;
+
+            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(16.8); // TODO test
+            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(1.0); // TODO test
+            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200 * Math.PI); // TODO test
+            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI); // TODO test
+
+            SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
+            SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
+
+            SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR = DCMotor.getKrakenX60(1);
+            SWERVE_CONSTANTS.STEER_GEARBOX_REPR = DCMotor.getKrakenX44(1);
+
+            SWERVE_CONSTANTS.DRIVE_MOI = KilogramSquareMeters.of(0.01);
+            SWERVE_CONSTANTS.STEER_MOI = KilogramSquareMeters.of(0.025);
+        }
+
+        // WHOLE CHASSIS
         /** The priority to start the 250Hz odometry thread */
         public static final int ODOMETRY_THREAD_PRIORITY = 1;
 
-        /**
-         * The XY offsets of each swerve module wheel from the center of the robot, in
-         * meters
-         */
-        public static final Translation2d[] SWERVE_MODULE_LOCATIONS = new Translation2d[] {
-                new Translation2d(WHEEL_BASE.in(Meters) / 2, TRACK_WIDTH.in(Meters) / 2),
-                new Translation2d(WHEEL_BASE.in(Meters) / 2, -TRACK_WIDTH.in(Meters) / 2),
-                new Translation2d(-WHEEL_BASE.in(Meters) / 2, TRACK_WIDTH.in(Meters) / 2),
-                new Translation2d(-WHEEL_BASE.in(Meters) / 2, -TRACK_WIDTH.in(Meters) / 2) };
+        /** The P gain for translating the robot as a whole */
+        public static final double XY_kP = 8;
+        /** The I gain for translating the robot as a whole */
+        public static final double XY_kI = 0;
+        /** The D gain for translating the robot as a whole */
+        public static final double XY_kD = 0.05;
 
+        /** The P gain for rotating the robot as a whole */
+        public static final double THETA_kP = 8;
+        /** The I gain for rotating the robot as a whole */
+        public static final double THETA_kI = 0;
+        /** The D gain for rotating the robot as a whole */
+        public static final double THETA_kD = 0.5;
+
+        /** The maximum velocity of the robot robot as a whole */
+        public static final AngularVelocity THETA_MAX_VELOCITY = RadiansPerSecond.of(10.0);
+        /** The maxmimum acceleration of the robot robot as a whole */
+        public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
+
+        /** The tolerance in the rotational position of the robot as a whole */
+        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(4.0);
+        /** The tolerance in the rotational velocity of the robot as a whole */
+        public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
+
+        /** The P gain to use when translating along a trajectory */
+        public static final double PATH_FOLLOWING_TRANSLATION_kP = 8.5;
+        /** The P gain to use when rotating along a trajectory */
+        public static final double PATH_FOLLOWING_ROTATION_kP = 8.0;
+
+        /** Used for driving to a specific pose */
+        public static final double XY_FF_MIN_RANGE = 0.1;
+        /** Used for driving to a specific pose */
+        public static final double XY_FF_MAX_RANGE = 0.15;
+
+        /** Distance between left and right wheels */
+        public static final Distance TRACK_WIDTH = Inches.of(24.75);
+        /** Distance between front and back wheels */
+        public static final Distance WHEEL_BASE = Inches.of(19.25);
+        /** The distance between the bot center and swerve modules */
+        public static final Distance DRIVE_BASE_RADIUS = Meters
+                .of(Math.hypot(TRACK_WIDTH.div(2.0).in(Meters), WHEEL_BASE.div(2.0).in(Meters)));
+                
+        /** The XY offsets of each swerve module wheel from the center of the robot*/
+        public static final Translation2d[] SWERVE_MODULE_LOCATIONS = new Translation2d[] {
+                new Translation2d(WHEEL_BASE.div(2.0), TRACK_WIDTH.div(2.0)),
+                new Translation2d(WHEEL_BASE.div(2.0), TRACK_WIDTH.div(2.0).unaryMinus()),
+                new Translation2d(WHEEL_BASE.div(2.0).unaryMinus(), TRACK_WIDTH.div(2.0)),
+                new Translation2d(WHEEL_BASE.div(-2.0).unaryMinus(), TRACK_WIDTH.div(2.0).unaryMinus())};
         /** An object representing the locations of each swerve module */
         public static final SwerveDriveKinematics KINEMATICS = new SwerveDriveKinematics(SWERVE_MODULE_LOCATIONS[0],
                 SWERVE_MODULE_LOCATIONS[1], SWERVE_MODULE_LOCATIONS[2], SWERVE_MODULE_LOCATIONS[3]);
+
+        /** The mass of the robot as a whole (bumpers, battery, everything) */
+        public static final Mass ROBOT_MASS = Pounds.of(148.0);
+        /**
+         * The moment of inertia of the robot as a whole (bumpers, battery, everything)
+         */
+        public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0);
+
+        /** The coefficient of friction of the drive wheel on the playing field */
+        public static final double WHEEL_COF = 1.3;
+
+        /** The time from an output being commanded to it being executed */
+        public static final Time PHASE_DELAY = Seconds.of(0.02);
 
         /** The SysId routine run by all drive motors */
         public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
@@ -252,8 +258,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 new ModuleConfig(WHEEL_RADIUS, SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY, WHEEL_COF,
                         SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR, SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT, 1),
                 SWERVE_MODULE_LOCATIONS);
-
-        public static final Time PHASE_DELAY = Seconds.of(0.02);
     }
 
     /** The drive mode of the robot */
