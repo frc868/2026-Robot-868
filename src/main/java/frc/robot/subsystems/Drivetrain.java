@@ -134,6 +134,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The radius of a swerve module's wheel */
         public static final Distance WHEEL_RADIUS = Meters.of(0.050115896846539346);
 
+        /** The coefficient of friction of the drive wheel on the playing field */
+        public static final double WHEEL_COF = 1.3;
+
         /** Constants for all the swerve modules */
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
@@ -219,13 +222,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The distance between the bot center and swerve modules */
         public static final Distance DRIVE_BASE_RADIUS = Meters
                 .of(Math.hypot(TRACK_WIDTH.div(2.0).in(Meters), WHEEL_BASE.div(2.0).in(Meters)));
-                
-        /** The XY offsets of each swerve module wheel from the center of the robot*/
+
+        /** The XY offsets of each swerve module wheel from the center of the robot */
         public static final Translation2d[] SWERVE_MODULE_LOCATIONS = new Translation2d[] {
                 new Translation2d(WHEEL_BASE.div(2.0), TRACK_WIDTH.div(2.0)),
                 new Translation2d(WHEEL_BASE.div(2.0), TRACK_WIDTH.div(2.0).unaryMinus()),
                 new Translation2d(WHEEL_BASE.div(2.0).unaryMinus(), TRACK_WIDTH.div(2.0)),
-                new Translation2d(WHEEL_BASE.div(-2.0).unaryMinus(), TRACK_WIDTH.div(2.0).unaryMinus())};
+                new Translation2d(WHEEL_BASE.div(-2.0).unaryMinus(), TRACK_WIDTH.div(2.0).unaryMinus()) };
         /** An object representing the locations of each swerve module */
         public static final SwerveDriveKinematics KINEMATICS = new SwerveDriveKinematics(SWERVE_MODULE_LOCATIONS[0],
                 SWERVE_MODULE_LOCATIONS[1], SWERVE_MODULE_LOCATIONS[2], SWERVE_MODULE_LOCATIONS[3]);
@@ -236,9 +239,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
          * The moment of inertia of the robot as a whole (bumpers, battery, everything)
          */
         public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0);
-
-        /** The coefficient of friction of the drive wheel on the playing field */
-        public static final double WHEEL_COF = 1.3;
 
         /** The time from an output being commanded to it being executed */
         public static final Time PHASE_DELAY = Seconds.of(0.02);

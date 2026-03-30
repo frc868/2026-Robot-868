@@ -31,6 +31,7 @@ import edu.wpi.first.math.numbers.N2;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -150,7 +151,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     /** The position for the intake to target */
     @Log
-    private Distance goalPosition = LINEAR.POSITION.STOW.value;
+    private Distance goalPosition = LINEAR.POSITION.ZERO.value;
 
     /** The controller to request a position */
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(
@@ -281,7 +282,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         isZeroed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
 
-        setDefaultCommand(moveToCurrentGoalCommand());
+        setDefaultCommand(moveToCurrentGoalCommand().alongWith(runRollersCommand()));
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()));
     }
 
     /** Update simulation specific stuff */
@@ -477,20 +479,20 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command runRollersCommand() {
-        return Commands.run(
-                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE))/* , */
-        /* () -> leftRollerMotor.stopMotor() */).withName("intake.runRollers");
+        return Commands.runEnd(
+                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
+                () -> leftRollerMotor.stopMotor()).withName("intake.runRollers");
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return startEnd(
+        return Commands.runEnd(
                 () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.REVERSE_VOLTAGE)),
                 () -> leftRollerMotor.stopMotor()).withName("intake.reverseRollers");
     }
 
     @Override
     public Command stopRollersCommand() {
-        return run(() -> leftRollerMotor.stopMotor()).withName("intake.stopRollers");
+        return Commands.run(() -> leftRollerMotor.stopMotor()).withName("intake.stopRollers");
     }
 }

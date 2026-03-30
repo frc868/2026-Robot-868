@@ -21,10 +21,13 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.Climber.Constants.POSITION;
 
 /** The T1 climber of the robot */
@@ -139,6 +142,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
         voltageSignal = motor.getMotorVoltage();
 
         SignalManager.register(CAN_BUS, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
+
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()));
     }
 
     @Override

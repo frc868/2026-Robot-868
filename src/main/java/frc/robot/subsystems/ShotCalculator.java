@@ -66,7 +66,7 @@ public class ShotCalculator extends SubsystemBase {
                         Constants.TIME_TOLERANCE.in(Seconds))
                 .effectiveTargetPose();
     }
-    
+
     // only for logging
     @Log
     public Pose3d getEffectiveAllianceHubPose() {
@@ -130,7 +130,8 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getAdaptiveShootingPose() {
-        if (Utils.shouldFlipValueToRed() ? drivetrain.swerve.getPose().getX() < FieldConstants.RED_HUB_POSE.getX() : drivetrain.swerve.getPose().getX() > FieldConstants.BLUE_HUB_POSE.getX()) {
+        if (Utils.shouldFlipValueToRed() ? drivetrain.swerve.getPose().getX() < FieldConstants.RED_HUB_POSE.getX()
+                : drivetrain.swerve.getPose().getX() > FieldConstants.BLUE_HUB_POSE.getX()) {
             return getNearestAlliancePassingPose();
         } else {
             return getAllianceHubPose();

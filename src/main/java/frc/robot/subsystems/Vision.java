@@ -44,49 +44,49 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Vision extends SubsystemBase implements BaseVision {
     public static final class Constants {
         /**
-         * The transformations from the center of the robot to each camera's lens center
+         * The transformations from the center of the robot to each camera's sensor center
          */
         public static final Transform3d[] ROBOT_TO_CAMS = new Transform3d[] {
                 // Back left corner back-facing camera
                 new Transform3d(
                         new Translation3d(
-                                Inches.of(-11.0),
-                                Inches.of(-11.0),
-                                Inches.of(14.5 + (5.0 / 8.0))),
+                                Inches.of(-11.25),
+                                Inches.of(12.75),
+                                Inches.of(15.25)),
                         new Rotation3d(
                                 Degrees.of(0.0),
                                 Degrees.of(-20.0),
-                                Degrees.of(145.0))),
+                                Degrees.of(-145.0))),
                 // Back left corner left-facing camera
                 new Transform3d(
                         new Translation3d(
-                                Inches.of(-9.0),
-                                Inches.of(-12.0),
+                                Inches.of(-.75),
+                                Inches.of(13.0),
                                 Inches.of(14.5)),
                         new Rotation3d(
                                 Degrees.of(0.0),
                                 Degrees.of(-20.0),
-                                Degrees.of(-35.0))),
+                                Degrees.of(45.0))),
                 // Back right corner back-facing camera
                 new Transform3d(
                         new Translation3d(
-                                Inches.of(13.5), // TODO
-                                Inches.of(-13.5), // TODO
-                                Inches.of(22.0)), // TODO
+                                Inches.of(-6.25),
+                                Inches.of(-9.0),
+                                Inches.of(15.25)),
                         new Rotation3d(
-                                Degrees.of(0.0), // TODO
-                                Degrees.of(10.0), // TODO
-                                Degrees.of(190.0))), // TODO
+                                Degrees.of(0.0),
+                                Degrees.of(-20.0),
+                                Degrees.of(145.0))),
                 // Back right corner right-facing camera
                 new Transform3d(
                         new Translation3d(
-                                Inches.of(13.5), // TODO
-                                Inches.of(-13.5), // TODO
-                                Inches.of(22.0)), // TODO
+                                Inches.of(-5.25),
+                                Inches.of(-13.0),
+                                Inches.of(15.25)),
                         new Rotation3d(
-                                Degrees.of(0.0), // TODO
-                                Degrees.of(10.0), // TODO
-                                Degrees.of(45.0))) // TODO
+                                Degrees.of(0.0),
+                                Degrees.of(-20.0),
+                                Degrees.of(-45.0)))
         };
 
         /** The constants for all cameras */
@@ -95,7 +95,7 @@ public class Vision extends SubsystemBase implements BaseVision {
             CAMERA_CONSTANTS.WIDTH = 1600;
             CAMERA_CONSTANTS.HEIGHT = 1304;
             CAMERA_CONSTANTS.FOV = 92.0;
-            CAMERA_CONSTANTS.FPS = 30.0; // TODO
+            CAMERA_CONSTANTS.FPS = 30.0;
             CAMERA_CONSTANTS.AVG_LATENCY = 30;
             CAMERA_CONSTANTS.STDDEV_LATENCY = 15;
         }
@@ -163,23 +163,23 @@ public class Vision extends SubsystemBase implements BaseVision {
 
     /** A ThriftyCam on the back left of the robot, facing backwards */
     private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("backLeftBack", ROBOT_TO_CAMS[0],
-            CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+            CAMERA_CONSTANTS, 0.2, 0.1, field);
 
     /** A ThriftyCam on the back left of the robot, facing left */
     private final AprilTagPhotonCamera camBackLeftLeft = new AprilTagPhotonCamera("backLeftLeft", ROBOT_TO_CAMS[1],
-            CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+            CAMERA_CONSTANTS, 0.2, 0.1, field);
 
-    // /** A ThriftyCam on the back right of the robot, facing backwards */
-    // private final AprilTagPhotonCamera camBackRightBack = new AprilTagPhotonCamera("backRightBack", ROBOT_TO_CAMS[2],
-    //         CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+    /** A ThriftyCam on the back right of the robot, facing backwards */
+    private final AprilTagPhotonCamera camBackRightBack = new AprilTagPhotonCamera("backRightBack", ROBOT_TO_CAMS[2],
+            CAMERA_CONSTANTS, 0.2, 0.1, field);
 
-    // /** A ThriftyCam on the back right of the robot, facing right */
-    // private final AprilTagPhotonCamera camBackRightRight = new AprilTagPhotonCamera("backRightRight", ROBOT_TO_CAMS[3],
-    //         CAMERA_CONSTANTS, 0.2, 0.1, field); // TODO
+    /** A ThriftyCam on the back right of the robot, facing right */
+    private final AprilTagPhotonCamera camBackRightRight = new AprilTagPhotonCamera("backRightRight", ROBOT_TO_CAMS[3],
+            CAMERA_CONSTANTS, 0.2, 0.1, field);
 
     /** An array of all the cameras */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
-            camBackLeftBack, camBackLeftLeft, // camBackRightBack, camBackRightRight
+            camBackLeftBack, camBackLeftLeft, camBackRightBack, camBackRightRight
     };
 
     /** The latest poses */
@@ -323,8 +323,8 @@ public class Vision extends SubsystemBase implements BaseVision {
         return new Pose3d[] {
                 camBackLeftBack.getLoggedEstimatedRobotPose(),
                 camBackLeftLeft.getLoggedEstimatedRobotPose(),
-                // camBackRightBack.getLoggedEstimatedRobotPose(),
-                // camBackRightRight.getLoggedEstimatedRobotPose()
+                camBackRightBack.getLoggedEstimatedRobotPose(),
+                camBackRightRight.getLoggedEstimatedRobotPose()
         };
     }
 
@@ -334,8 +334,8 @@ public class Vision extends SubsystemBase implements BaseVision {
         return new Pose3d[] {
                 camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
                 camBackLeftLeft.getLoggedEstimatedTrigRobotPose(),
-                // camBackRightBack.getLoggedEstimatedTrigRobotPose(),
-                // camBackRightRight.getLoggedEstimatedTrigRobotPose()
+                camBackRightBack.getLoggedEstimatedTrigRobotPose(),
+                camBackRightRight.getLoggedEstimatedTrigRobotPose()
         };
     }
 
@@ -357,8 +357,8 @@ public class Vision extends SubsystemBase implements BaseVision {
         Pose3d[][] detectedTags = {
                 camBackLeftBack.getLoggedDetectedAprilTags(),
                 camBackLeftLeft.getLoggedDetectedAprilTags(),
-                // camBackRightBack.getLoggedDetectedAprilTags(),
-                // camBackRightRight.getLoggedDetectedAprilTags()
+                camBackRightBack.getLoggedDetectedAprilTags(),
+                camBackRightRight.getLoggedDetectedAprilTags()
         };
 
         int totalSize = 0;
@@ -381,10 +381,10 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Log
     public Pose3d[] getCameraPosesAgain() {
         return new Pose3d[] {
-            new Pose3d().transformBy(ROBOT_TO_CAMS[0]),
-            new Pose3d().transformBy(ROBOT_TO_CAMS[1]),
-            new Pose3d().transformBy(ROBOT_TO_CAMS[2]),
-            new Pose3d().transformBy(ROBOT_TO_CAMS[3])
+                new Pose3d().transformBy(ROBOT_TO_CAMS[0]),
+                new Pose3d().transformBy(ROBOT_TO_CAMS[1]),
+                new Pose3d().transformBy(ROBOT_TO_CAMS[2]),
+                new Pose3d().transformBy(ROBOT_TO_CAMS[3])
         };
     }
 }

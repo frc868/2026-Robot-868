@@ -145,25 +145,6 @@ public class Superstructure extends SubsystemBase {
                 .withName("superstructure.feedCommand");
     }
 
-    public Command deployIntakeCommand() {
-        return intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
-                .withTimeout(0.5)
-                .withName("superstructure.deployIntake");
-    }
-
-    public Command intakeCommand() {
-        return intake.runRollersCommand()
-                .withName("superstructure.intake");
-    }
-
-    public Command shootHubWhenReadyCommand() {
-        return Commands.sequence(
-                Commands.waitUntil(isReadyToShoot),
-                feedCommand())
-                .deadlineWith(prepareHubScoreInPlaceCommand())
-                .withName("superstructure.shootHubWhenReady");
-    }
-
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
      * shoot to a given pose. Uses different LUTs depending on passing status.
@@ -172,7 +153,8 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command prepareShootToArbitraryPoseCommand(Supplier<Pose3d> targetPoseSupplier) {
-        Supplier<Distance> xyDistanceToTargetSupplier = () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get());
+        Supplier<Distance> xyDistanceToTargetSupplier = () -> shotCalculator
+                .getXYDistanceToTarget(targetPoseSupplier.get());
 
         return Commands.parallel(
                 turret.trackTargetOnTheMoveCommand(targetPoseSupplier),

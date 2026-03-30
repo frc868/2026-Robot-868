@@ -1,8 +1,6 @@
 package frc.robot;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Radians;
-import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.*;
 
 import java.io.IOException;
 import java.util.List;
@@ -16,11 +14,7 @@ import com.techhounds.houndutil.houndlib.DoubleContainer;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import frc.robot.subsystems.Drivetrain;
-import frc.robot.subsystems.Intake;
-import frc.robot.subsystems.ShooterHood;
-import frc.robot.subsystems.Superstructure;
+import frc.robot.subsystems.*;
 
 public class Autos {
     public static AutoRoutine Two_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
@@ -98,17 +92,19 @@ public class Autos {
         Pose2d startingPose = split1.getStartingHolonomicPose()
                 .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
 
-        Command command = new SequentialCommandGroup(
-                superstructure.deployIntakeCommand().withTimeout(0.3),
+        Command command = Commands.sequence(
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).withTimeout(0.5),
 
                 Commands.deadline(
                         drivetrain.followPathCommand(split1),
-                        superstructure.intakeCommand()),
+                        intake.runRollersCommand()),
                 drivetrain.followPathCommand(split2),
                 drivetrain.followPathCommand(split3),
 
                 Commands.waitSeconds(1.),
-                superstructure.shootHubWhenReadyCommand()
+                Commands.sequence(
+                        Commands.waitUntil(superstructure.isReadyToShoot),
+                        superstructure.feedCommand())
                         .alongWith(intake.shuffleCommand())
                         .withTimeout(10));
 
@@ -124,17 +120,19 @@ public class Autos {
         Pose2d startingPose = split1.getStartingHolonomicPose()
                 .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
 
-        Command command = new SequentialCommandGroup(
-                superstructure.deployIntakeCommand().withTimeout(0.3),
+        Command command = Commands.sequence(
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).withTimeout(0.5),
 
                 Commands.deadline(
                         drivetrain.followPathCommand(split1),
-                        superstructure.intakeCommand()),
+                        intake.runRollersCommand()),
                 drivetrain.followPathCommand(split2),
                 drivetrain.followPathCommand(split3),
 
                 Commands.waitSeconds(1.),
-                superstructure.shootHubWhenReadyCommand()
+                Commands.sequence(
+                        Commands.waitUntil(superstructure.isReadyToShoot),
+                        superstructure.feedCommand())
                         .alongWith(intake.shuffleCommand())
                         .withTimeout(10));
 
@@ -204,19 +202,23 @@ public class Autos {
                         "Segment 0 has no starting holonomic pose"));
 
         Command command = Commands.sequence(
-                superstructure.deployIntakeCommand().withTimeout(0.3),
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).withTimeout(0.3),
                 Commands.deadline(
                         Commands.sequence(
                                 drivetrain.followPathCommand(startToCenter1),
                                 drivetrain.followPathCommand(centerToScore1)),
-                        superstructure.intakeCommand()),
-                superstructure.shootHubWhenReadyCommand()
+                        intake.runRollersCommand()),
+                Commands.sequence(
+                        Commands.waitUntil(superstructure.isReadyToShoot),
+                        superstructure.feedCommand())
                         .alongWith(Commands.waitSeconds(1.2).andThen(intake.shuffleCommand()))
                         .withTimeout(4),
                 Commands.deadline(
                         drivetrain.followPathCommand(score1Center2),
-                        superstructure.intakeCommand()),
-                superstructure.shootHubWhenReadyCommand()
+                        intake.runRollersCommand()),
+                Commands.sequence(
+                        Commands.waitUntil(superstructure.isReadyToShoot),
+                        superstructure.feedCommand())
                         .alongWith(Commands.waitSeconds(1.5).andThen(intake.shuffleCommand()))
                         .withTimeout(5));
 
@@ -387,26 +389,32 @@ public class Autos {
                 startingPose);
     }
 
-    public static AutoRoutine LeftSideTwoTrench(Drivetrain drivetrain, Superstructure superstructure, Intake intake) throws IOException, ParseException {
+    public static AutoRoutine LeftSideTwoTrench(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+            throws IOException, ParseException {
         PathPlannerPath split1 = PathPlannerPath.fromChoreoTrajectory("LeftSideTrench", 0);
         PathPlannerPath split2 = PathPlannerPath.fromChoreoTrajectory("LeftSideTrench", 1);
 
-        Pose2d startingPose = split1.getStartingHolonomicPose().orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+        Pose2d startingPose = split1.getStartingHolonomicPose()
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
 
         Command command = Commands.sequence(
-                superstructure.deployIntakeCommand().withTimeout(0.3),
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).withTimeout(0.5),
                 Commands.deadline(
                         drivetrain.followPathCommand(split1),
-                        superstructure.intakeCommand()),
-                superstructure.shootHubWhenReadyCommand()
+                        intake.runRollersCommand()),
+                Commands.sequence(
+                        Commands.waitUntil(superstructure.isReadyToShoot),
+                        superstructure.feedCommand())
                         .alongWith(Commands.waitSeconds(1.2)
                                 .andThen(intake.shuffleCommand()))
                         .withTimeout(4),
                 Commands.deadline(
-                            Commands.sequence(
+                        Commands.sequence(
                                 drivetrain.followPathCommand(split2)),
-                        superstructure.intakeCommand()),
-                superstructure.shootHubWhenReadyCommand()
+                        intake.runRollersCommand()),
+                Commands.sequence(
+                        Commands.waitUntil(superstructure.isReadyToShoot),
+                        superstructure.feedCommand())
                         .alongWith(Commands.waitSeconds(1.5)
                                 .andThen(intake.shuffleCommand()))
                         .withTimeout(5));

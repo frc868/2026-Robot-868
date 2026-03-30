@@ -30,13 +30,13 @@
                 },
                 {
                     "axis": "z",
-                    "degrees": 145
+                    "degrees": -145
                 }
             ],
             "position": [
-                -0.2794,
-                -0.2794,
-                0.3683
+                -0.29,
+                0.32,
+                0.39
             ],
             "resolution": [
                 1600,
@@ -53,19 +53,19 @@
                 },
                 {
                     "axis": "z",
-                    "degrees": -35
+                    "degrees": 45
                 }
             ],
             "position": [
-                -0.2286,
-                -0.3048,
-                0.3683
+                -0.019,
+                0.33,
+                0.37
             ],
             "resolution": [
                 1600,
                 1304
             ],
-            "fov": 55
+            "fov": 92
         },
         {
             "name": "backRightBack",
@@ -76,42 +76,42 @@
                 },
                 {
                     "axis": "z",
-                    "degrees": 190
+                    "degrees": 145
                 }
             ],
             "position": [
-                0.34,
-                -0.34,
-                0.56
+                -0.16,
+                -0.23,
+                0.39
             ],
             "resolution": [
                 1600,
                 1304
             ],
-            "fov": 55
+            "fov": 92
         },
         {
             "name": "backRightRight",
             "rotations": [
                 {
                     "axis": "y",
-                    "degrees": -10
+                    "degrees": -20
                 },
                 {
                     "axis": "z",
-                    "degrees": 45
+                    "degrees": -45
                 }
             ],
             "position": [
-                0.34,
-                -0.34,
-                0.56
+                -0.13,
+                -0.33,
+                0.39
             ],
             "resolution": [
                 1600,
                 1304
             ],
-            "fov": 55
+            "fov": 92
         }
     ],
     "components": [
