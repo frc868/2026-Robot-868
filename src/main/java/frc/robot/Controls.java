@@ -7,12 +7,11 @@ import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import frc.robot.subsystems.*;
-
 
 public class Controls {
     /** The controls on the Virpil the driver will mostly use */
@@ -20,8 +19,6 @@ public class Controls {
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
         CommandVirpilAlphaPrime joystick = new CommandVirpilAlphaPrime(port);
-
-        Trigger isTeleopEnabled = new Trigger(DriverStation::isTeleopEnabled);
 
         // DRIVETRAIN
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
@@ -35,26 +32,23 @@ public class Controls {
         joystick.stickButton().onTrue(drivetrain.resetGyroCommand());
 
         // drive to alliance HP
-        joystick.centerTopHatRight()
-                .whileTrue(drivetrain
-                        .driveToPoseCommand(
-                                () -> Utils.shouldFlipValueToRed() ? INTAKE_FROM_RED_HP : INTAKE_FROM_BLUE_HP)
-                        .until(joystick.centerTopHatButton()));
+        joystick.centerTopHatRight().whileTrue(drivetrain.driveToPoseCommand(
+                () -> Utils.shouldFlipValueToRed() ? INTAKE_FROM_RED_HP : INTAKE_FROM_BLUE_HP));
         // lock to alliance DS line
         joystick.centerTopHatLeft().whileTrue(drivetrain.lockToLineCommand(
-                () -> Utils.shouldFlipValueToRed() ? RED_DRIVER_STATION_LINE : BLUE_DRIVER_STATION_LINE,
-                () -> Utils.shouldFlipValueToRed() ? RED_DRIVER_STATION_LINE.getRotation()
-                        : BLUE_DRIVER_STATION_LINE.getRotation(),
-                () -> -joystick.getX(), () -> -joystick.getY()).until(joystick.centerTopHatButton()));
+                () -> Utils.shouldFlipValueToRed() ? RED_DRIVER_STATION_LINE
+                        : BLUE_DRIVER_STATION_LINE,
+                () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
 
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // TURRET
-        isTeleopEnabled.whileTrue(turret.trackTargetOnTheMoveCommand(
+        RobotModeTriggers.teleop().whileTrue(turret.trackTargetOnTheMoveCommand(
                 () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
 
         // INTAKE
-        isTeleopEnabled.onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+        RobotModeTriggers.teleop()
+                .onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
                 intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
@@ -69,6 +63,9 @@ public class Controls {
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
+
+        joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
+                .whileTrue(intake.reverseRollersCommand().alongWith(hopper.reverseRollersCommand()));
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         // .whileTrue(shooter.spinAtVelocityCommand(() ->
@@ -114,6 +111,8 @@ public class Controls {
                 .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
                         .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
                         .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
+
+        controller.y().onTrue(superstructure.moveAllToZeroCommand());
 
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

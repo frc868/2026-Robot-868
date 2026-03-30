@@ -27,7 +27,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     /** The unchanging variables of this mechanism */
     public static final class Constants {
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 9;
+        public static final int CAN_ID = 22;
         /** The CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
 
@@ -74,14 +74,14 @@ public class Feeder extends SubsystemBase implements BaseIntake {
 
     @Override
     public Command runRollersCommand() {
-        return startEnd(
+        return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(FORWARD_VOLTAGE)),
                 () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return startEnd(
+        return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(REVERSE_VOLTAGE)),
                 () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
     }

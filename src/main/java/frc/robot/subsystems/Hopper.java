@@ -24,7 +24,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     /** The unchanging variables of this mechanism */
     public static final class Constants {
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 7;
+        public static final int CAN_ID = 1;
         /** THe CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
 
@@ -74,7 +74,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
 
     @Override
     public Command runRollersCommand() {
-        return startEnd(
+        return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(FEEDING_VOLTAGE)),
                 () -> motor.stopMotor());
     }
@@ -85,14 +85,14 @@ public class Hopper extends SubsystemBase implements BaseIntake {
      * @return the command
      */
     public Command runRollersSlowCommand() {
-        return startEnd(
+        return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(INTAKING_VOLTAGE)),
                 () -> motor.stopMotor()); 
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return startEnd(
+        return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(REVERSE_VOLTAGE)),
                 () -> motor.stopMotor());
     }

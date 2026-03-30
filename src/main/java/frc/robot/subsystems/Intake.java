@@ -15,7 +15,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
@@ -65,9 +64,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             }
 
             /** The CAN ID of the left linear motor */
-            public static final int CAN_ID_LEFT = 12;
+            public static final int CAN_ID_LEFT = 2;
             /** The CAN ID of the right linear motor */
-            public static final int CAN_ID_RIGHT = 18;
+            public static final int CAN_ID_RIGHT = 7;
             /** The CAN bus of the linear motors */
             public static final String CAN_BUS = "canivore";
 
@@ -117,14 +116,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         /** The variables for the rollers for fuel intaking */
         public static final class ROLLER {
             /** The CAN ID of the left roller motor */
-            public static final int CAN_ID_LEFT = 23;
+            public static final int CAN_ID_LEFT = 9;
             /** The CAN ID of the right roller motor */
-            public static final int CAN_ID_RIGHT = 19;
+            public static final int CAN_ID_RIGHT = 8;
             /** The CAN bus of the roller motors */
             public static final String CAN_BUS = "rio";
 
             /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(60);
+            public static final Current CURRENT_LIMIT = Amps.of(40);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -341,13 +340,6 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("intake.moveToPosition");
     }
 
-    // public boolean stallChecker() {
-    // return (((leftMotor.getStatorCurrent()).getValueAsDouble() >
-    // (Constants.LEFT_CURRENT_LIMIT.in(Amps)))
-    // && ((leftMotor.getVelocity()).getValueAsDouble()) <
-    // Constants.STALL_VELOCITY);
-    // }
-
     // HORIZONTAL distance
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
@@ -453,8 +445,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     @Log
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, LINEAR.TOLERANCE);
-    } // TODO Measure.isNear(target, tolerance)
+        return getPosition().isNear(goalPosition, LINEAR.TOLERANCE);
+    }
 
     /**
      * Get the pose of the intake

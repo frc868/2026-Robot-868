@@ -14,7 +14,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -29,14 +28,11 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.ShooterHood.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -60,7 +56,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         }
 
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 22;
+        public static final int CAN_ID = 16;
         /** The CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
 
@@ -396,7 +392,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
      */
     @Log
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
+        return getPosition().isNear(goalPosition, TOLERANCE);
     }
 
     /**

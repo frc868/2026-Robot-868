@@ -70,11 +70,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The constants for the swerve module at the front left corner of the bot */
         public static final class FRONT_LEFT {
             /** The CAN ID of the front right drive motor */
-            public static final int DRIVE_MOTOR_ID = 15;
+            public static final int DRIVE_MOTOR_ID = 4;
             /** The CAN ID of the front right steer motor */
-            public static final int STEER_MOTOR_ID = 14;
+            public static final int STEER_MOTOR_ID = 3;
             /** The CAN ID of the front right steer encoder */
-            public static final int STEER_ENCODER_ID = 1;
+            public static final int STEER_ENCODER_ID = 0;
             /** The angular offset of the front right steer encoder */
             public static final Angle ENCODER_OFFSET = Rotations.of(0.329834 - 0.75);
         }
@@ -82,11 +82,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The constants for the swerve module at the front right corner of the bot */
         public static final class FRONT_RIGHT {
             /** The CAN ID of the front left drive motor */
-            public static final int DRIVE_MOTOR_ID = 16;
+            public static final int DRIVE_MOTOR_ID = 5;
             /** The CAN ID of the front left steer motor */
-            public static final int STEER_MOTOR_ID = 17;
+            public static final int STEER_MOTOR_ID = 6;
             /** The CAN ID of the front left steer encoder */
-            public static final int STEER_ENCODER_ID = 0;
+            public static final int STEER_ENCODER_ID = 1;
             /** The angular offset of the front left steer encoder */
             public static final Angle ENCODER_OFFSET = Rotations.of(0.383057 - 0.75);
         }
@@ -94,11 +94,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The constants for the swerve module at the back left corner of the bot */
         public static final class BACK_LEFT {
             /** The CAN ID of the back right drive motor */
-            public static final int DRIVE_MOTOR_ID = 5;
+            public static final int DRIVE_MOTOR_ID = 20;
             /** The CAN ID of the back right steer motor */
-            public static final int STEER_MOTOR_ID = 6;
+            public static final int STEER_MOTOR_ID = 21;
             /** The CAN ID of the back right steer encoder */
-            public static final int STEER_ENCODER_ID = 3;
+            public static final int STEER_ENCODER_ID = 2;
             /** The angular offset of the back right steer encoder */
             public static final Angle ENCODER_OFFSET = Rotations.of(-0.163330 + 0.25);
         }
@@ -106,11 +106,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The constants for the swerve module at the back right corner of the bot */
         public static final class BACK_RIGHT {
             /** The CAN ID of the back left drive motor */
-            public static final int DRIVE_MOTOR_ID = 3;
+            public static final int DRIVE_MOTOR_ID = 11;
             /** The CAN ID of the back left steer motor */
-            public static final int STEER_MOTOR_ID = 2;
+            public static final int STEER_MOTOR_ID = 10;
             /** The CAN ID of the back left steer encoder */
-            public static final int STEER_ENCODER_ID = 2;
+            public static final int STEER_ENCODER_ID = 3;
             /** The angular offset of the back left steer encoder */
             public static final Angle ENCODER_OFFSET = Rotations.of(-0.101074 + 0.25);
         }
@@ -603,8 +603,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     public Command lockToLineCommand(Supplier<Pose2d> poseSupplier, Supplier<Rotation2d> rotationTransformSupplier,
-            DoubleSupplier xJoystickSupplier,
-            DoubleSupplier yJoystickSupplier) {
+            DoubleSupplier xJoystickSupplier, DoubleSupplier yJoystickSupplier) {
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
         SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
 
@@ -647,8 +646,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             xJoystick = Math.copySign(Math.pow(xJoystick, Controls.JOYSTICK_CURVE_EXP), xJoystick);
             xJoystick = xSpeedLimiter.calculate(xJoystick);
             xJoystick *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-            if (DriverStation.getAlliance().isPresent() &&
-                    DriverStation.getAlliance().get() == Alliance.Red) {
+            if (Utils.shouldFlipValueToRed()) {
                 xJoystick *= -1;
             }
 

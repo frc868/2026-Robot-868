@@ -14,7 +14,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.techhounds.houndutil.houndlib.EqualsUtil;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -41,9 +40,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     /** The unchanging variables of this mechanism */
     public static final class Constants {
         /** The CAN ID of the left motor */
-        public static final int LEFT_CAN_ID = 20;
+        public static final int LEFT_CAN_ID = 15;
         /** The CAN ID of the right motor */
-        public static final int RIGHT_CAN_ID = 21;
+        public static final int RIGHT_CAN_ID = 17;
         /** THe CAN bus the motors are on */
         public static final String CAN_BUS = "canivore";
 
@@ -339,6 +338,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
      */
     @Log
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getVelocity(), goalVelocity, TOLERANCE);
+        return getVelocity().isNear(goalVelocity, TOLERANCE);
     }
 }

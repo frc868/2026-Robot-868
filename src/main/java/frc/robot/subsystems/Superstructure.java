@@ -1,5 +1,7 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Degrees;
+
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -7,10 +9,12 @@ import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -125,10 +129,10 @@ public class Superstructure extends SubsystemBase {
         });
     }
 
-    // @Override
-    // public void periodic() {
-    // DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
-    // }
+    @Override
+    public void periodic() {
+        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    }
 
     /**
      * Creates a command that waits to run the spindexer until the feeder has spun
@@ -238,5 +242,18 @@ public class Superstructure extends SubsystemBase {
         return prepareShootToArbitraryPoseCommand(
                 () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose()))
                 .withName("superstructure.prepareAdaptiveShootOnTheMove");
+    }
+
+    /**
+     * Creates a command that moves everything to zero. Useful before powering off
+     * 
+     * @return the command
+     */
+    public Command moveAllToZeroCommand() {
+        return Commands.parallel(
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.ZERO),
+                shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.ZERO),
+                turret.moveToPositionCommand(() -> Turret.Constants.POSITION.ZERO),
+                drivetrain.controlledRotateCommand(() -> Degrees.zero()));
     }
 }
