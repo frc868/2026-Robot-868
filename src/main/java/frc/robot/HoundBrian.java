@@ -35,8 +35,8 @@ public class HoundBrian {
         new Trigger(intakeButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 intake.resetPositionCommand().ignoringDisable(true));
 
-        new Trigger(turretButton::get).negate().and(DriverStation::isDisabled).onTrue(
-                turret.resetPositionCommand().ignoringDisable(true));
+        // new Trigger(turretButton::get).negate().and(DriverStation::isDisabled).onTrue(
+        //         turret.resetPositionCommand().ignoringDisable(true));
 
         new Trigger(shooterHoodButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 shooterHood.resetPositionCommand().ignoringDisable(true));
@@ -48,7 +48,7 @@ public class HoundBrian {
                 Commands.parallel(
                         drivetrain.coastMotorsCommand(),
                         intake.coastMotorsCommand(),
-                        turret.coastMotorsCommand(),
+                        // turret.coastMotorsCommand(),
                         shooterHood.coastMotorsCommand(),
                         climber.coastMotorsCommand()).ignoringDisable(true));
     }

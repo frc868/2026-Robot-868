@@ -64,7 +64,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 18.0 / 1.0;
+        public static final double GEAR_RATIO = 54.0 / 1.0;
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 

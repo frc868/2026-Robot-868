@@ -57,7 +57,7 @@ public class Superstructure extends SubsystemBase {
         this.turret = turret;
         this.shotCalculator = shotCalculator;
 
-        isReadyToShoot = shooter.isAtGoal.and(turret.isAtGoal).and(shooterHood.isAtGoal);
+        isReadyToShoot = shooter.isAtGoal/*.and(turret.isAtGoal)*/.and(shooterHood.isAtGoal);
         // lifted directly from WPILib 2026 docs
         isAllianceHubActive = new Trigger(() -> {
             Optional<Alliance> alliance = DriverStation.getAlliance();
@@ -144,7 +144,7 @@ public class Superstructure extends SubsystemBase {
         return Commands.parallel(
                 feeder.runRollersCommand(),
                 Commands.sequence(
-                        Commands.waitSeconds(0.4),
+                        Commands.waitSeconds(0.2),
                         hopper.runRollersCommand()))
                 .withName("superstructure.feedCommand");
     }
@@ -161,7 +161,7 @@ public class Superstructure extends SubsystemBase {
                 .getXYDistanceToTarget(targetPoseSupplier.get());
 
         return Commands.parallel(
-                turret.trackTargetOnTheMoveCommand(targetPoseSupplier),
+                // turret.trackTargetOnTheMoveCommand(targetPoseSupplier),
                 Commands.either(
                         Commands.parallel(
                                 shooterHood.targetPassingCommand(xyDistanceToTargetSupplier),

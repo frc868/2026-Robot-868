@@ -46,8 +46,6 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
@@ -76,7 +74,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the front right steer encoder */
             public static final int STEER_ENCODER_ID = 0;
             /** The angular offset of the front right steer encoder */
-            public static final Angle ENCODER_OFFSET = Rotations.of(0.329834 - 0.75);
+            public static final Angle ENCODER_OFFSET = Rotations.of(-0.101562 - 0.25);
         }
 
         /** The constants for the swerve module at the front right corner of the bot */
@@ -88,7 +86,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the front left steer encoder */
             public static final int STEER_ENCODER_ID = 1;
             /** The angular offset of the front left steer encoder */
-            public static final Angle ENCODER_OFFSET = Rotations.of(0.383057 - 0.75);
+            public static final Angle ENCODER_OFFSET = Rotations.of(-0.164307 - 0.25);
         }
 
         /** The constants for the swerve module at the back left corner of the bot */
@@ -100,7 +98,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the back right steer encoder */
             public static final int STEER_ENCODER_ID = 2;
             /** The angular offset of the back right steer encoder */
-            public static final Angle ENCODER_OFFSET = Rotations.of(-0.163330 + 0.25);
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.381592 - 0.25);
         }
 
         /** The constants for the swerve module at the back right corner of the bot */
@@ -112,7 +110,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             /** The CAN ID of the back left steer encoder */
             public static final int STEER_ENCODER_ID = 3;
             /** The angular offset of the back left steer encoder */
-            public static final Angle ENCODER_OFFSET = Rotations.of(-0.101074 + 0.25);
+            public static final Angle ENCODER_OFFSET = Rotations.of(0.328613 - 0.25);
         }
 
         /** The CAN ID of the Pigeon 2.0 gyro */
@@ -344,9 +342,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
         // pigeon upside down
         Pigeon2Configuration pigeonConfig = new Pigeon2Configuration();
-        pigeonConfig.MountPose.withMountPoseRoll(-179.666);
-        pigeonConfig.MountPose.withMountPoseYaw(28.561);
-        pigeonConfig.MountPose.withMountPosePitch(3.395);
+        pigeonConfig.MountPose.withMountPoseRoll(179.715);
+        pigeonConfig.MountPose.withMountPoseYaw(95.074);
+        pigeonConfig.MountPose.withMountPosePitch(0.285);
         pigeon.getConfigurator().apply(pigeonConfig);
     }
 

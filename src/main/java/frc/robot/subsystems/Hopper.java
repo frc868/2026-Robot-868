@@ -8,6 +8,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -64,6 +65,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         }
 
         motorConfig.MotorOutput.withInverted(INVERSION);
+        motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
 
         motor.getConfigurator().apply(motorConfig);
 

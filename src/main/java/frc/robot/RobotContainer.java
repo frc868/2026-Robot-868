@@ -36,7 +36,7 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Vision vision = new Vision();
     @Log(groups = "subsystems")
-    Turret turret = new Turret(drivetrain);
+    Turret turret = null; // new Turret(drivetrain);
     @Log(groups = "subsystems")
     ShooterHood shooterHood = new ShooterHood(turret);
     @Log(groups = "subsystems")
@@ -87,6 +87,7 @@ public class RobotContainer {
 
     public void configureAuto() {
         try {
+            AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
             AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Left(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Right(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));

@@ -43,8 +43,8 @@ public class Controls {
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // TURRET
-        RobotModeTriggers.teleop().whileTrue(turret.trackTargetOnTheMoveCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
+        // RobotModeTriggers.teleop().whileTrue(turret.trackTargetOnTheMoveCommand(
+        //         () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
 
         // INTAKE
         RobotModeTriggers.teleop()
@@ -60,9 +60,9 @@ public class Controls {
         joystick.bottomHatButton().whileTrue(hopper.reverseRollersCommand());
 
         // MULTIPLE
-        joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
-        joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
+        // joystick.triggerSoftPress().or(joystick.triggerHardPress())
+        //         .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
+        joystick.triggerHardPress().whileTrue(superstructure.feedCommand().onlyWhile(superstructure.isReadyToShoot).repeatedly());
 
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
                 .whileTrue(intake.reverseRollersCommand().alongWith(hopper.reverseRollersCommand()));
@@ -89,7 +89,7 @@ public class Controls {
         controller.y().toggleOnTrue(hopper.runRollersCommand());
         controller.rightStick()
                 .onTrue(intake.resetPositionCommand().ignoringDisable(true)
-                        .alongWith(turret.resetPositionCommand().ignoringDisable(true))
+                        // .alongWith(turret.resetPositionCommand().ignoringDisable(true))
                         .alongWith(shooterHood.resetPositionCommand()).ignoringDisable(true)
                         .alongWith(drivetrain.resetGyroCommand())
                         .alongWith(Commands.runOnce(() -> drivetrain.swerve
@@ -103,16 +103,16 @@ public class Controls {
         CommandXboxController controller = new CommandXboxController(port);
 
         controller.b().onTrue(intake.resetPositionCommand().ignoringDisable(true)
-                .alongWith(turret.resetPositionCommand().ignoringDisable(true))
+                // .alongWith(turret.resetPositionCommand().ignoringDisable(true))
                 .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
                 .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)));
 
-        controller.back()
-                .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
-                        .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
-                        .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
+        // controller.back()
+        //         .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
+        //                 .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
+        //                 .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
 
-        controller.y().onTrue(superstructure.moveAllToZeroCommand());
+        // controller.y().onTrue(superstructure.moveAllToZeroCommand());
 
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
