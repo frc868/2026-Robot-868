@@ -36,7 +36,7 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Vision vision = new Vision();
     @Log(groups = "subsystems")
-    Turret turret = null; // new Turret(drivetrain);
+    Turret turret = new Turret(drivetrain);
     @Log(groups = "subsystems")
     ShooterHood shooterHood = new ShooterHood(turret);
     @Log(groups = "subsystems")

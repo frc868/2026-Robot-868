@@ -226,7 +226,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 new Translation2d(WHEEL_BASE.div(2.0), TRACK_WIDTH.div(2.0)),
                 new Translation2d(WHEEL_BASE.div(2.0), TRACK_WIDTH.div(2.0).unaryMinus()),
                 new Translation2d(WHEEL_BASE.div(2.0).unaryMinus(), TRACK_WIDTH.div(2.0)),
-                new Translation2d(WHEEL_BASE.div(-2.0).unaryMinus(), TRACK_WIDTH.div(2.0).unaryMinus()) };
+                new Translation2d(WHEEL_BASE.div(2.0).unaryMinus(), TRACK_WIDTH.div(2.0).unaryMinus()) };
         /** An object representing the locations of each swerve module */
         public static final SwerveDriveKinematics KINEMATICS = new SwerveDriveKinematics(SWERVE_MODULE_LOCATIONS[0],
                 SWERVE_MODULE_LOCATIONS[1], SWERVE_MODULE_LOCATIONS[2], SWERVE_MODULE_LOCATIONS[3]);
