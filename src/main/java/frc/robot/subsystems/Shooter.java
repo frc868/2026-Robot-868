@@ -40,9 +40,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     /** The unchanging variables of this mechanism */
     public static final class Constants {
         /** The CAN ID of the left motor */
-        public static final int LEFT_CAN_ID = 15;
+        public static final int CAN_ID_LEFT = 15;
         /** The CAN ID of the right motor */
-        public static final int RIGHT_CAN_ID = 17;
+        public static final int CAN_ID_RIGHT = 17;
         /** THe CAN bus the motors are on */
         public static final String CAN_BUS = "canivore";
 
@@ -174,33 +174,28 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     /** Initialize the flywheel */
     public Shooter() {
+        leftMotor = new TalonFX(CAN_ID_LEFT, CAN_BUS);
+        rightMotor = new TalonFX(CAN_ID_RIGHT, CAN_BUS);
         TalonFXConfiguration motorsConfig = new TalonFXConfiguration();
 
-        motorsConfig.MotorOutput
-                .withNeutralMode(NeutralModeValue.Coast)
-                .withInverted(INVERSION);
-
+        if (RobotBase.isReal()) {
+            motorsConfig.CurrentLimits
+                    .withStatorCurrentLimit(CURRENT_LIMIT)
+                    .withStatorCurrentLimitEnable(true);
+        }
         motorsConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
-
+        motorsConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Coast);
+        motorsConfig.Slot0.withKS(kS).withKV(kV).withKA(kA).withKP(kP).withKI(kI).withKD(kD);
         motorsConfig.MotionMagic // for some reason it won't work without this
                 .withMotionMagicAcceleration(9999)
                 .withMotionMagicJerk(9999);
 
-        if (RobotBase.isReal()) {
-            motorsConfig.CurrentLimits
-                    .withStatorCurrentLimit(CURRENT_LIMIT.in(Amps))
-                    .withStatorCurrentLimitEnable(true);
-        }
-
-        motorsConfig.Slot0.withKS(kS).withKV(kV).withKA(kA).withKP(kP).withKI(kI).withKD(kD);
-
-        leftMotor = new TalonFX(LEFT_CAN_ID, CAN_BUS);
         leftMotor.getConfigurator().apply(motorsConfig);
-
-        rightMotor = new TalonFX(RIGHT_CAN_ID, CAN_BUS);
         rightMotor.getConfigurator().apply(motorsConfig);
 
-        rightMotor.setControl(new Follower(LEFT_CAN_ID, MotorAlignmentValue.Opposed));
+        rightMotor.setControl(new Follower(CAN_ID_LEFT, MotorAlignmentValue.Opposed));
 
         velocitySignal = leftMotor.getVelocity();
         accelerationSignal = leftMotor.getAcceleration();

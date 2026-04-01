@@ -121,7 +121,6 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
     /** Intialize the climber */
     public Climber() {
         motor = new TalonFX(CAN_ID, CAN_BUS);
-
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
         if (RobotBase.isReal()) {
@@ -129,9 +128,10 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
                     .withStatorCurrentLimit(CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
-
-        motorConfig.MotorOutput.withInverted(INVERSION);
-        motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
+        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
 
         motor.getConfigurator().apply(motorConfig);
 

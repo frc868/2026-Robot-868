@@ -58,15 +58,14 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         motor = new TalonFX(CAN_ID, CAN_BUS);
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
-        motorConfig.MotorOutput
-                .withInverted(INVERSION)
-                .withNeutralMode(NeutralModeValue.Brake);
-
         if (RobotBase.isReal()) {
             motorConfig.CurrentLimits
                     .withStatorCurrentLimit(CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
 
         motor.getConfigurator().apply(motorConfig);
 

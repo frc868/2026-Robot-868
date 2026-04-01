@@ -63,7 +63,6 @@ public class Hopper extends SubsystemBase implements BaseIntake {
                     .withStatorCurrentLimit(CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
-
         motorConfig.MotorOutput
                 .withInverted(INVERSION)
                 .withNeutralMode(NeutralModeValue.Coast);

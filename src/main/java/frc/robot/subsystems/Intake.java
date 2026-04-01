@@ -163,9 +163,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                     / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)))
             .withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a roller voltage */
-    private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
-    /** The controller to set a roller voltage */
     private final VoltageOut linearVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    /** The controller to set a roller voltage */
+    private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
     /** A signal containing the angle of the intake pinions */
     private final StatusSignal<Angle> positionLinearSignal;
@@ -189,8 +189,11 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     /** The simulation representation of the linear intake extension */
     private final LinearSystemSim<N2, N1, N2> sim = new LinearSystemSim<>(
-            LinearSystemId.createElevatorSystem(LINEAR.MOTOR_GEARBOX_REPR, LINEAR.MASS.in(Kilograms),
-                    LINEAR.PINION_PITCH_DIAMETER.div(2.0).in(Meters), LINEAR.GEAR_RATIO));
+            LinearSystemId.createElevatorSystem(
+                    LINEAR.MOTOR_GEARBOX_REPR,
+                    LINEAR.MASS.in(Kilograms),
+                    LINEAR.PINION_PITCH_DIAMETER.div(2.0).in(Meters),
+                    LINEAR.GEAR_RATIO));
 
     /** Whether the intake is at stow */
     @Log
@@ -204,48 +207,23 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     /** Initialize the intake */
     public Intake() {
-        // Rollers
-        leftRollerMotor = new TalonFX(ROLLER.CAN_ID_LEFT, ROLLER.CAN_BUS);
-        rightRollerMotor = new TalonFX(ROLLER.CAN_ID_RIGHT, ROLLER.CAN_BUS);
-
-        TalonFXConfiguration rollerMotorsConfig = new TalonFXConfiguration();
-
-        if (RobotBase.isReal()) {
-            rollerMotorsConfig.CurrentLimits.withStatorCurrentLimit(ROLLER.CURRENT_LIMIT)
-                    .withStatorCurrentLimitEnable(true);
-        }
-
-        rollerMotorsConfig.MotorOutput.withInverted(ROLLER.INVERSION);
-        rollerMotorsConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
-
-        leftRollerMotor.getConfigurator().apply(rollerMotorsConfig);
-        rightRollerMotor.getConfigurator().apply(rollerMotorsConfig);
-
-        rightRollerMotor.setControl(new Follower(ROLLER.CAN_ID_LEFT, MotorAlignmentValue.Opposed));
-
-        voltageRollerSignal = leftRollerMotor.getMotorVoltage();
-
-        SignalManager.register(ROLLER.CAN_BUS, voltageRollerSignal);
-
         // Linear movement
         leftLinearMotor = new TalonFX(LINEAR.CAN_ID_LEFT, LINEAR.CAN_BUS);
         rightLinearMotor = new TalonFX(LINEAR.CAN_ID_RIGHT, LINEAR.CAN_BUS);
-
         TalonFXConfiguration linearMotorsConfig = new TalonFXConfiguration();
 
-        linearMotorsConfig.Slot0.withKP(LINEAR.kP).withKI(LINEAR.kI).withKD(LINEAR.kD).withKG(LINEAR.kG)
-                .withKS(LINEAR.kS).withKV(LINEAR.kV).withKA(LINEAR.kA);
-
         if (RobotBase.isReal()) {
-            linearMotorsConfig.CurrentLimits.withStatorCurrentLimit(LINEAR.CURRENT_LIMIT)
+            linearMotorsConfig.CurrentLimits
+                    .withStatorCurrentLimit(LINEAR.CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
-
-        linearMotorsConfig.MotorOutput.withInverted(LINEAR.LEFT_INVERSION);
-        linearMotorsConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
-
         linearMotorsConfig.Feedback.withSensorToMechanismRatio(LINEAR.GEAR_RATIO);
-
+        linearMotorsConfig.MotorOutput
+                .withInverted(LINEAR.LEFT_INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
+        linearMotorsConfig.Slot0.withKP(LINEAR.kP).withKI(LINEAR.kI).withKD(LINEAR.kD).withKG(LINEAR.kG)
+                .withKS(LINEAR.kS).withKV(LINEAR.kV).withKA(LINEAR.kA);
+        
         leftLinearMotor.getConfigurator().apply(linearMotorsConfig);
         linearMotorsConfig.MotorOutput.withInverted(LINEAR.RIGHT_INVERSION);
         rightLinearMotor.getConfigurator().apply(linearMotorsConfig);
@@ -276,6 +254,30 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                                                     MetersPerSecond));
                         },
                         this));
+
+        // Rollers
+        leftRollerMotor = new TalonFX(ROLLER.CAN_ID_LEFT, ROLLER.CAN_BUS);
+        rightRollerMotor = new TalonFX(ROLLER.CAN_ID_RIGHT, ROLLER.CAN_BUS);
+        TalonFXConfiguration rollerMotorsConfig = new TalonFXConfiguration();
+
+        if (RobotBase.isReal()) {
+            rollerMotorsConfig.CurrentLimits
+                    .withStatorCurrentLimit(ROLLER.CURRENT_LIMIT)
+                    .withStatorCurrentLimitEnable(true);
+        }
+
+        rollerMotorsConfig.MotorOutput
+                .withInverted(ROLLER.INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
+
+        leftRollerMotor.getConfigurator().apply(rollerMotorsConfig);
+        rightRollerMotor.getConfigurator().apply(rollerMotorsConfig);
+
+        rightRollerMotor.setControl(new Follower(ROLLER.CAN_ID_LEFT, MotorAlignmentValue.Opposed));
+
+        voltageRollerSignal = leftRollerMotor.getMotorVoltage();
+
+        SignalManager.register(ROLLER.CAN_BUS, voltageRollerSignal);
 
         isStowed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters));

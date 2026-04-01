@@ -199,7 +199,6 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     /** Initialize the shooter hood */
     public ShooterHood(Turret turret) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
-
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
         if (RobotBase.isReal()) {
@@ -207,11 +206,10 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                     .withStatorCurrentLimit(CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
-
-        motorConfig.MotorOutput.withInverted(INVERSION);
         motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
-        motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
-
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
         motorConfig.Slot0.withKP(kP).withKI(kI).withKD(kD).withKG(kG).withKS(kS).withKV(kV).withKA(kA)
                 .withGravityType(GravityTypeValue.Arm_Cosine);
 

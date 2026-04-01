@@ -60,7 +60,11 @@ public class Controls {
 
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
+                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand()
+                        .alongWith(drivetrain.teleopDriveCommand(
+                                () -> -joystick.getX() * Constants.SHOOTING_DRIVING_MULTIPLIER,
+                                () -> -joystick.getY() * Constants.SHOOTING_DRIVING_MULTIPLIER,
+                                () -> -joystick.getTwist() * Constants.SHOOTING_DRIVING_MULTIPLIER)));
         joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
 
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))

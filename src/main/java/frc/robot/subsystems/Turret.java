@@ -159,21 +159,17 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     /** Initialize the turret */
     public Turret(Drivetrain drivetrain) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
-
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
-
-        motorConfig.MotorOutput
-                .withInverted(INVERSION)
-                .withNeutralMode(NeutralModeValue.Brake);
-
-        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
 
         if (RobotBase.isReal()) {
             motorConfig.CurrentLimits
-                    .withStatorCurrentLimit(CURRENT_LIMIT.in(Amps))
+                    .withStatorCurrentLimit(CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
-
+        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
         motorConfig.Slot0.withKS(kS).withKV(kV).withKA(kA).withKP(kP).withKI(kI).withKD(kD);
 
         motor.getConfigurator().apply(motorConfig);
