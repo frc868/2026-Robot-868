@@ -204,9 +204,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
 
         /** The P gain to use when translating along a trajectory */
-        public static final double PATH_FOLLOWING_TRANSLATION_kP = 8.5;
+        public static final double PATH_FOLLOWING_TRANSLATION_kP = RobotBase.isReal() ? 8.5 : 3.0;
         /** The P gain to use when rotating along a trajectory */
-        public static final double PATH_FOLLOWING_ROTATION_kP = 8.0;
+        public static final double PATH_FOLLOWING_ROTATION_kP = RobotBase.isReal() ? 8.0 : 2.5;
 
         /** Used for driving to a specific pose */
         public static final double XY_FF_MIN_RANGE = 0.1;

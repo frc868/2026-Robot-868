@@ -17,6 +17,18 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class Autos {
+    /**
+     * Creates an autonomous routine that begins in the left trench, moves to intake
+     * from center, comes back over the bump, scores while moving back to trench,
+     * and then repeats. Ends by moving to neutral to prepare for transition
+     * 
+     * @param drivetrain
+     * @param superstructure
+     * @param intake
+     * @return the routine
+     * @throws IOException    if the file cannot be read
+     * @throws ParseException If the JSON cannot be parsed
+     */
     public static AutoRoutine Two_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
         PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0);
@@ -36,20 +48,39 @@ public class Autos {
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
                                 Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand())),
-                drivetrain.followPathCommand(toIntakeAndScore2),
+                                Commands.parallel(
+                                        superstructure.feedCommand(),
+                                        intake.shuffleCommand().withTimeout(0.5)))),
+                Commands.parallel(
+                        drivetrain.followPathCommand(toIntakeAndScore2),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
                                 Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand())),
+                                Commands.parallel(
+                                        superstructure.feedCommand(),
+                                        intake.shuffleCommand().withTimeout(0.5)))),
                 drivetrain.followPathCommand(toNeutral));
 
         return new AutoRoutine("Two_Swipe_Left", command,
                 List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2, toNeutral), startingPose);
     }
 
+    /**
+     * Creates an autonomous routine that begins in the right trench, moves to
+     * intake
+     * from center, comes back over the bump, scores while moving back to trench,
+     * and then repeats. Ends by moving to neutral to prepare for transition
+     * 
+     * @param drivetrain
+     * @param superstructure
+     * @param intake
+     * @return the routine
+     * @throws IOException    if the file cannot be read
+     * @throws ParseException If the JSON cannot be parsed
+     */
     public static AutoRoutine Two_Swipe_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
         PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0).mirrorPath();
@@ -69,14 +100,20 @@ public class Autos {
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
                                 Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand())),
-                drivetrain.followPathCommand(toIntakeAndScore2),
+                                Commands.parallel(
+                                        superstructure.feedCommand(),
+                                        intake.shuffleCommand().withTimeout(0.5)))),
+                Commands.parallel(
+                        drivetrain.followPathCommand(toIntakeAndScore2),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
                                 Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand())),
+                                Commands.parallel(
+                                        superstructure.feedCommand(),
+                                        intake.shuffleCommand().withTimeout(0.5)))),
                 drivetrain.followPathCommand(toNeutral));
 
         return new AutoRoutine("Two_Swipe_Right", command,
@@ -139,6 +176,14 @@ public class Autos {
         return new AutoRoutine("RightSide", command, List.of(split1), startingPose);
     }
 
+    /**
+     * Creates an autonomous routine that spins in place for 10 seconds and then,
+     * using the gyro, determines the effective radius of the wheels for odometry
+     * and prints it
+     * 
+     * @param drivetrain
+     * @return the routine
+     */
     public static AutoRoutine wheelRadiusCharacterization(Drivetrain drivetrain) {
         // wheel radius (meters) = gyro delta (radians) * drive base radius (meters) /
         // wheel position delta (radians)
@@ -182,6 +227,14 @@ public class Autos {
         return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
     }
 
+    /**
+     * Creates an autonomous routine that simply targets the hub and shoots our
+     * preloaded fuel
+     * 
+     * @param drivetrain
+     * @param superstructure
+     * @return the routine
+     */
     public static AutoRoutine Shoot_Preloads(Drivetrain drivetrain, Superstructure superstructure) {
         Command command = Commands.parallel(
                 superstructure.prepareHubScoreInPlaceCommand().withTimeout(8.0),

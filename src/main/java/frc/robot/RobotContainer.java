@@ -66,11 +66,13 @@ public class RobotContainer {
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
-        if (RobotBase.isReal()) {
+        if (RobotBase.isReal()) { // if real
             SignalLogger.enableAutoLogging(true);
             DataLogManager.logNetworkTables(true);
             DriverStation.startDataLog(DataLogManager.getLog());
             DataLogManager.start();
+        } else { // if sim
+            DriverStation.silenceJoystickConnectionWarning(true);
         }
 
         vision.setSimPoseSupplier(drivetrain.swerve::getSimPose);
@@ -85,9 +87,12 @@ public class RobotContainer {
     }
 
     private void configureBindings() {
-        Controls.configureControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure, turret, shotCalculator, VIRPIL_DRIVER_PORT);
-        Controls.configureManualControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure, turret, shotCalculator, XBOX_MANUAL_PORT);
-        Controls.configureTestingControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure, turret, shotCalculator, XBOX_TESTING_PORT);
+        Controls.configureControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
+                turret, shotCalculator, VIRPIL_DRIVER_PORT);
+        Controls.configureManualControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper,
+                superstructure, turret, shotCalculator, XBOX_MANUAL_PORT);
+        Controls.configureTestingControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper,
+                superstructure, turret, shotCalculator, XBOX_TESTING_PORT);
     }
 
     public void configureAuto() {
