@@ -18,6 +18,8 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
@@ -48,7 +50,7 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
     @Log(groups = "subsystems")
-    Climber climber = new Climber();
+    Climber climber = null;
     @Log(groups = "subsystems")
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, shooter, turret);
     @Log(groups = "subsystems")
@@ -58,6 +60,9 @@ public class RobotContainer {
     HoundBrian houndbrian = new HoundBrian(climber, drivetrain, intake, turret, shooterHood);
     @Log
     MatchTimer matchTimer = new MatchTimer();
+
+    @Log
+    Trigger test = new Trigger(RobotModeTriggers.teleop());
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);

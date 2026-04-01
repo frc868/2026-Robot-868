@@ -32,7 +32,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motor */
-        public static final Current CURRENT_LIMIT = Amps.of(60);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -41,7 +41,6 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
         /** The voltage to run at to eject a fuel */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-1.0);
-
     }
 
     /** The motor that drives the feeder */
@@ -49,7 +48,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     private final TalonFX motor;
 
     /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(false).withUseTimesync(true);
 
     /** A signal containing the applied voltage of the turret */
     private final StatusSignal<Voltage> voltageSignal;
@@ -59,10 +58,14 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         motor = new TalonFX(CAN_ID, CAN_BUS);
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
-        motorConfig.MotorOutput.withInverted(INVERSION).withNeutralMode(NeutralModeValue.Brake);
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
 
         if (RobotBase.isReal()) {
-            motorConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
+            motorConfig.CurrentLimits
+                    .withStatorCurrentLimit(CURRENT_LIMIT)
+                    .withStatorCurrentLimitEnable(true);
         }
 
         motor.getConfigurator().apply(motorConfig);

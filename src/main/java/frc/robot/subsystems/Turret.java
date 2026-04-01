@@ -43,10 +43,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public static final class Constants {
         /** The set positions the turret */
         public static enum POSITION {
-            ZERO(Degrees.of(-81.386719)),
+            ZERO(Degrees.of(0.0)),
             STOW(Degrees.of(-45.0)),
-            MIN(Degrees.of(-270.0)),
-            MAX(Degrees.of(180.0));
+            MIN(Degrees.of(-355.0)),
+            MAX(Degrees.of(255.0));
 
             public final Angle value;
 
@@ -66,7 +66,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         /** The gear ratio between the motor and the turret */
         public static final double GEAR_RATIO = 54.0 / 1.0;
         /** The direction the motor should spin with positive voltage */
-        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
+        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
         /** The S gain for the turret rotation */
         public static final double kS = RobotBase.isReal() ? 0.25 : 0.0;
@@ -230,6 +230,13 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         motor.setPosition(POSITION.ZERO.value);
 
         initialized = true;
+    }
+
+    // only for testing
+    public Command trimAngleCommand(Supplier<Angle> trim) {
+        return Commands.runOnce(() -> {
+            motor.setPosition(getPosition().plus(trim.get()));
+        });
     }
 
     @Override

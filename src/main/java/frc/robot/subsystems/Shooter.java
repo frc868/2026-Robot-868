@@ -182,6 +182,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
         motorsConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
 
+        motorsConfig.MotionMagic // for some reason it won't work without this
+                .withMotionMagicAcceleration(9999)
+                .withMotionMagicJerk(9999);
+
         if (RobotBase.isReal()) {
             motorsConfig.CurrentLimits
                     .withStatorCurrentLimit(CURRENT_LIMIT.in(Amps))

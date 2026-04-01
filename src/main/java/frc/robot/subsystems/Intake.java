@@ -125,7 +125,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "rio";
 
             /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(40);
+            public static final Current CURRENT_LIMIT = Amps.of(60);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -282,8 +282,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         isZeroed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
 
-        setDefaultCommand(moveToCurrentGoalCommand().alongWith(runRollersCommand()));
-        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()));
+        setDefaultCommand(moveToCurrentGoalCommand());
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
+                .whileTrue(runRollersCommand());
     }
 
     /** Update simulation specific stuff */

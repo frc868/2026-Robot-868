@@ -135,7 +135,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     /**
-     * Creates a command that waits to run the spindexer until the feeder has spun
+     * Creates a command that waits to run the hopper until the feeder has spun
      * up
      * 
      * @return the command
@@ -144,7 +144,7 @@ public class Superstructure extends SubsystemBase {
         return Commands.parallel(
                 feeder.runRollersCommand(),
                 Commands.sequence(
-                        // Commands.waitSeconds(0.2),
+                        Commands.waitSeconds(0.2),
                         hopper.runRollersCommand()))
                 .withName("superstructure.feedCommand");
     }

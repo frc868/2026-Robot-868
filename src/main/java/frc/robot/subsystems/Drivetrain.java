@@ -239,7 +239,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0);
 
         /** The time from an output being commanded to it being executed */
-        public static final Time PHASE_DELAY = Seconds.of(0.02);
+        public static final Time PHASE_DELAY = Seconds.of(0.6);
 
         /** The SysId routine run by all drive motors */
         public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
@@ -680,6 +680,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     // yoinked from 6328 mechanical advantage
+    @Log
     public Pose2d getPoseAdjustedForPhaseDelay() {
         return swerve.getPose().exp(new Twist2d(
                 swerve.getChassisSpeeds().vxMetersPerSecond * PHASE_DELAY.in(Seconds),

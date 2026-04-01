@@ -113,6 +113,9 @@ public class Controls {
 
         controller.y().whileTrue(superstructure.moveAllToZeroCommand());
 
+        controller.leftBumper().onTrue(turret.trimAngleCommand(() -> Degrees.of(-0.5)));
+        controller.rightBumper().onTrue(turret.trimAngleCommand(() -> Degrees.of(0.5)));
+
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));
 

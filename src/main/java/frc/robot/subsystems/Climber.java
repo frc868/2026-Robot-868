@@ -47,7 +47,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
         }
 
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 1;
+        public static final int CAN_ID = 64;
         /** The CAN bus of the motor */
         public static final String CAN_BUS = "canivore";
 

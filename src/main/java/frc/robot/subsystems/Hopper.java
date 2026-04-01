@@ -19,7 +19,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-/** The hopper of the robot */
+/** The rolling hopper floor of the robot */
 @LoggedObject
 public class Hopper extends SubsystemBase implements BaseIntake {
     /** The unchanging variables of this mechanism */
@@ -30,7 +30,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motors */
-        public static final Current CURRENT_LIMIT = Amps.of(40);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
@@ -38,7 +38,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         /** The voltage the hopper will run at when the robot is intaking */
         public static final Voltage INTAKING_VOLTAGE = Volts.of(0.25);
         /** The voltage the hopper will run at when feeding the shooter */
-        public static final Voltage FEEDING_VOLTAGE = Volts.of(8.0);
+        public static final Voltage FEEDING_VOLTAGE = Volts.of(12.0);
         /** The voltage the hopper will run at when reversing */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-6.0);
     }
@@ -64,8 +64,9 @@ public class Hopper extends SubsystemBase implements BaseIntake {
                     .withStatorCurrentLimitEnable(true);
         }
 
-        motorConfig.MotorOutput.withInverted(INVERSION);
-        motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Coast);
 
         motor.getConfigurator().apply(motorConfig);
 
@@ -84,14 +85,15 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     }
 
     /**
-     * Creates a command that spins the rollers slowly. Used to get fuel away from the intake while intaking.
+     * Creates a command that spins the rollers slowly. Used to get fuel away from
+     * the intake while intaking.
      * 
      * @return the command
      */
     public Command runRollersSlowCommand() {
         return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(INTAKING_VOLTAGE)),
-                () -> motor.stopMotor()); 
+                () -> motor.stopMotor());
     }
 
     @Override
