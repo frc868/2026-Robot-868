@@ -99,7 +99,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The acceptable linear distance from the goal position */
             public static final Distance TOLERANCE = Inches.of(.5);
             /** The linear cruise velocity for motion profiling */
-            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(2.5);
+            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(5.0); // was 2.5
             /** The linear acceleration for motion profiling */
             public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(5.0);
 
@@ -280,7 +280,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         SignalManager.register(ROLLER.CAN_BUS, voltageRollerSignal);
 
         isStowed = new Trigger(
-                () -> getPosition().in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters));
+                () -> goalPosition.in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters)); // TODO make consistent
         isZeroed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
 
@@ -467,7 +467,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Log(groups = "components")
     public Pose3d getComponentPose() {
         return new Pose3d(Inches.of(11.407).plus(getPosition()), Inches.zero(),
-                Inches.of(10.666).plus(getPosition().unaryMinus().times(Math.tan(LINEAR.RACK_ANGLE.in(Radians)))),
+                Inches.of(10.667).plus(getPosition().unaryMinus().times(Math.tan(LINEAR.RACK_ANGLE.in(Radians)))),
                 new Rotation3d());
     }
 
