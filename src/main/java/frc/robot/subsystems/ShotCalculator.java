@@ -1,9 +1,6 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Feet;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Seconds;
+import static edu.wpi.first.units.Units.*;
 
 import com.techhounds.houndutil.houndlib.ShootOnTheFlyCalculator;
 import com.techhounds.houndutil.houndlib.Utils;
@@ -12,16 +9,15 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.FieldConstants;
 
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
     public static final class Constants {
-        public static final Time TIME_TOLERANCE = Seconds.of(0.01);
         public static final int MAX_INTERATIONS = 5;
+        public static final Time TIME_TOLERANCE = Seconds.of(0.01);
 
         /**
          * The look up table for the time to reach the goal at a given distance from the
@@ -47,7 +43,7 @@ public class ShotCalculator extends SubsystemBase {
     private Drivetrain drivetrain;
     private Shooter shooter;
 
-    public ShotCalculator(Drivetrain drivetrain, Turret turret, Shooter shooter) {
+    public ShotCalculator(Drivetrain drivetrain, Shooter shooter, Turret turret) {
         this.turret = turret;
         this.drivetrain = drivetrain;
         this.shooter = shooter;
@@ -70,7 +66,7 @@ public class ShotCalculator extends SubsystemBase {
                         Constants.TIME_TOLERANCE.in(Seconds))
                 .effectiveTargetPose();
     }
-    
+
     // only for logging
     @Log
     public Pose3d getEffectiveAllianceHubPose() {
@@ -112,13 +108,13 @@ public class ShotCalculator extends SubsystemBase {
     @Log
     public Pose3d getNearestAlliancePassingPose() {
         if (Utils.shouldFlipValueToRed()) {
-            if (drivetrain.swerve.getPose().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
+            if (turret.getAbsolutePoseInPlace().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
                 return FieldConstants.RIGHT_RED_PASSING_POSE;
             } else {
                 return FieldConstants.LEFT_RED_PASSING_POSE;
             }
         } else {
-            if (drivetrain.swerve.getPose().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
+            if (turret.getAbsolutePoseInPlace().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
                 return FieldConstants.RIGHT_BLUE_PASSING_POSE;
             } else {
                 return FieldConstants.LEFT_BLUE_PASSING_POSE;
@@ -134,8 +130,8 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getAdaptiveShootingPose() {
-        if (drivetrain.swerve.getPose().getX() > FieldConstants.BLUE_HUB_POSE.getX()
-                && drivetrain.swerve.getPose().getX() < FieldConstants.RED_HUB_POSE.getX()) {
+        if (Utils.shouldFlipValueToRed() ? turret.getAbsolutePoseInPlace().getX() < FieldConstants.RED_HUB_POSE.getX()
+                : turret.getAbsolutePoseInPlace().getX() > FieldConstants.BLUE_HUB_POSE.getX()) {
             return getNearestAlliancePassingPose();
         } else {
             return getAllianceHubPose();

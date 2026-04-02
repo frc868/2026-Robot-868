@@ -16,8 +16,7 @@ import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -28,17 +27,18 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     /** The unchanging variables of this mechanism */
     public static final class Constants {
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 9;
+        public static final int CAN_ID = 22;
         /** The CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motor */
         public static final Current CURRENT_LIMIT = Amps.of(60);
+
         /** The direction the motor should spin with positive voltage */
-        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The voltage to run at to move a fuel forward */
-        public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
+        public static final Voltage FORWARD_VOLTAGE = Volts.of(8.0);
         /** The voltage to run at to eject a fuel */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-1.0);
     }
@@ -48,7 +48,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     private final TalonFX motor;
 
     /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(false).withUseTimesync(true);
 
     /** A signal containing the applied voltage of the turret */
     private final StatusSignal<Voltage> voltageSignal;
@@ -58,11 +58,14 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         motor = new TalonFX(CAN_ID, CAN_BUS);
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
-        motorConfig.MotorOutput.withInverted(INVERSION).withNeutralMode(NeutralModeValue.Brake);
-
         if (RobotBase.isReal()) {
-            motorConfig.CurrentLimits.withStatorCurrentLimit(CURRENT_LIMIT).withStatorCurrentLimitEnable(true);
+            motorConfig.CurrentLimits
+                    .withStatorCurrentLimit(CURRENT_LIMIT)
+                    .withStatorCurrentLimitEnable(true);
         }
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
 
         motor.getConfigurator().apply(motorConfig);
 
@@ -73,14 +76,14 @@ public class Feeder extends SubsystemBase implements BaseIntake {
 
     @Override
     public Command runRollersCommand() {
-        return startEnd(
+        return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(FORWARD_VOLTAGE)),
                 () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return startEnd(
+        return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(REVERSE_VOLTAGE)),
                 () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
     }

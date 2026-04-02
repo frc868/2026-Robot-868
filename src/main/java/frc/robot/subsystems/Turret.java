@@ -13,8 +13,6 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.techhounds.houndutil.houndlib.EqualsUtil;
-import com.techhounds.houndutil.houndlib.PositionTracker;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -45,10 +43,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     public static final class Constants {
         /** The set positions the turret */
         public static enum POSITION {
-            ZERO(Degrees.of(-81.386719)),
+            ZERO(Degrees.of(0.0)),
             STOW(Degrees.of(-45.0)),
-            MIN(Degrees.of(-270.0)),
-            MAX(Degrees.of(180.0));
+            MIN(Degrees.of(-355.0)),
+            MAX(Degrees.of(255.0));
 
             public final Angle value;
 
@@ -57,31 +55,18 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             }
         }
 
-        /** The gear ratio between the motor and the turret */
-        public static final double GEAR_RATIO = 33.75 / 1.0;
-
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 8;
+        public static final int CAN_ID = 23;
         /** The CAN bus the motor is on */
         public static final String CAN_BUS = "canivore";
+
         /** The current limit of the motor */
         public static final Current CURRENT_LIMIT = Amps.of(80);
-        /** The direction the motor should spin with positive voltage */
-        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
-        /** A representation of the motor's gearbox */
-        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
-        /**
-         * The combined mass of the moving parts, including the shooter and shooter hood
-         */
-        public static final Mass MASS = Pounds.of(8.107);
-        /**
-         * The distance from the edge of center of rotation to the furthest point on the
-         * shooter
-         */
-        public static final Distance ARM_LENGTH = Meters.of(0.15);
-        /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(1.5);
+        /** The gear ratio between the motor and the turret */
+        public static final double GEAR_RATIO = 54.0 / 1.0;
+        /** The direction the motor should spin with positive voltage */
+        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
         /** The S gain for the turret rotation */
         public static final double kS = RobotBase.isReal() ? 0.25 : 0.0;
@@ -97,12 +82,27 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         /** The D gain for the turret rotation */
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
+        /** How aggressively rotation should compensate for drivetrain velocity */
         public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV;
 
+        /** The acceptable distance from the goal position */
+        public static final Angle TOLERANCE = Degrees.of(1.5);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.66);
         /** The acceleration for motion profiling */
         public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(Double.MAX_VALUE);
+
+        /**
+         * The distance from the edge of center of rotation to the furthest point on the
+         * shooter
+         */
+        public static final Distance ARM_LENGTH = Meters.of(0.15);
+        /**
+         * The combined mass of the moving parts, including the shooter and shooter hood
+         */
+        public static final Mass MASS = Pounds.of(8.107);
+        /** A representation of the motor's gearbox */
+        public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
     }
 
     /** The motor that drives the turret */
@@ -129,7 +129,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /** The position for the turret to target */
     @Log
-    private Angle goalPosition = POSITION.STOW.value;
+    private Angle goalPosition = POSITION.ZERO.value;
 
     /** The controller to request a position */
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,
@@ -143,38 +143,33 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             GEAR_RATIO,
             SingleJointedArmSim.estimateMOI(ARM_LENGTH.in(Meters), MASS.in(Kilograms)),
             ARM_LENGTH.in(Meters),
-            -999999,
-            99999999,
+            -Double.MAX_VALUE, // to test wrapping
+            Double.MAX_VALUE,
             false,
             POSITION.ZERO.value.in(Radians));
 
-    /** The tracker for each subsystem's position */
-    private final PositionTracker positionTracker;
-
     private final Drivetrain drivetrain;
 
+    /** Whether the turret has reached its goal position */
     public final Trigger isAtGoal;
 
+    /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
 
     /** Initialize the turret */
-    public Turret(PositionTracker positionTracker, Drivetrain drivetrain) {
+    public Turret(Drivetrain drivetrain) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
-
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
-
-        motorConfig.MotorOutput
-                .withInverted(INVERSION)
-                .withNeutralMode(NeutralModeValue.Brake);
-
-        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
 
         if (RobotBase.isReal()) {
             motorConfig.CurrentLimits
-                    .withStatorCurrentLimit(CURRENT_LIMIT.in(Amps))
+                    .withStatorCurrentLimit(CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
-
+        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
         motorConfig.Slot0.withKS(kS).withKV(kV).withKA(kA).withKP(kP).withKI(kI).withKD(kD);
 
         motor.getConfigurator().apply(motorConfig);
@@ -185,10 +180,6 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         voltageSignal = motor.getMotorVoltage();
 
         SignalManager.register(CAN_BUS, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
-
-        this.positionTracker = positionTracker;
-
-        positionTracker.addPositionSupplier("turret", () -> getPosition().in(Radians));
 
         this.drivetrain = drivetrain;
 
@@ -209,6 +200,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
                         this));
 
         isAtGoal = new Trigger(() -> atGoal());
+
+        setDefaultCommand(moveToCurrentGoalCommand());
     }
 
     /** Update simulation specific stuff */
@@ -233,6 +226,13 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         motor.setPosition(POSITION.ZERO.value);
 
         initialized = true;
+    }
+
+    // only for testing
+    public Command trimAngleCommand(Supplier<Angle> trim) {
+        return Commands.runOnce(() -> {
+            motor.setPosition(getPosition().plus(trim.get()));
+        });
     }
 
     @Override
@@ -282,14 +282,14 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command resetPositionCommand() {
-        return runOnce(() -> {
-            resetPosition();
-        }).withName("turret.resetPosition");
+        return runOnce(() -> resetPosition()).withName("turret.resetPosition");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> setVoltage(Volts.of(0)))
+        return runEnd(
+                () -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> setVoltage(Volts.zero()))
                 .withName("turret.setOverridenSpeed");
     }
 
@@ -346,7 +346,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             Rotation2d turretTarget = targetDirection.minus(drivetrain.swerve.getRotation());
 
             goalPosition = wrapRotation(getPosition(), turretTarget.getMeasure());
-        }).alongWith(moveToCurrentGoalCommand());
+        }).alongWith(moveToCurrentGoalCommand()).withName("turret.trackTargetInPlace");
     }
 
     /**
@@ -366,7 +366,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             Rotation2d turretTarget = targetDirection.minus(drivetrain.swerve.getRotation());
 
             goalPosition = wrapRotation(getPosition(), turretTarget.getMeasure());
-        }).alongWith(moveToCurrentGoalCommand());
+        }).alongWith(moveToCurrentGoalCommand()).withName("turret.trackTargetOnTheMove");
     }
 
     /**
@@ -398,7 +398,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      */
     @Log
     public boolean atGoal() {
-        return EqualsUtil.epsilonEquals(getPosition(), goalPosition, TOLERANCE);
+        return getPosition().isNear(goalPosition, TOLERANCE);
     }
 
     /**
@@ -408,7 +408,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
      */
     @Log(groups = "components")
     public Pose3d getComponentPose() {
-        return new Pose3d(-0.15439183211053, 0.12445935779643, 0.32385,
+        return new Pose3d(Inches.of(-5.25), Inches.of(7.0), Inches.of(13.0),
                 new Rotation3d(Radians.zero(), Radians.zero(), getPosition()));
     }
 
@@ -427,7 +427,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * Get the absolute pose of the turret on the field (drivetrain pose + turret
-     * pose)
+     * offset)
      * 
      * @return the pose of the turret
      */
@@ -438,6 +438,11 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
                 getComponentPose().getRotation()));
     }
 
+    /**
+     * A method to return whether the turret has been zeroed
+     * 
+     * @return true if yes, false otherwise
+     */
     public boolean getInitialized() {
         return initialized;
     }

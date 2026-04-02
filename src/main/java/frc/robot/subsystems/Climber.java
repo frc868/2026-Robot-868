@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -19,11 +20,16 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.subsystems.Climber.Constants.POSITION;
 
+/** The T1 climber of the robot */
 @LoggedObject
 public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITION> {
     public static final class Constants {
@@ -41,7 +47,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
         }
 
         /** The CAN ID of the motor */
-        public static final int CAN_ID = 1;
+        public static final int CAN_ID = 64;
         /** The CAN bus of the motor */
         public static final String CAN_BUS = "canivore";
 
@@ -69,16 +75,34 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
         /** The D gain for the climber extension */
         public static final double kD = RobotBase.isReal() ? 0.0 : 0.0;
 
+        /** The acceptable linear distance from the goal position */
+        public static final Distance TOLERANCE = Inches.of(.5);
+        /** The linear cruise velocity for motion profiling */
+        public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(1.5);
+        /** The linear acceleration for motion profiling */
+        public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(3.0);
+
         /** The diameter of the string spool */
         public static final Distance DRUM_DIAMETER = Inches.of(1.75);
         /** The circumference of the string spool */
         public static final Distance DRUM_CIRCUMFERENCE = DRUM_DIAMETER.times(Math.PI);
     }
 
-    /** The motor that drives climber */
+    /** The motor that drives the climber */
     @Log
     private final TalonFX motor;
 
+    /** The position for the climber to target */
+    @Log
+    private Distance goalPosition = POSITION.ZERO.value;
+
+    /** The controller to request a position */
+    private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(
+            Rotations.of(goalPosition.in(Meters) / DRUM_CIRCUMFERENCE.in(Meters)),
+            RotationsPerSecond.of(MAX_VELOCITY.in(MetersPerSecond) / DRUM_CIRCUMFERENCE.in(Meters)),
+            RotationsPerSecondPerSecond
+                    .of(MAX_ACCELERATION.in(MetersPerSecondPerSecond) / DRUM_CIRCUMFERENCE.in(Meters)))
+            .withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a voltage */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
@@ -88,19 +112,15 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
     private final StatusSignal<AngularVelocity> velocitySignal;
     /** A signal containing the acceleration of the spool */
     private final StatusSignal<AngularAcceleration> accelerationSignal;
-    /** A signal containing the applied voltage of the spool */
+    /** A signal containing the applied voltage of the motor */
     private final StatusSignal<Voltage> voltageSignal;
 
+    /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
-
-    /** The position for the climber to target */
-    @Log
-    private Distance goalPosition = POSITION.ZERO.value;
 
     /** Intialize the climber */
     public Climber() {
         motor = new TalonFX(CAN_ID, CAN_BUS);
-
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
         if (RobotBase.isReal()) {
@@ -108,9 +128,10 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
                     .withStatorCurrentLimit(CURRENT_LIMIT)
                     .withStatorCurrentLimitEnable(true);
         }
-
-        motorConfig.MotorOutput.withInverted(INVERSION);
-        motorConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
+        motorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
+        motorConfig.MotorOutput
+                .withInverted(INVERSION)
+                .withNeutralMode(NeutralModeValue.Brake);
 
         motor.getConfigurator().apply(motorConfig);
 
@@ -120,6 +141,8 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
         voltageSignal = motor.getMotorVoltage();
 
         SignalManager.register(CAN_BUS, positionSignal, velocitySignal, accelerationSignal, voltageSignal);
+
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()));
     }
 
     @Override
@@ -143,32 +166,39 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'moveToCurrentGoalCommand'");
+        return run(() -> {
+            motor.setControl(positionRequest
+                    .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value).in(Meters)
+                            / DRUM_CIRCUMFERENCE.in(Meters)));
+        });
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'moveToPositionCommand'");
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get().value;
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("climber.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'moveToArbitraryPositionCommand'");
+        return runOnce(() -> {
+            goalPosition = goalPositionSupplier.get();
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("climber.moveToArbitraryPosition");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'movePositionDeltaCommand'");
+        return runOnce(() -> {
+            goalPosition = goalPosition.plus(delta.get());
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("climber.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'holdCurrentPositionCommand'");
+        return runOnce(() -> {
+            goalPosition = getPosition();
+        }).andThen(moveToCurrentGoalCommand()).withName("climber.holdCurrentPosition");
     }
 
     @Override
@@ -178,7 +208,9 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-        return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)), () -> setVoltage(Volts.of(0)))
+        return runEnd(
+                () -> setVoltage(Volts.of(speed.get() * 12.0)),
+                () -> setVoltage(Volts.zero()))
                 .withName("climber.setOverridenSpeed");
     }
 
@@ -194,7 +226,22 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("intake.coastMotors");
     }
 
+    /**
+     * A method to return whether the climber has been zeroed
+     * 
+     * @return true if yes, false otherwise
+     */
     public boolean getInitialized() {
         return initialized;
+    }
+
+    /**
+     * A method to return whether the climber is at its target position
+     * 
+     * @return true if yes, false otherwise
+     */
+    @Log
+    public boolean atGoal() {
+        return getPosition().isNear(goalPosition, TOLERANCE);
     }
 }

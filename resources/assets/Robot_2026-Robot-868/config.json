@@ -1,5 +1,5 @@
 {
-    "name": "2026-Robot-868",
+    "name": "Dizzy",
     "disableSimplification": true,
     "rotations": [
         {
@@ -12,7 +12,7 @@
         },
         {
             "axis": "z",
-            "degrees": 90
+            "degrees": 0
         }
     ],
     "position": [
@@ -26,17 +26,17 @@
             "rotations": [
                 {
                     "axis": "y",
-                    "degrees": -10
+                    "degrees": -20
                 },
                 {
                     "axis": "z",
-                    "degrees": 165
+                    "degrees": -145
                 }
             ],
             "position": [
-                -0.2794,
-                -0.2794,
-                0.3683
+                -0.29,
+                0.32,
+                0.39
             ],
             "resolution": [
                 1600,
@@ -49,53 +49,7 @@
             "rotations": [
                 {
                     "axis": "y",
-                    "degrees": -10
-                },
-                {
-                    "axis": "z",
-                    "degrees": -45
-                }
-            ],
-            "position": [
-                -0.2286,
-                -0.3048,
-                0.3683
-            ],
-            "resolution": [
-                1600,
-                1304
-            ],
-            "fov": 55
-        },
-        {
-            "name": "backRightBack",
-            "rotations": [
-                {
-                    "axis": "y",
-                    "degrees": -10
-                },
-                {
-                    "axis": "z",
-                    "degrees": 190
-                }
-            ],
-            "position": [
-                0.34,
-                -0.34,
-                0.56
-            ],
-            "resolution": [
-                1600,
-                1304
-            ],
-            "fov": 55
-        },
-        {
-            "name": "backRightRight",
-            "rotations": [
-                {
-                    "axis": "y",
-                    "degrees": -10
+                    "degrees": -20
                 },
                 {
                     "axis": "z",
@@ -103,15 +57,61 @@
                 }
             ],
             "position": [
-                0.34,
-                -0.34,
-                0.56
+                -0.019,
+                0.33,
+                0.37
             ],
             "resolution": [
                 1600,
                 1304
             ],
-            "fov": 55
+            "fov": 92
+        },
+        {
+            "name": "backRightBack",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -20
+                },
+                {
+                    "axis": "z",
+                    "degrees": 145
+                }
+            ],
+            "position": [
+                -0.16,
+                -0.23,
+                0.39
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 92
+        },
+        {
+            "name": "backRightRight",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -20
+                },
+                {
+                    "axis": "z",
+                    "degrees": -45
+                }
+            ],
+            "position": [
+                -0.13,
+                -0.33,
+                0.39
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 92
         }
     ],
     "components": [
@@ -127,27 +127,6 @@
                 },
                 {
                     "axis": "z",
-                    "degrees": 0
-                }
-            ],
-            "zeroedPosition": [
-                0,
-                0,
-                0
-            ]
-        },
-        {
-            "zeroedRotations": [
-                {
-                    "axis": "x",
-                    "degrees": 0
-                },
-                {
-                    "axis": "y",
-                    "degrees": 0
-                },
-                {
-                    "axis": "z",
                     "degrees": 180
                 }
             ],
@@ -161,7 +140,7 @@
             "zeroedRotations": [
                 {
                     "axis": "x",
-                    "degrees": 90
+                    "degrees": 0
                 },
                 {
                     "axis": "y",
@@ -190,49 +169,7 @@
                 },
                 {
                     "axis": "z",
-                    "degrees": 90
-                }
-            ],
-            "zeroedPosition": [
-                0,
-                0,
-                0
-            ]
-        },
-        {
-            "zeroedRotations": [
-                {
-                    "axis": "y",
-                    "degrees": 0
-                },
-                {
-                    "axis": "x",
                     "degrees": 180
-                },
-                {
-                    "axis": "z",
-                    "degrees": 0
-                }
-            ],
-            "zeroedPosition": [
-                0,
-                0,
-                0
-            ]
-        },
-        {
-            "zeroedRotations": [
-                {
-                    "axis": "y",
-                    "degrees": 0
-                },
-                {
-                    "axis": "x",
-                    "degrees": 180
-                },
-                {
-                    "axis": "z",
-                    "degrees": 0
                 }
             ],
             "zeroedPosition": [

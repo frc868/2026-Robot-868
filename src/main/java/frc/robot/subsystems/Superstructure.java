@@ -1,5 +1,7 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Degrees;
+
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -7,9 +9,12 @@ import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -24,7 +29,7 @@ public class Superstructure extends SubsystemBase {
     private final Intake intake;
     private final Shooter shooter;
     private final ShooterHood shooterHood;
-    private final Spindex spindex;
+    private final Hopper hopper;
     private final Turret turret;
     private final Climber climber;
     private final ShotCalculator shotCalculator;
@@ -40,7 +45,7 @@ public class Superstructure extends SubsystemBase {
 
     /** Initialize the superstructure */
     public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
-            ShooterHood shooterHood, Spindex spindex, Turret turret, ShotCalculator shotCalculator) {
+            ShooterHood shooterHood, Hopper hopper, Turret turret, ShotCalculator shotCalculator) {
 
         this.climber = climber;
         this.drivetrain = drivetrain;
@@ -48,11 +53,11 @@ public class Superstructure extends SubsystemBase {
         this.intake = intake;
         this.shooter = shooter;
         this.shooterHood = shooterHood;
-        this.spindex = spindex;
+        this.hopper = hopper;
         this.turret = turret;
         this.shotCalculator = shotCalculator;
 
-        isReadyToShoot = shooter.isAtGoal.and(turret.isAtGoal).and(shooterHood.isAtGoal);
+        isReadyToShoot = turret.isAtGoal; // TODO change once shooter control is better
         // lifted directly from WPILib 2026 docs
         isAllianceHubActive = new Trigger(() -> {
             Optional<Alliance> alliance = DriverStation.getAlliance();
@@ -115,11 +120,22 @@ public class Superstructure extends SubsystemBase {
         });
         isInitialized = new Trigger(() -> drivetrain.swerve.getInitialized() && turret.getInitialized()
                 && intake.getInitialized() && shooterHood.getInitialized());
-        isPassing = new Trigger(() -> true); // TODO make intake not shuffle when passing
+        isPassing = new Trigger(() -> {
+            if (Utils.shouldFlipValueToRed()) {
+                return shotCalculator.getAdaptiveShootingPose().getX() > Constants.FieldConstants.RED_HUB_POSE.getX();
+            } else {
+                return shotCalculator.getAdaptiveShootingPose().getX() < Constants.FieldConstants.BLUE_HUB_POSE.getX();
+            }
+        });
+    }
+
+    @Override
+    public void periodic() {
+        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
     }
 
     /**
-     * Creates a command that waits to run the spindexer until the feeder has spun
+     * Creates a command that waits to run the hopper until the feeder has spun
      * up
      * 
      * @return the command
@@ -128,44 +144,39 @@ public class Superstructure extends SubsystemBase {
         return Commands.parallel(
                 feeder.runRollersCommand(),
                 Commands.sequence(
-                        Commands.waitSeconds(0.4),
-                        spindex.runCommand()))
+                        Commands.waitSeconds(0.2),
+                        hopper.runRollersCommand()))
                 .withName("superstructure.feedCommand");
     }
 
-    public Command deployIntakeCommand() {
-        return intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
-                .withTimeout(0.5)
-                .withName("superstructure.deployIntake");
-    }
-
-    public Command intakeCommand() {
-        return intake.runRollersCommand()
-                .withName("superstructure.intake");
-    }
-
-    public Command shootHubWhenReadyCommand() {
+    public Command feedReverseCommand() {
         return Commands.sequence(
-                Commands.waitUntil(isReadyToShoot),
-                feedCommand())
-                .deadlineWith(prepareHubScoreInPlaceCommand())
-                .withName("superstructure.shootHubWhenReady");
+            feeder.reverseRollersCommand(),
+            intake.reverseRollersCommand(),
+            hopper.reverseRollersCommand()).withName("superstructure.feedReverse");
     }
 
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
-     * shoot to a given pose
+     * shoot to a given pose. Uses different LUTs depending on passing status.
      * 
      * @param targetPoseSupplier a supplier of the pose to target
      * @return the command
      */
     public Command prepareShootToArbitraryPoseCommand(Supplier<Pose3d> targetPoseSupplier) {
+        Supplier<Distance> xyDistanceToTargetSupplier = () -> shotCalculator
+                .getXYDistanceToTarget(targetPoseSupplier.get());
+
         return Commands.parallel(
                 turret.trackTargetOnTheMoveCommand(targetPoseSupplier),
-                shooterHood.moveToArbitraryPositionCommand(() -> ShooterHood.Constants.DISTANCE_TO_HOOD_ANGLE
-                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))),
-                shooter.spinAtVelocityCommand(() -> Shooter.Constants.DISTANCE_TO_SHOT_SPEED
-                        .get(shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))))
+                Commands.either(
+                        Commands.parallel(
+                                shooterHood.targetPassingCommand(xyDistanceToTargetSupplier),
+                                shooter.targetPassingCommand(xyDistanceToTargetSupplier)),
+                        Commands.parallel(
+                                shooterHood.targetHubCommand(xyDistanceToTargetSupplier),
+                                shooter.targetHubCommand(xyDistanceToTargetSupplier)),
+                        isPassing))
                 .withName("superstructure.prepareShootToArbitraryPose");
     }
 
@@ -238,5 +249,18 @@ public class Superstructure extends SubsystemBase {
         return prepareShootToArbitraryPoseCommand(
                 () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose()))
                 .withName("superstructure.prepareAdaptiveShootOnTheMove");
+    }
+
+    /**
+     * Creates a command that moves everything to zero. Useful before powering off
+     * 
+     * @return the command
+     */
+    public Command moveAllToZeroCommand() {
+        return Commands.parallel(
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.ZERO),
+                shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.ZERO),
+                turret.moveToPositionCommand(() -> Turret.Constants.POSITION.ZERO),
+                drivetrain.controlledRotateCommand(() -> Degrees.zero())).withName("superstructure.moveAllToZero");
     }
 }
