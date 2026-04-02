@@ -346,7 +346,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             Rotation2d turretTarget = targetDirection.minus(drivetrain.swerve.getRotation());
 
             goalPosition = wrapRotation(getPosition(), turretTarget.getMeasure());
-        }).alongWith(moveToCurrentGoalCommand());
+        }).alongWith(moveToCurrentGoalCommand()).withName("turret.trackTargetInPlace");
     }
 
     /**
@@ -366,7 +366,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             Rotation2d turretTarget = targetDirection.minus(drivetrain.swerve.getRotation());
 
             goalPosition = wrapRotation(getPosition(), turretTarget.getMeasure());
-        }).alongWith(moveToCurrentGoalCommand());
+        }).alongWith(moveToCurrentGoalCommand()).withName("turret.trackTargetOnTheMove");
     }
 
     /**

@@ -8,9 +8,11 @@ import com.techhounds.houndutil.houndlib.oi.CommandVirpilAlphaPrime;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.*;
 
 public class Controls {
@@ -43,7 +45,7 @@ public class Controls {
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // TURRET
-        RobotModeTriggers.teleop().whileTrue(turret.trackTargetOnTheMoveCommand(
+        new Trigger(DriverStation::isTeleopEnabled).whileTrue(turret.trackTargetOnTheMoveCommand(
                 () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
 
         // INTAKE
@@ -62,13 +64,13 @@ public class Controls {
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand()
                         .alongWith(drivetrain.teleopDriveCommand(
-                                () -> -joystick.getX() * Constants.SHOOTING_DRIVING_MULTIPLIER,
                                 () -> -joystick.getY() * Constants.SHOOTING_DRIVING_MULTIPLIER,
+                                () -> -joystick.getX() * Constants.SHOOTING_DRIVING_MULTIPLIER,
                                 () -> -joystick.getTwist() * Constants.SHOOTING_DRIVING_MULTIPLIER)));
         joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
 
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
-                .whileTrue(intake.reverseRollersCommand().alongWith(hopper.reverseRollersCommand()));
+                .whileTrue(superstructure.feedReverseCommand());
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         // .whileTrue(shooter.spinAtVelocityCommand(() ->

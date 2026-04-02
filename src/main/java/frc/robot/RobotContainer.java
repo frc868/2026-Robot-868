@@ -14,12 +14,11 @@ import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndauto.AutoManager;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
@@ -37,6 +36,7 @@ public class RobotContainer {
     Drivetrain drivetrain = new Drivetrain();
     @Log(groups = "subsystems")
     Vision vision = new Vision();
+    @SendableLog
     @Log(groups = "subsystems")
     Turret turret = new Turret(drivetrain);
     @Log(groups = "subsystems")
@@ -45,6 +45,7 @@ public class RobotContainer {
     Shooter shooter = new Shooter();
     @Log(groups = "subsystems")
     Hopper hopper = new Hopper();
+    @SendableLog
     @Log(groups = "subsystems")
     Intake intake = new Intake();
     @Log(groups = "subsystems")
@@ -60,9 +61,6 @@ public class RobotContainer {
     HoundBrian houndbrian = new HoundBrian(climber, drivetrain, intake, turret, shooterHood);
     @Log
     MatchTimer matchTimer = new MatchTimer();
-
-    @Log
-    Trigger test = new Trigger(RobotModeTriggers.teleop());
 
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
@@ -89,8 +87,8 @@ public class RobotContainer {
     private void configureBindings() {
         Controls.configureControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
                 turret, shotCalculator, VIRPIL_DRIVER_PORT);
-        Controls.configureManualControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper,
-                superstructure, turret, shotCalculator, XBOX_MANUAL_PORT);
+        // Controls.configureManualControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper,
+        //         superstructure, turret, shotCalculator, XBOX_MANUAL_PORT);
         Controls.configureTestingControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper,
                 superstructure, turret, shotCalculator, XBOX_TESTING_PORT);
     }

@@ -108,13 +108,13 @@ public class ShotCalculator extends SubsystemBase {
     @Log
     public Pose3d getNearestAlliancePassingPose() {
         if (Utils.shouldFlipValueToRed()) {
-            if (drivetrain.swerve.getPose().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
+            if (turret.getAbsolutePoseInPlace().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
                 return FieldConstants.RIGHT_RED_PASSING_POSE;
             } else {
                 return FieldConstants.LEFT_RED_PASSING_POSE;
             }
         } else {
-            if (drivetrain.swerve.getPose().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
+            if (turret.getAbsolutePoseInPlace().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
                 return FieldConstants.RIGHT_BLUE_PASSING_POSE;
             } else {
                 return FieldConstants.LEFT_BLUE_PASSING_POSE;
@@ -130,8 +130,8 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getAdaptiveShootingPose() {
-        if (Utils.shouldFlipValueToRed() ? drivetrain.swerve.getPose().getX() < FieldConstants.RED_HUB_POSE.getX()
-                : drivetrain.swerve.getPose().getX() > FieldConstants.BLUE_HUB_POSE.getX()) {
+        if (Utils.shouldFlipValueToRed() ? turret.getAbsolutePoseInPlace().getX() < FieldConstants.RED_HUB_POSE.getX()
+                : turret.getAbsolutePoseInPlace().getX() > FieldConstants.BLUE_HUB_POSE.getX()) {
             return getNearestAlliancePassingPose();
         } else {
             return getAllianceHubPose();

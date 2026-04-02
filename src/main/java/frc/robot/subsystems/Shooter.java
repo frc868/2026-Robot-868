@@ -305,7 +305,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
      * @return the command
      */
     public Command targetPassingCommand(Supplier<Distance> distanceSupplier) {
-        return spinAtVelocityCommand(() -> PASSING_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()));
+        return spinAtVelocityCommand(() -> HUB_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()));
     }
 
     /**

@@ -358,7 +358,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
      * @return the command
      */
     public Command targetPassingCommand(Supplier<Distance> distanceSupplier) {
-        return moveToArbitraryPositionCommand(() -> PASSING_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get()));
+        return moveToArbitraryPositionCommand(() -> HUB_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get()));
     }
 
     /**

@@ -125,13 +125,13 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "rio";
 
             /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(60);
+            public static final Current CURRENT_LIMIT = Amps.of(40);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
             /** The voltage used to index a fuel into the robot */
-            public static final Voltage FORWARD_VOLTAGE = Volts.of(11.0);
+            public static final Voltage FORWARD_VOLTAGE = Volts.of(0.0); // 8.0
             /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
         }
@@ -423,8 +423,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command shuffleCommand() {
         return Commands.repeatingSequence(
-                moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE).withTimeout(1.5),
-                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).withTimeout(1.5))
+                movePositionDeltaCommand(() -> Inches.of(-1.0)))
                 .withName("intake.shuffle");
     }
 

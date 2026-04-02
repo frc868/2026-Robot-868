@@ -11,7 +11,7 @@ import edu.wpi.first.units.measure.Distance;
 public class Constants {
     public static final Distance BUMPER_THICKNESS = Inches.of(3.5); // TODO
 
-    public static final double SHOOTING_DRIVING_MULTIPLIER = 0.2;
+    public static final double SHOOTING_DRIVING_MULTIPLIER = 1.0;
 
     public static final class Controls {
         public static final int VIRPIL_DRIVER_PORT = 0;

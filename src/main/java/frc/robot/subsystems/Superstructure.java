@@ -149,6 +149,13 @@ public class Superstructure extends SubsystemBase {
                 .withName("superstructure.feedCommand");
     }
 
+    public Command feedReverseCommand() {
+        return Commands.sequence(
+            feeder.reverseRollersCommand(),
+            intake.reverseRollersCommand(),
+            hopper.reverseRollersCommand()).withName("superstructure.feedReverse");
+    }
+
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
      * shoot to a given pose. Uses different LUTs depending on passing status.
@@ -254,6 +261,6 @@ public class Superstructure extends SubsystemBase {
                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.ZERO),
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.ZERO),
                 turret.moveToPositionCommand(() -> Turret.Constants.POSITION.ZERO),
-                drivetrain.controlledRotateCommand(() -> Degrees.zero()));
+                drivetrain.controlledRotateCommand(() -> Degrees.zero())).withName("superstructure.moveAllToZero");
     }
 }

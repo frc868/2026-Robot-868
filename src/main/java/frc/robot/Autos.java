@@ -12,6 +12,7 @@ import com.techhounds.houndutil.houndauto.AutoRoutine;
 import com.techhounds.houndutil.houndlib.DoubleContainer;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
@@ -51,6 +52,8 @@ public class Autos {
                                 Commands.parallel(
                                         superstructure.feedCommand(),
                                         intake.shuffleCommand().withTimeout(0.5)))),
+                drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get())
+                        .withTimeout(1.0),
                 Commands.parallel(
                         drivetrain.followPathCommand(toIntakeAndScore2),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
@@ -62,6 +65,7 @@ public class Autos {
                                 Commands.parallel(
                                         superstructure.feedCommand(),
                                         intake.shuffleCommand().withTimeout(0.5)))),
+                drivetrain.driveToPoseCommand(() -> toNeutral.getStartingHolonomicPose().get()).withTimeout(1.0),
                 drivetrain.followPathCommand(toNeutral));
 
         return new AutoRoutine("Two_Swipe_Left", command,
@@ -103,8 +107,10 @@ public class Autos {
                                 Commands.parallel(
                                         superstructure.feedCommand(),
                                         intake.shuffleCommand().withTimeout(0.5)))),
+                // drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get().rotateBy(Rotation2d.k180deg))
+                //         .withTimeout(1.0),
                 Commands.parallel(
-                        drivetrain.followPathCommand(toIntakeAndScore2),
+                        drivetrain.followPathCommand(toIntakeAndScore1),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
@@ -114,6 +120,7 @@ public class Autos {
                                 Commands.parallel(
                                         superstructure.feedCommand(),
                                         intake.shuffleCommand().withTimeout(0.5)))),
+                // drivetrain.driveToPoseCommand(() -> toNeutral.getStartingHolonomicPose().get()).withTimeout(1.0),
                 drivetrain.followPathCommand(toNeutral));
 
         return new AutoRoutine("Two_Swipe_Right", command,

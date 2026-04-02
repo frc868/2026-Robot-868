@@ -48,7 +48,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     private final TalonFX motor;
 
     /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(false).withUseTimesync(true);
 
     /** A signal containing the applied voltage of the motor */
     private final StatusSignal<Voltage> voltageSignal;
