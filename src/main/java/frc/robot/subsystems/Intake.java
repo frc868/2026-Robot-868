@@ -71,7 +71,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(60);
+            public static final Current CURRENT_LIMIT = Amps.of(80);
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -90,11 +90,11 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final double kA = RobotBase.isReal() ? 0.02 : 0.1;
 
             /** The P gain for the intake extension */
-            public static final double kP = RobotBase.isReal() ? 8.0 : 22.0;
+            public static final double kP = RobotBase.isReal() ? 8.0 : 22.0; // 8.0
             /** The I gain for the intake extension */
-            public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
+            public static final double kI = RobotBase.isReal() ? 0.0 : 0.0; // 0.0
             /** The D gain for the intake extension */
-            public static final double kD = RobotBase.isReal() ? 0.2 : 0.6;
+            public static final double kD = RobotBase.isReal() ? 0.2 : 0.6; // 0.2
 
             /** The acceptable linear distance from the goal position */
             public static final Distance TOLERANCE = Inches.of(.5);
@@ -131,7 +131,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
             /** The voltage used to index a fuel into the robot */
-            public static final Voltage FORWARD_VOLTAGE = Volts.of(0.0); // 8.0
+            public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0); // 8.0
             /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
         }
@@ -220,10 +220,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         linearMotorsConfig.Feedback.withSensorToMechanismRatio(LINEAR.GEAR_RATIO);
         linearMotorsConfig.MotorOutput
                 .withInverted(LINEAR.LEFT_INVERSION)
-                .withNeutralMode(NeutralModeValue.Brake);
+                .withNeutralMode(NeutralModeValue.Coast);
         linearMotorsConfig.Slot0.withKP(LINEAR.kP).withKI(LINEAR.kI).withKD(LINEAR.kD).withKG(LINEAR.kG)
                 .withKS(LINEAR.kS).withKV(LINEAR.kV).withKA(LINEAR.kA);
-        
+
         leftLinearMotor.getConfigurator().apply(linearMotorsConfig);
         linearMotorsConfig.MotorOutput.withInverted(LINEAR.RIGHT_INVERSION);
         rightLinearMotor.getConfigurator().apply(linearMotorsConfig);
@@ -280,7 +280,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         SignalManager.register(ROLLER.CAN_BUS, voltageRollerSignal);
 
         isStowed = new Trigger(
-                () -> goalPosition.in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters)); // TODO make consistent
+                () -> goalPosition.in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters)); // TODO
+                                                                                                                 // make
+                                                                                                                 // consistent
         isZeroed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
 
@@ -411,8 +413,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command toggleExtensionCommand() {
         return Commands.either(
-                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED),
-                moveToPositionCommand(() -> LINEAR.POSITION.STOW),
+                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).withTimeout(0.5),
+                moveToPositionCommand(() -> LINEAR.POSITION.STOW).withTimeout(0.5),
                 isStowed).withName("intake.toggleExtension");
     }
 
@@ -423,7 +425,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command shuffleCommand() {
         return Commands.repeatingSequence(
-                movePositionDeltaCommand(() -> Inches.of(-1.0)))
+                moveToPositionCommand(() -> LINEAR.POSITION.STOW).withTimeout(0.5),
+                Commands.waitSeconds(0.2),
+                // Commands.deadline(
+                //         Commands.waitUntil(isStowed),
+                //         Commands.repeatingSequence(
+                //                 Commands.waitSeconds(0.1),
+                //                 movePositionDeltaCommand(() -> Inches.of(-1.0)).withTimeout(0.5))),
+                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).withTimeout(0.5))
                 .withName("intake.shuffle");
     }
 

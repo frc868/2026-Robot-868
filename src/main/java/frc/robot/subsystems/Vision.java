@@ -51,7 +51,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                 new Transform3d(
                         new Translation3d(
                                 Inches.of(-11.25),
-                                Inches.of(12.75),
+                                Inches.of(13.0),
                                 Inches.of(15.25)),
                         new Rotation3d(
                                 Degrees.of(0.0),
@@ -162,8 +162,8 @@ public class Vision extends SubsystemBase implements BaseVision {
     private final VisionSystemSim sim = new VisionSystemSim("main");
 
     /** A ThriftyCam on the back left of the robot, facing backwards */
-    // private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("backLeftBack", ROBOT_TO_CAMS[0],
-    //         CAMERA_CONSTANTS, 0.2, 0.1, field);
+    private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("backLeftBack", ROBOT_TO_CAMS[0],
+            CAMERA_CONSTANTS, 0.2, 0.1, field);
 
     /** A ThriftyCam on the back left of the robot, facing left */
     private final AprilTagPhotonCamera camBackLeftLeft = new AprilTagPhotonCamera("backLeftLeft", ROBOT_TO_CAMS[1],
@@ -179,7 +179,7 @@ public class Vision extends SubsystemBase implements BaseVision {
 
     /** An array of all the cameras */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
-            /* camBackLeftBack, */ camBackLeftLeft, camBackRightBack, camBackRightRight
+            camBackLeftBack, camBackLeftLeft, camBackRightBack, camBackRightRight
     };
 
     /** The latest poses */
@@ -321,7 +321,7 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getEstimatedRobotPoses() {
         return new Pose3d[] {
-                // camBackLeftBack.getLoggedEstimatedRobotPose(),
+                camBackLeftBack.getLoggedEstimatedRobotPose(),
                 camBackLeftLeft.getLoggedEstimatedRobotPose(),
                 camBackRightBack.getLoggedEstimatedRobotPose(),
                 camBackRightRight.getLoggedEstimatedRobotPose()
@@ -332,7 +332,7 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getEstimatedPreciseRobotPoses() {
         return new Pose3d[] {
-                // camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
+                camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
                 camBackLeftLeft.getLoggedEstimatedTrigRobotPose(),
                 camBackRightBack.getLoggedEstimatedTrigRobotPose(),
                 camBackRightRight.getLoggedEstimatedTrigRobotPose()
@@ -355,7 +355,7 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getDetectedAprilTags() {
         Pose3d[][] detectedTags = {
-                // camBackLeftBack.getLoggedDetectedAprilTags(),
+                camBackLeftBack.getLoggedDetectedAprilTags(),
                 camBackLeftLeft.getLoggedDetectedAprilTags(),
                 camBackRightBack.getLoggedDetectedAprilTags(),
                 camBackRightRight.getLoggedDetectedAprilTags()

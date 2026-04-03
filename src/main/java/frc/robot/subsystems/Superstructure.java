@@ -129,10 +129,10 @@ public class Superstructure extends SubsystemBase {
         });
     }
 
-    @Override
-    public void periodic() {
-        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
-    }
+    // @Override
+    // public void periodic() {
+    //     DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    // }
 
     /**
      * Creates a command that waits to run the hopper until the feeder has spun
