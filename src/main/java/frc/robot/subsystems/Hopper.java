@@ -40,7 +40,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         /** The voltage the hopper will run at when feeding the shooter */
         public static final Voltage FEEDING_VOLTAGE = Volts.of(6.0);
         /** The voltage the hopper will run at when reversing */
-        public static final Voltage REVERSE_VOLTAGE = Volts.of(-6.0);
+        public static final Voltage REVERSE_VOLTAGE = Volts.of(-9.0);
     }
 
     /** The motor that drives the hopper */

@@ -71,7 +71,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(80);
+            public static final Current CURRENT_LIMIT = Amps.of(40);
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -97,7 +97,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final double kD = RobotBase.isReal() ? 0.2 : 0.6; // 0.2
 
             /** The acceptable linear distance from the goal position */
-            public static final Distance TOLERANCE = Inches.of(.5);
+            public static final Distance TOLERANCE = Inches.of(1.0);
             /** The linear cruise velocity for motion profiling */
             public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(5.0); // was 2.5
             /** The linear acceleration for motion profiling */
@@ -202,6 +202,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Log
     public final Trigger isZeroed;
 
+    @Log
+    public final Trigger isAtGoal;
+
     /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
 
@@ -226,6 +229,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         leftLinearMotor.getConfigurator().apply(linearMotorsConfig);
         linearMotorsConfig.MotorOutput.withInverted(LINEAR.RIGHT_INVERSION);
+        linearMotorsConfig.CurrentLimits.withStatorCurrentLimit(40);
         rightLinearMotor.getConfigurator().apply(linearMotorsConfig);
 
         positionLinearSignal = leftLinearMotor.getPosition();
@@ -286,9 +290,12 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         isZeroed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
 
-        setDefaultCommand(moveToCurrentGoalCommand());
+        isAtGoal = new Trigger(() -> atGoal());
+
+        setDefaultCommand(Commands.idle(this).alongWith(runRollersCommand()));
         new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
                 .whileTrue(runRollersCommand());
+        isAtGoal.whileFalse(moveToCurrentGoalCommand());
     }
 
     /** Update simulation specific stuff */
