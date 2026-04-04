@@ -49,7 +49,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         public static final class LINEAR {
             /** The HORIZONTAL set positions the intake */
             public static enum POSITION {
-                EXTENDED(Inches.of(12.23)),
+                EXTENDED(Inches.of(11.47)),
                 ZERO(Inches.of(0.0)), // Slightly inside frame perimeter
                 STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
@@ -71,7 +71,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(40);
+            public static final Current CURRENT_LIMIT = Amps.of(60); // left_cur
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -229,7 +229,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         leftLinearMotor.getConfigurator().apply(linearMotorsConfig);
         linearMotorsConfig.MotorOutput.withInverted(LINEAR.RIGHT_INVERSION);
-        linearMotorsConfig.CurrentLimits.withStatorCurrentLimit(40);
+        linearMotorsConfig.CurrentLimits.withStatorCurrentLimit(60); // right_cur
         rightLinearMotor.getConfigurator().apply(linearMotorsConfig);
 
         positionLinearSignal = leftLinearMotor.getPosition();

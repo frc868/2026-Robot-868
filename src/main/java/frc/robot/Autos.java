@@ -50,7 +50,8 @@ public class Autos {
                                 Commands.parallel(
                                         superstructure.feedCommand(),
                                         intake.shuffleCommand()))),
-                drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get()).withTimeout(2.0),
+                drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get())
+                        .withTimeout(2.0),
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore2),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
@@ -101,7 +102,8 @@ public class Autos {
                                 Commands.parallel(
                                         superstructure.feedCommand(),
                                         intake.shuffleCommand()))),
-                drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get()).withTimeout(2.0),
+                drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get())
+                        .withTimeout(2.0),
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore2),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
@@ -128,17 +130,15 @@ public class Autos {
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
         Command command = Commands.sequence( // TODO revert to having two separate paths
+                Commands.waitSeconds(0.2),
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
-                Commands.deadline(
-                        Commands.waitSeconds(10.0),
-                        superstructure.prepareHubScoreInPlaceCommand(),
-                        Commands.sequence(
-                                // Commands.waitUntil(superstructure.isReadyToShoot),
-                                Commands.parallel(
-                                        superstructure.feedCommand(),
-                                        intake.shuffleCommand()))));
+                Commands.waitSeconds(0.2),
+                superstructure.prepareHubScoreInPlaceCommand(),
+                Commands.sequence(
+                        Commands.waitSeconds(1.0),
+                        superstructure.feedCommand().withTimeout(7.0)));
 
         return new AutoRoutine("One_Swipe_Right", command,
                 List.of(toIntakeAndScore1), startingPose);
@@ -154,17 +154,15 @@ public class Autos {
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
         Command command = Commands.sequence( // TODO revert to having two separate paths
+                Commands.waitSeconds(0.2),
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
-                Commands.deadline(
-                        Commands.waitSeconds(10.0),
-                        superstructure.prepareHubScoreInPlaceCommand(),
-                        Commands.sequence(
-                                // Commands.waitUntil(superstructure.isReadyToShoot),
-                                Commands.parallel(
-                                        superstructure.feedCommand(),
-                                        intake.shuffleCommand()))));
+                Commands.waitSeconds(0.2),
+                superstructure.prepareHubScoreInPlaceCommand().withTimeout(8.0),
+                Commands.sequence(
+                        Commands.waitSeconds(1.0),
+                        superstructure.feedCommand().withTimeout(7.0)));
 
         return new AutoRoutine("One_Swipe_Left", command,
                 List.of(toIntakeAndScore1), startingPose);
