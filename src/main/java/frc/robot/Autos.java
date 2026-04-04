@@ -131,14 +131,15 @@ public class Autos {
 
         Command command = Commands.sequence( // TODO revert to having two separate paths
                 Commands.waitSeconds(0.2),
-                Commands.deadline(
+                Commands.parallel(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 Commands.waitSeconds(0.2),
-                superstructure.prepareHubScoreInPlaceCommand(),
-                Commands.sequence(
-                        Commands.waitSeconds(1.0),
-                        superstructure.feedCommand().withTimeout(7.0)));
+                Commands.parallel(
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.0),
+                                superstructure.feedCommand())));
 
         return new AutoRoutine("One_Swipe_Right", command,
                 List.of(toIntakeAndScore1), startingPose);
@@ -155,14 +156,15 @@ public class Autos {
 
         Command command = Commands.sequence( // TODO revert to having two separate paths
                 Commands.waitSeconds(0.2),
-                Commands.deadline(
+                Commands.parallel(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 Commands.waitSeconds(0.2),
-                superstructure.prepareHubScoreInPlaceCommand().withTimeout(8.0),
-                Commands.sequence(
-                        Commands.waitSeconds(1.0),
-                        superstructure.feedCommand().withTimeout(7.0)));
+                Commands.parallel(
+                        superstructure.prepareHubScoreInPlaceCommand(),
+                        Commands.sequence(
+                                Commands.waitSeconds(1.0),
+                                superstructure.feedCommand())));
 
         return new AutoRoutine("One_Swipe_Left", command,
                 List.of(toIntakeAndScore1), startingPose);

@@ -285,14 +285,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         isStowed = new Trigger(
                 () -> goalPosition.in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters)); // TODO
-                                                                                                                 // make
-                                                                                                                 // consistent
+                                                                                                                // make
+                                                                                                                // consistent
         isZeroed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
 
         isAtGoal = new Trigger(() -> atGoal());
 
-        setDefaultCommand(Commands.idle(this).alongWith(runRollersCommand()));
+        // setDefaultCommand(Commands.idle(this).alongWith(runRollersCommand()));
         new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
                 .whileTrue(runRollersCommand());
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
@@ -356,7 +356,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command moveToPositionCommand(Supplier<LINEAR.POSITION> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("intake.moveToPosition");
     }
