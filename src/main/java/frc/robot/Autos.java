@@ -139,7 +139,9 @@ public class Autos {
                         superstructure.prepareHubScoreInPlaceCommand(),
                         Commands.sequence(
                                 Commands.waitSeconds(1.0),
-                                superstructure.feedCommand())));
+                                superstructure.feedCommand()),
+                        Commands.waitSeconds(6.0)
+                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())));
 
         return new AutoRoutine("One_Swipe_Right", command,
                 List.of(toIntakeAndScore1), startingPose);
@@ -164,7 +166,9 @@ public class Autos {
                         superstructure.prepareHubScoreInPlaceCommand(),
                         Commands.sequence(
                                 Commands.waitSeconds(1.0),
-                                superstructure.feedCommand())));
+                                superstructure.feedCommand()),
+                        Commands.waitSeconds(6.0)
+                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())));
 
         return new AutoRoutine("One_Swipe_Left", command,
                 List.of(toIntakeAndScore1), startingPose);

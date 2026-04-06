@@ -32,7 +32,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motor */
-        public static final Current CURRENT_LIMIT = Amps.of(60);
+        public static final Current CURRENT_LIMIT = Amps.of(100);
 
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
