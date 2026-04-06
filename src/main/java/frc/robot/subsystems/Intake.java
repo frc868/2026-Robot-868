@@ -49,7 +49,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         public static final class LINEAR {
             /** The HORIZONTAL set positions the intake */
             public static enum POSITION {
-                EXTENDED(Inches.of(12.23)),
+                EXTENDED(Inches.of(11.47)),
                 ZERO(Inches.of(0.0)), // Slightly inside frame perimeter
                 STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
@@ -71,7 +71,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(40);
+            public static final Current CURRENT_LIMIT = Amps.of(60); // left_cur
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -229,7 +229,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         leftLinearMotor.getConfigurator().apply(linearMotorsConfig);
         linearMotorsConfig.MotorOutput.withInverted(LINEAR.RIGHT_INVERSION);
-        linearMotorsConfig.CurrentLimits.withStatorCurrentLimit(40);
+        linearMotorsConfig.CurrentLimits.withStatorCurrentLimit(60); // right_cur
         rightLinearMotor.getConfigurator().apply(linearMotorsConfig);
 
         positionLinearSignal = leftLinearMotor.getPosition();
@@ -285,14 +285,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         isStowed = new Trigger(
                 () -> goalPosition.in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters)); // TODO
-                                                                                                                 // make
-                                                                                                                 // consistent
+                                                                                                                // make
+                                                                                                                // consistent
         isZeroed = new Trigger(
                 () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
 
         isAtGoal = new Trigger(() -> atGoal());
 
-        setDefaultCommand(Commands.idle(this).alongWith(runRollersCommand()));
+        // setDefaultCommand(Commands.idle(this).alongWith(runRollersCommand()));
         new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
                 .whileTrue(runRollersCommand());
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
@@ -356,7 +356,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command moveToPositionCommand(Supplier<LINEAR.POSITION> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("intake.moveToPosition");
     }

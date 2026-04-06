@@ -174,12 +174,12 @@ public class Vision extends SubsystemBase implements BaseVision {
             CAMERA_CONSTANTS, 0.2, 0.1, field);
 
     /** A ThriftyCam on the back right of the robot, facing right */
-    private final AprilTagPhotonCamera camBackRightRight = new AprilTagPhotonCamera("backRightRight", ROBOT_TO_CAMS[3],
-            CAMERA_CONSTANTS, 0.2, 0.1, field);
+    // private final AprilTagPhotonCamera camBackRightRight = new AprilTagPhotonCamera("backRightRight", ROBOT_TO_CAMS[3],
+    //         CAMERA_CONSTANTS, 0.2, 0.1, field);
 
     /** An array of all the cameras */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
-            camBackLeftBack, /*camBackLeftLeft,*/ camBackRightBack, camBackRightRight
+            camBackLeftBack, /*camBackLeftLeft,*/ camBackRightBack, // camBackRightRight
     };
 
     /** The latest poses */
@@ -324,7 +324,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                 camBackLeftBack.getLoggedEstimatedRobotPose(),
                 // camBackLeftLeft.getLoggedEstimatedRobotPose(),
                 camBackRightBack.getLoggedEstimatedRobotPose(),
-                camBackRightRight.getLoggedEstimatedRobotPose()
+                // camBackRightRight.getLoggedEstimatedRobotPose()
         };
     }
 
@@ -335,7 +335,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                 camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
                 // camBackLeftLeft.getLoggedEstimatedTrigRobotPose(),
                 camBackRightBack.getLoggedEstimatedTrigRobotPose(),
-                camBackRightRight.getLoggedEstimatedTrigRobotPose()
+                // camBackRightRight.getLoggedEstimatedTrigRobotPose()
         };
     }
 
@@ -358,7 +358,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                 camBackLeftBack.getLoggedDetectedAprilTags(),
                 // camBackLeftLeft.getLoggedDetectedAprilTags(),
                 camBackRightBack.getLoggedDetectedAprilTags(),
-                camBackRightRight.getLoggedDetectedAprilTags()
+                // camBackRightRight.getLoggedDetectedAprilTags()
         };
 
         int totalSize = 0;

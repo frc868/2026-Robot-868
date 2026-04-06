@@ -130,7 +130,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     @Override
-    public void periodic() {
+    public void simulationPeriodic() {
         DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
     }
 

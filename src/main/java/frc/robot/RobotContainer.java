@@ -16,9 +16,11 @@ import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 
+import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
@@ -84,6 +86,8 @@ public class RobotContainer {
 
         configureBindings();
         configureAuto();
+
+        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
     }
 
     private void configureBindings() {
@@ -99,9 +103,9 @@ public class RobotContainer {
         try {
             AutoManager.getInstance().addRoutine(Autos.One_Swipe_Right(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.One_Swipe_Left(drivetrain, superstructure, intake));
-            AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
-            AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Left(drivetrain, superstructure, intake));
-            AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Right(drivetrain, superstructure, intake));
+            // AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
+            // AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Left(drivetrain, superstructure, intake));
+            // AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Right(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));
             AutoManager.getInstance().addRoutine(Autos.LeftSide(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.RightSide(drivetrain, superstructure, intake));
