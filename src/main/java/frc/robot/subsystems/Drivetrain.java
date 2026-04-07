@@ -239,7 +239,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0);
 
         /** The time from an output being commanded to it being executed */
-        public static final Time PHASE_DELAY = Seconds.of(0.6);
+        public static final Time PHASE_DELAY = Seconds.of(0.03);
 
         /** The SysId routine run by all drive motors */
         public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
@@ -526,11 +526,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command followPathCommand(PathPlannerPath path) {
-        return new FollowPathCommand(path, swerve::getPose, swerve::getChassisSpeeds, swerve::driveClosedLoop,
+        return new FollowPathCommand(path, swerve::getPrecisePose, swerve::getChassisSpeeds, swerve::driveClosedLoop,
                 new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
                         new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
                 ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
-                .andThen(() -> swerve.stop()).withName("drivetrain.followPathCommand");
+                .andThen(runOnce(() -> swerve.stop())).withName("drivetrain.followPathCommand");
     }
 
     @Override

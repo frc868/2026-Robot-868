@@ -27,20 +27,16 @@ public class Constants {
 
     public static final class FieldConstants {
         public static final Pose3d RED_HUB_POSE = new Pose3d(Inches.of(469.11), Inches.of(158.84),
-                Inches.of(72.0),
-                new Rotation3d());
+                Inches.of(72.0), new Rotation3d());
         public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84),
-                Inches.of(72.0),
-                new Rotation3d());
+                Inches.of(72.0), new Rotation3d());
 
         public static final Pose3d LEFT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(62.3),
-                Inches.zero(),
-                new Rotation3d());
+                Inches.zero(), new Rotation3d());
         public static final Pose3d RIGHT_BLUE_PASSING_POSE = new Pose3d(Inches.of(72.5), Inches.of(255.3),
                 Inches.zero(), new Rotation3d());
         public static final Pose3d LEFT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(62.3),
-                Inches.zero(),
-                new Rotation3d());
+                Inches.zero(), new Rotation3d());
         public static final Pose3d RIGHT_RED_PASSING_POSE = new Pose3d(Inches.of(578.5), Inches.of(255.3),
                 Inches.zero(), new Rotation3d());
 

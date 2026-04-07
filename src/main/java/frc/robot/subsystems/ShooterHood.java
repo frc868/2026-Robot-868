@@ -28,10 +28,12 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -69,7 +71,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = RobotBase.isReal() ? 0.43 : 0.15;
+        public static final double kG = RobotBase.isReal() ? 0.3 : 0.15; // 0.43
         /** The S gain for the hood adjusting */
         public static final double kS = RobotBase.isReal() ? 0.0 : 0.05;
         /** The V gain for the hood adjusting */
@@ -297,9 +299,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.run(() -> {
             goalPosition = goalPositionSupplier.get();
-        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
+        }).alongWith(moveToCurrentGoalCommand()).withName("shooterHood.moveToArbitraryPosition");
     }
 
     @Override

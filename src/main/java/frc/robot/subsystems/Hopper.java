@@ -33,14 +33,14 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The direction the motor should spin with positive voltage */
-        public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
+        public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The voltage the hopper will run at when the robot is intaking */
         public static final Voltage INTAKING_VOLTAGE = Volts.of(0.25);
         /** The voltage the hopper will run at when feeding the shooter */
-        public static final Voltage FEEDING_VOLTAGE = Volts.of(12.0);
+        public static final Voltage FEEDING_VOLTAGE = Volts.of(6.0);
         /** The voltage the hopper will run at when reversing */
-        public static final Voltage REVERSE_VOLTAGE = Volts.of(-6.0);
+        public static final Voltage REVERSE_VOLTAGE = Volts.of(-9.0);
     }
 
     /** The motor that drives the hopper */
@@ -48,7 +48,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     private final TalonFX motor;
 
     /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(false).withUseTimesync(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
 
     /** A signal containing the applied voltage of the motor */
     private final StatusSignal<Voltage> voltageSignal;
