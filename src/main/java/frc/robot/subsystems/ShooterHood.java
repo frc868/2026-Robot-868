@@ -28,7 +28,6 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -142,10 +141,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         }
     }
 
-    // public static TunableDouble shooterHoodTestingAngleDegrees = new
-    // TunableDouble(
-    // "shooterHoodTestingAngleDegrees",
-    // ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
+    public static TunableDouble shooterHoodTestingAngleDegrees = new TunableDouble("shooterHoodTestingAngleDegrees",
+            ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
 
     /** The motor that drives the hood */
     @Log
@@ -257,10 +254,10 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / (2 * Math.PI) * GEAR_RATIO);
     }
 
-    // @Override
-    // public void periodic() {
-    // shooterHoodTestingAngleDegrees.get();
-    // }
+    @Override
+    public void periodic() {
+        shooterHoodTestingAngleDegrees.get();
+    }
 
     @Log
     @Override

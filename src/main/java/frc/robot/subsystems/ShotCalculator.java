@@ -100,6 +100,12 @@ public class ShotCalculator extends SubsystemBase {
         return getXYDistanceToTarget(getAllianceHubPose());
     }
 
+    // only for logging
+    @Log
+    public Distance getXYDistanceToNearestAlliancePassingPose() {
+        return getXYDistanceToTarget(getNearestAlliancePassingPose());
+    }
+
     /**
      * Get the nearest passing pose on the current alliance's side
      * 

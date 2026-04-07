@@ -61,22 +61,17 @@ public class Controls {
         joystick.bottomHatButton().whileTrue(hopper.reverseRollersCommand());
 
         // MULTIPLE
-        joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand()
-                        .alongWith(drivetrain.teleopDriveCommand(
-                                () -> -joystick.getY() * Constants.SHOOTING_DRIVING_MULTIPLIER,
-                                () -> -joystick.getX() * Constants.SHOOTING_DRIVING_MULTIPLIER,
-                                () -> -joystick.getTwist() * Constants.SHOOTING_DRIVING_MULTIPLIER)));
+        // joystick.triggerSoftPress().or(joystick.triggerHardPress())
+        //         .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
 
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
                 .whileTrue(superstructure.feedReverseCommand());
 
-        // joystick.triggerSoftPress().or(joystick.triggerHardPress())
-        // .whileTrue(shooter.spinAtVelocityCommand(() ->
-        // RPM.of(Shooter.shooterTestingVelocityRPM.get()))
-        // .alongWith(shooterHood.moveToArbitraryPositionCommand(
-        // () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get()))));
+        joystick.triggerSoftPress().or(joystick.triggerHardPress())
+                .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(Shooter.shooterTestingVelocityRPM.get()))
+                        .alongWith(shooterHood.moveToArbitraryPositionCommand(
+                                () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get()))));
     }
 
     /**
