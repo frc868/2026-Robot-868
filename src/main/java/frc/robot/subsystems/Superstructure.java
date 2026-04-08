@@ -5,7 +5,6 @@ import static edu.wpi.first.units.Units.Degrees;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
@@ -18,7 +17,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.Constants;
 
 /** The multi-subsystem functions of the robot */
 @LoggedObject
@@ -117,15 +115,9 @@ public class Superstructure extends SubsystemBase {
                 return true;
             }
         });
-        isInitialized = new Trigger(() -> drivetrain.swerve.getInitialized() && turret.getInitialized()
+        isInitialized = new Trigger(() -> drivetrain.getInitialized() && turret.getInitialized()
                 && intake.getInitialized() && shooterHood.getInitialized());
-        isPassing = new Trigger(() -> {
-            if (Utils.shouldFlipValueToRed()) {
-                return shotCalculator.getAdaptiveShootingPose().getX() > Constants.FieldConstants.RED_HUB_POSE.getX();
-            } else {
-                return shotCalculator.getAdaptiveShootingPose().getX() < Constants.FieldConstants.BLUE_HUB_POSE.getX();
-            }
-        });
+        isPassing = new Trigger(() -> shotCalculator.isPassing());
     }
 
     @Override
@@ -198,8 +190,7 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command prepareHubScoreOnTheMoveCommand() {
-        return prepareShootToArbitraryPoseCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAllianceHubPose()))
+        return prepareShootToArbitraryPoseCommand(() -> shotCalculator.getEffectiveAllianceHubPose())
                 .withName("superstructure.prepareHubScoreOnTheMove");
     }
 
@@ -221,8 +212,7 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command preparePassingOnTheMoveCommand() {
-        return prepareShootToArbitraryPoseCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getNearestAlliancePassingPose()))
+        return prepareShootToArbitraryPoseCommand(() -> shotCalculator.getEffectiveNearestAlliancePassingPose())
                 .withName("superstructure.preparePassingOnTheMove");
     }
 
@@ -246,8 +236,7 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command prepareAdaptiveShootOnTheMoveCommand() {
-        return prepareShootToArbitraryPoseCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose()))
+        return prepareShootToArbitraryPoseCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose())
                 .withName("superstructure.prepareAdaptiveShootOnTheMove");
     }
 

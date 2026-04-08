@@ -16,26 +16,34 @@ import frc.robot.Constants.FieldConstants;
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
     public static final class Constants {
-        public static final int MAX_INTERATIONS = 5;
+        public static final int MAX_ITERATIONS = 5;
         public static final Time TIME_TOLERANCE = Seconds.of(0.01);
 
-        /**
-         * The look up table for the time to reach the goal at a given distance from the
-         * target
-         */
-        public static final InterpolatingTreeMap<Distance, Time> DISTANCE_TO_TIME_OF_FLIGHT = new InterpolatingTreeMap<>(
+        /** The look up table for the time to reach the hub at a given distance */
+        public static final InterpolatingTreeMap<Distance, Time> HUB_DISTANCE_TO_TIME_OF_FLIGHT = new InterpolatingTreeMap<>(
                 (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Seconds.of(Utils.interpolate(a.in(Seconds), b.in(Seconds), t)));
         static {
             // tested
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(6.2), Seconds.of(0.968));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(7.9), Seconds.of(1.134));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(9.6), Seconds.of(1.15));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(11.3), Seconds.of(1.174));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(13.1), Seconds.of(1.19));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(15.0), Seconds.of(1.226));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(17.0), Seconds.of(1.336));
-            DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(18.3), Seconds.of(1.392));
+            HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(6.2), Seconds.of(0.968));
+            HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(7.9), Seconds.of(1.134));
+            HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(9.6), Seconds.of(1.15));
+            HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(11.3), Seconds.of(1.174));
+            HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(13.1), Seconds.of(1.19));
+            HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(15.0), Seconds.of(1.226));
+            HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(17.0), Seconds.of(1.336));
+            HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(18.3), Seconds.of(1.392));
+        }
+        /**
+         * The look up table for the time to reach a passing pose at a given distance
+         */
+        public static final InterpolatingTreeMap<Distance, Time> PASSING_DISTANCE_TO_TIME_OF_FLIGHT = new InterpolatingTreeMap<>(
+                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Seconds.of(Utils.interpolate(a.in(Seconds), b.in(Seconds), t)));
+        static {
+            // tested
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(0.0), Seconds.of(0.0));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(0.0), Seconds.of(0.0));
         }
     }
 
@@ -49,28 +57,12 @@ public class ShotCalculator extends SubsystemBase {
         this.shooter = shooter;
     }
 
-    /**
-     * Get the effective pose of a given target pose, considering robot velocities,
-     * accelerations, and time of flight
-     * 
-     * @param targetPose a supplier of the pose to target
-     * @return
-     */
-    public Pose3d getEffectiveTargetPose(Pose3d targetPose) {
-        return ShootOnTheFlyCalculator
-                .solveShootOnTheFly(turret.getAbsolutePoseOnTheMove(), targetPose,
-                        drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
-                        shooter.goalVelocity.in(RotationsPerSecond),
-                        (distance) -> Constants.DISTANCE_TO_TIME_OF_FLIGHT.get(Meters.of(distance)).in(Seconds),
-                        Constants.MAX_INTERATIONS,
-                        Constants.TIME_TOLERANCE.in(Seconds))
-                .effectiveTargetPose();
-    }
-
-    // only for logging
-    @Log
-    public Pose3d getEffectiveAllianceHubPose() {
-        return getEffectiveTargetPose(getAllianceHubPose());
+    public boolean isPassing() {
+        if (Utils.shouldFlipValueToRed()) {
+            return turret.getAbsolutePoseInPlace().getX() < FieldConstants.RED_HUB_POSE.getX();
+        } else {
+            return turret.getAbsolutePoseInPlace().getX() > FieldConstants.BLUE_HUB_POSE.getX();
+        }
     }
 
     /**
@@ -94,16 +86,23 @@ public class ShotCalculator extends SubsystemBase {
         return Utils.shouldFlipValueToRed() ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
     }
 
-    // only for logging
+    /**
+     * Get the effective pose of the alliance hub considering robot velocities,
+     * accelerations, and time of flight
+     * 
+     * @param targetPose a supplier of the pose to target
+     * @return the effective pose
+     */
     @Log
-    public Distance getXYDistanceToAllianceHubPose() {
-        return getXYDistanceToTarget(getAllianceHubPose());
-    }
-
-    // only for logging
-    @Log
-    public Distance getXYDistanceToNearestAlliancePassingPose() {
-        return getXYDistanceToTarget(getNearestAlliancePassingPose());
+    public Pose3d getEffectiveAllianceHubPose() {
+        return ShootOnTheFlyCalculator
+                .solveShootOnTheFly(turret.getAbsolutePoseOnTheMove(), getAllianceHubPose(),
+                        drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
+                        shooter.goalVelocity.in(RotationsPerSecond),
+                        (distance) -> Constants.HUB_DISTANCE_TO_TIME_OF_FLIGHT.get(Meters.of(distance)).in(Seconds),
+                        Constants.MAX_ITERATIONS,
+                        Constants.TIME_TOLERANCE.in(Seconds))
+                .effectiveTargetPose();
     }
 
     /**
@@ -129,6 +128,25 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
+     * Get the effective pose of the nearest alliance passing pose considering robot
+     * velocities, accelerations, and time of flight
+     * 
+     * @param targetPose a supplier of the pose to target
+     * @return the effective pose
+     */
+    @Log
+    public Pose3d getEffectiveNearestAlliancePassingPose() {
+        return ShootOnTheFlyCalculator
+                .solveShootOnTheFly(turret.getAbsolutePoseOnTheMove(), getNearestAlliancePassingPose(),
+                        drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
+                        shooter.goalVelocity.in(RotationsPerSecond),
+                        (distance) -> Constants.PASSING_DISTANCE_TO_TIME_OF_FLIGHT.get(Meters.of(distance)).in(Seconds),
+                        Constants.MAX_ITERATIONS,
+                        Constants.TIME_TOLERANCE.in(Seconds))
+                .effectiveTargetPose();
+    }
+
+    /**
      * Get the adaptive pose for shooting. Either nearest passing pose if in the
      * neutral zone or the alliance hub pose if on the alliance side
      * 
@@ -136,11 +154,31 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getAdaptiveShootingPose() {
-        if (Utils.shouldFlipValueToRed() ? turret.getAbsolutePoseInPlace().getX() < FieldConstants.RED_HUB_POSE.getX()
-                : turret.getAbsolutePoseInPlace().getX() > FieldConstants.BLUE_HUB_POSE.getX()) {
+        if (isPassing()) {
             return getNearestAlliancePassingPose();
         } else {
             return getAllianceHubPose();
         }
+    }
+
+    @Log
+    public Pose3d getEffectiveAdaptiveShootingPose() {
+        if (isPassing()) {
+            return getEffectiveNearestAlliancePassingPose();
+        } else {
+            return getEffectiveAllianceHubPose();
+        }
+    }
+
+    // only for logging
+    @Log
+    public Distance getXYDistanceToAllianceHubPose() {
+        return getXYDistanceToTarget(getAllianceHubPose());
+    }
+
+    // only for logging
+    @Log
+    public Distance getXYDistanceToNearestAlliancePassingPose() {
+        return getXYDistanceToTarget(getNearestAlliancePassingPose());
     }
 }

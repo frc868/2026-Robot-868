@@ -364,7 +364,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     // HORIZONTAL distance
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("intake.moveToArbitraryPosition");
     }
@@ -372,14 +372,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     // HORIZONTAL distance
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPosition.plus(delta.get());
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("intake.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = getPosition();
         }).andThen(moveToCurrentGoalCommand()).withName("intake.holdCurrentPosition");
     }

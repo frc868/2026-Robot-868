@@ -254,14 +254,14 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("turret.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
 
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("turret.moveToArbitraryPosition");
@@ -275,7 +275,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = getPosition();
         }).andThen(moveToCurrentGoalCommand()).withName("turret.holdCurrentPosition");
     }

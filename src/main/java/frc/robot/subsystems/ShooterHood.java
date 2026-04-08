@@ -289,16 +289,16 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return Commands.run(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
-        }).alongWith(moveToCurrentGoalCommand()).withName("shooterHood.moveToArbitraryPosition");
+        }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.moveToArbitraryPosition");
     }
 
     @Override
@@ -309,7 +309,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = getPosition();
         }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.holdCurrentPosition");
     }
@@ -346,7 +346,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
      * @return the command
      */
     public Command targetHubCommand(Supplier<Distance> distanceSupplier) {
-        return moveToArbitraryPositionCommand(() -> HUB_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get()));
+        return Commands.run(() -> {
+            goalPosition = HUB_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get());
+        }).alongWith(moveToCurrentGoalCommand()).withName("shooterHood.targetHub");
     }
 
     /**
@@ -357,7 +359,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
      * @return the command
      */
     public Command targetPassingCommand(Supplier<Distance> distanceSupplier) {
-        return moveToArbitraryPositionCommand(() -> HUB_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get()));
+        return Commands.run(() -> {
+            goalPosition = PASSING_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get());
+        }).alongWith(moveToCurrentGoalCommand()).withName("shooterHood.targetPassing");
     }
 
     /**

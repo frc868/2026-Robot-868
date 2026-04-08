@@ -3,7 +3,6 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.*;
 import static frc.robot.subsystems.Feeder.Constants.*;
 
-import java.util.function.DoubleSupplier;
 
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -91,17 +90,5 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     @Override
     public Command stopRollersCommand() {
         return run(() -> motor.stopMotor());
-    }
-
-    /**
-     * Run the feeder at a speed
-     * 
-     * @param speed the speed [-1, 1]
-     * @return the command
-     */
-    public Command setOverridenSpeedCommand(DoubleSupplier speed) {
-        return startEnd(
-                () -> motor.setControl(voltageRequest.withOutput(speed.getAsDouble() * 12.0)),
-                () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
     }
 }

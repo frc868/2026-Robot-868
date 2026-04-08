@@ -45,8 +45,8 @@ public class Controls {
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // TURRET
-        new Trigger(DriverStation::isTeleopEnabled).whileTrue(turret.trackTargetOnTheMoveCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
+        new Trigger(DriverStation::isTeleopEnabled)
+                .whileTrue(turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose()));
 
         // INTAKE
         RobotModeTriggers.teleop()
@@ -62,7 +62,7 @@ public class Controls {
 
         // MULTIPLE
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
-        //         .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
+        // .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
 
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))

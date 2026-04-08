@@ -454,7 +454,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command turnWheelsToAngleCommand(Angle angle) {
-        return Commands.runOnce(() -> {
+        return runOnce(() -> {
             swerve.setStates(new SwerveModuleState[] {
                     new SwerveModuleState(0, new Rotation2d(angle)),
                     new SwerveModuleState(0, new Rotation2d(angle)),
@@ -466,7 +466,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             Translation2d currentPosition = swerve.getPrecisePose().getTranslation();
             Translation2d targetPosition = poseSupplier.get().getTranslation();
 
@@ -544,7 +544,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command setDriveModeCommand(DriveMode driveMode) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             this.driveMode = driveMode;
         });
     }
@@ -567,11 +567,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(() -> {
+        return runEnd(() -> {
             swerve.stop();
-        }).andThen(() -> {
             swerve.setMotorNeutralModes(NeutralModeValue.Coast);
-        }).finallyDo(() -> {
+        }, () -> {
             swerve.setMotorNeutralModes(NeutralModeValue.Brake);
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("drivetrain.coastMotors");
     }
@@ -605,7 +604,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
         SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
 
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             Translation2d currentPos = swerve.getPrecisePose().getTranslation();
             Pose2d closestPoseOnLine = Utils.getClosestPoseOnLine(swerve.getPrecisePose(), poseSupplier.get());
             Translation2d closestPos = closestPoseOnLine.getTranslation();
