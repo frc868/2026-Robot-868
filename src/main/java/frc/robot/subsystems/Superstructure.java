@@ -133,17 +133,17 @@ public class Superstructure extends SubsystemBase {
      */
     public Command feedCommand() {
         return Commands.parallel(
-                feeder.runRollersCommand(),
+                feeder.runRollersCommand().asProxy(),
                 Commands.sequence(
                         Commands.waitSeconds(0.2),
-                        hopper.runRollersCommand()))
+                        hopper.runRollersCommand().asProxy()))
                 .withName("superstructure.feedCommand");
     }
 
     public Command feedReverseCommand() {
         return Commands.parallel(
-                intake.reverseRollersCommand(),
-                hopper.reverseRollersCommand()).finallyDo(() -> intake.runRollersCommand().schedule())
+                intake.reverseRollersCommand().asProxy(),
+                hopper.reverseRollersCommand().asProxy()).finallyDo(() -> intake.runRollersCommand().schedule())
                 .withName("superstructure.feedReverse");
     }
 
@@ -156,18 +156,18 @@ public class Superstructure extends SubsystemBase {
      */
     public Command prepareShootToArbitraryPoseCommand(Supplier<Pose3d> targetPoseSupplier) {
         return Commands.parallel(
-                turret.trackTargetOnTheMoveCommand(targetPoseSupplier),
+                turret.trackTargetOnTheMoveCommand(targetPoseSupplier).asProxy(),
                 Commands.either(
                         Commands.parallel(
                                 shooterHood.targetPassingCommand(
-                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())),
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy(),
                                 shooter.targetPassingCommand(
-                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))),
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy()),
                         Commands.parallel(
                                 shooterHood.targetHubCommand(
-                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())),
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy(),
                                 shooter.targetHubCommand(
-                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))),
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy()),
                         isPassing))
                 .withName("superstructure.prepareShootToArbitraryPose");
     }

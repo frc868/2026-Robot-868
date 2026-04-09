@@ -10,13 +10,48 @@ import org.json.simple.parser.ParseException;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
 import com.techhounds.houndutil.houndlib.DoubleContainer;
+import com.techhounds.houndutil.houndlib.Utils;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class Autos {
+    public static AutoRoutine Neutral_Passing_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+            ShotCalculator shotCalculator) throws IOException, ParseException {
+        PathPlannerPath toIntake = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 0);
+        PathPlannerPath intaking1 = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 1);
+        PathPlannerPath underTrench = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 2);
+        PathPlannerPath intaking2 = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 3);
+
+        Pose2d startingPose = toIntake.getStartingHolonomicPose().get();
+
+        // the pose to pass to so we don't briefly switch to the left passing pose when
+        // over the midline
+        Pose3d passingPose = Utils.shouldFlipValueToRed() ? Constants.FieldConstants.RIGHT_RED_PASSING_POSE
+                : Constants.FieldConstants.RIGHT_BLUE_PASSING_POSE;
+
+        Command command = Commands.sequence(
+                Commands.deadline(
+                        drivetrain.followPathCommand(toIntake),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                Commands.deadline(
+                        drivetrain.followPathCommand(intaking1),
+                        superstructure.prepareShootToArbitraryPoseCommand(
+                                () -> shotCalculator.getEffectiveTargetPose(passingPose, true)),
+                        Commands.waitSeconds(0.5).andThen(superstructure.feedCommand())),
+                drivetrain.followPathCommand(underTrench),
+                Commands.parallel(
+                        drivetrain.followPathCommand(intaking2),
+                        superstructure.prepareHubScoreOnTheMoveCommand(),
+                        Commands.waitSeconds(0.5).andThen(superstructure.feedCommand())));
+
+        return new AutoRoutine("Neutral_Passing_Right", command, List.of(toIntake, intaking1, underTrench, intaking2),
+                startingPose);
+    }
+
     /**
      * Creates an autonomous routine that begins in the left trench, moves to intake
      * from center, comes back over the bump, scores while moving back to trench,
@@ -141,7 +176,8 @@ public class Autos {
                                 Commands.waitSeconds(1.0),
                                 superstructure.feedCommand()),
                         Commands.waitSeconds(6.0)
-                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())));
+                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW)
+                                        .asProxy())));
 
         return new AutoRoutine("One_Swipe_Right", command,
                 List.of(toIntakeAndScore1), startingPose);
@@ -168,7 +204,8 @@ public class Autos {
                                 Commands.waitSeconds(1.0),
                                 superstructure.feedCommand()),
                         Commands.waitSeconds(6.0)
-                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())));
+                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW)
+                                        .asProxy())));
 
         return new AutoRoutine("One_Swipe_Left", command,
                 List.of(toIntakeAndScore1), startingPose);

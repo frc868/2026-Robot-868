@@ -76,6 +76,24 @@ public class ShotCalculator extends SubsystemBase {
                 turret.getAbsolutePoseInPlace().minus(targetPose).getY()));
     }
 
+    public Pose3d getEffectiveTargetPose(Pose3d targetPose, boolean passing) {
+        return ShootOnTheFlyCalculator.solveShootOnTheFly(
+                turret.getAbsolutePoseOnTheMove(),
+                targetPose,
+                drivetrain.swerve.getFieldRelativeSpeeds(),
+                drivetrain.getFieldRelativeAccelerations(),
+                shooter.goalVelocity.in(RotationsPerSecond),
+                (distance) -> {
+                    if (passing) {
+                        return Constants.PASSING_DISTANCE_TO_TIME_OF_FLIGHT.get(Meters.of(distance)).in(Seconds);
+                    } else {
+                        return Constants.HUB_DISTANCE_TO_TIME_OF_FLIGHT.get(Meters.of(distance)).in(Seconds);
+                    }
+                },
+                Constants.MAX_ITERATIONS,
+                Constants.TIME_TOLERANCE.in(Seconds)).effectiveTargetPose();
+    }
+
     /**
      * Get the pose of the current alliance's hub
      * 
@@ -95,14 +113,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getEffectiveAllianceHubPose() {
-        return ShootOnTheFlyCalculator
-                .solveShootOnTheFly(turret.getAbsolutePoseOnTheMove(), getAllianceHubPose(),
-                        drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
-                        shooter.goalVelocity.in(RotationsPerSecond),
-                        (distance) -> Constants.HUB_DISTANCE_TO_TIME_OF_FLIGHT.get(Meters.of(distance)).in(Seconds),
-                        Constants.MAX_ITERATIONS,
-                        Constants.TIME_TOLERANCE.in(Seconds))
-                .effectiveTargetPose();
+        return getEffectiveTargetPose(getAllianceHubPose(), false);
     }
 
     /**
@@ -136,14 +147,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getEffectiveNearestAlliancePassingPose() {
-        return ShootOnTheFlyCalculator
-                .solveShootOnTheFly(turret.getAbsolutePoseOnTheMove(), getNearestAlliancePassingPose(),
-                        drivetrain.swerve.getFieldRelativeSpeeds(), drivetrain.getFieldRelativeAccelerations(),
-                        shooter.goalVelocity.in(RotationsPerSecond),
-                        (distance) -> Constants.PASSING_DISTANCE_TO_TIME_OF_FLIGHT.get(Meters.of(distance)).in(Seconds),
-                        Constants.MAX_ITERATIONS,
-                        Constants.TIME_TOLERANCE.in(Seconds))
-                .effectiveTargetPose();
+        return getEffectiveTargetPose(getNearestAlliancePassingPose(), true);
     }
 
     /**
