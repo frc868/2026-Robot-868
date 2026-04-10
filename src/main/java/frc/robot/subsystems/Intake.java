@@ -131,7 +131,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
             /** The voltage used to index a fuel into the robot */
-            public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0); // 8.0
+            public static final Voltage FORWARD_VOLTAGE = Volts.of(8.0); // 12.0
             /** The voltage used to eject a fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
         }

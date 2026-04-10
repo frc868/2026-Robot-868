@@ -42,8 +42,15 @@ public class ShotCalculator extends SubsystemBase {
                 (a, b, t) -> Seconds.of(Utils.interpolate(a.in(Seconds), b.in(Seconds), t)));
         static {
             // tested
-            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(0.0), Seconds.of(0.0));
-            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(0.0), Seconds.of(0.0));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(12.5), Seconds.of(1.16));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(14.4), Seconds.of(1.21));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(16.6), Seconds.of(1.28));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(18.6), Seconds.of(1.39));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(21.1), Seconds.of(1.47));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(23.7), Seconds.of(1.55));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(26.0), Seconds.of(1.64));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(28.7), Seconds.of(1.70));
+            PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(31.7), Seconds.of(1.80));
         }
     }
 

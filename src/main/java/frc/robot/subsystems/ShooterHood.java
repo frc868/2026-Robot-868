@@ -62,7 +62,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motor */
-        public static final Current CURRENT_LIMIT = Amps.of(40);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The gear ratio between the motor and the hood */
         public static final double GEAR_RATIO = 49.0 / 4.0;
@@ -79,14 +79,14 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kA = RobotBase.isReal() ? 0.0 : 0.08;
 
         /** The P gain for the hood adjusting */
-        public static final double kP = RobotBase.isReal() ? 45.0 : 0.08;
+        public static final double kP = RobotBase.isReal() ? 180.0 * 2.0 : 0.08;
         /** The I gain for the hood adjusting */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the hood adjusting */
         public static final double kD = RobotBase.isReal() ? 0.002 : 1.0;
 
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(5.0);
+        public static final Angle TOLERANCE = Degrees.of(0.5);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
         /** The acceleration for motion profiling */
@@ -136,8 +136,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                 (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
         static {
             // Tested
-            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
-            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(45.0));
+            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(1000.0), Degrees.of(45.0));
         }
     }
 

@@ -55,6 +55,10 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 /**
  * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve
@@ -130,7 +134,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final boolean STEER_ENCODERS_INVERTED = false;
 
         /** The radius of a swerve module's wheel */
-        public static final Distance WHEEL_RADIUS = Meters.of(0.050115896846539346);
+        public static final Distance WHEEL_RADIUS = Meters.of(0.04999447070868403);
 
         /** The coefficient of friction of the drive wheel on the playing field */
         public static final double WHEEL_COF = 1.3;
@@ -141,16 +145,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.50702 : 0.12;
             SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.23941 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.73128 : 2.4;
-            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.088874 : 0.3;
+            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.26907 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.72881 : 2.4;
+            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.11579 : 0.3;
 
             SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
             SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.0 : 0.4;
-            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.039983 : 0.0;
-            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.098683 : 0.0;
-            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0075621 : 0.0;
+            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.097692 : 0.0;
+            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.09883 : 0.0;
+            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0024776 : 0.0;
 
             SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n

@@ -62,7 +62,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final double kA = RobotBase.isReal() ? 0.01 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = RobotBase.isReal() ? 0.75 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 1.25 : 0.18;
         /** The I gain for the flywheel spinning */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
@@ -117,8 +117,22 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
-            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
-            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.0), RPM.of(1950.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(14.2), RPM.of(2050.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(16.1), RPM.of(2250.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(18.1), RPM.of(2450.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(20.5), RPM.of(2775.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(22.6), RPM.of(2875.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(24.7), RPM.of(3000.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(26.7), RPM.of(3200.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(28.5), RPM.of(3350.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(32.0), RPM.of(3675.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(35.5), RPM.of(3950.0));
+
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(36.0), RPM.of(2800.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(37.0), RPM.of(2800.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(39.4), RPM.of(3000.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(50.0), RPM.of(3600.0));
         }
     }
 

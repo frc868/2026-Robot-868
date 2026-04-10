@@ -13,6 +13,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
 
 public class Controls {
@@ -71,7 +72,9 @@ public class Controls {
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         //         .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(Shooter.shooterTestingVelocityRPM.get()))
         //                 .alongWith(shooterHood.moveToArbitraryPositionCommand(
-        //                         () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get()))));
+        //                         () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get())))
+        //                 .alongWith(turret
+        //                         .trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose())));
     }
 
     /**

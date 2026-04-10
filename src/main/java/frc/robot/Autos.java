@@ -11,14 +11,20 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
 import com.techhounds.houndutil.houndlib.DoubleContainer;
 import com.techhounds.houndutil.houndlib.Utils;
+import com.techhounds.houndutil.houndlog.annotations.Log;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
 
 public class Autos {
+    // first pass needs to hit far side but bumpers can't fully cross
+    // second pass should be close side
+    // break with drive to pose
     public static AutoRoutine Neutral_Passing_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShotCalculator shotCalculator) throws IOException, ParseException {
         PathPlannerPath toIntake = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 0);
@@ -26,7 +32,8 @@ public class Autos {
         PathPlannerPath underTrench = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 2);
         PathPlannerPath intaking2 = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 3);
 
-        Pose2d startingPose = toIntake.getStartingHolonomicPose().get();
+        Pose2d startingPose = toIntake.getStartingHolonomicPose().get()
+                .transformBy(new Transform2d(0, -1, new Rotation2d()));
 
         // the pose to pass to so we don't briefly switch to the left passing pose when
         // over the midline
@@ -34,9 +41,12 @@ public class Autos {
                 : Constants.FieldConstants.RIGHT_BLUE_PASSING_POSE;
 
         Command command = Commands.sequence(
+                Commands.waitSeconds(0.2),
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntake),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                        Commands.waitSeconds(1.0)
+                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
+                                        .asProxy())),
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
                         superstructure.prepareShootToArbitraryPoseCommand(
@@ -46,10 +56,24 @@ public class Autos {
                 Commands.parallel(
                         drivetrain.followPathCommand(intaking2),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
-                        Commands.waitSeconds(0.5).andThen(superstructure.feedCommand())));
+                        Commands.waitSeconds(0.5)
+                                .andThen(superstructure.feedCommand().alongWith(Commands.waitSeconds(10.0)
+                                        .andThen(intake
+                                                .moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW)
+                                                .asProxy())))));
 
         return new AutoRoutine("Neutral_Passing_Right", command, List.of(toIntake, intaking1, underTrench, intaking2),
                 startingPose);
+    }
+
+    public static AutoRoutine TEST() throws IOException, ParseException {
+        PathPlannerPath test = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 0);
+
+        Pose2d startingPose = test.getStartingHolonomicPose()
+                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
+        ;
+
+        return new AutoRoutine("Test", Commands.none(), List.of(test), startingPose);
     }
 
     /**
