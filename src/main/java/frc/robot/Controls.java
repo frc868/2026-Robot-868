@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.*;
 
 public class Controls {
@@ -42,6 +43,8 @@ public class Controls {
                 () -> Utils.shouldFlipValueToRed() ? RED_DRIVER_STATION_LINE
                         : BLUE_DRIVER_STATION_LINE,
                 () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
+
+        joystick.actuateLever().whileTrue(drivetrain.driveToPoseCommand(() -> FieldConstants.LEFT_RED_PASSING_POSE.toPose2d()));
 
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 

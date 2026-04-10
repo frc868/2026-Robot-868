@@ -184,7 +184,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final int ODOMETRY_THREAD_PRIORITY = 1;
 
         /** The P gain for translating the robot as a whole */
-        public static final double XY_kP = 8;
+        public static final double XY_kP = 20;
         /** The I gain for translating the robot as a whole */
         public static final double XY_kI = 0;
         /** The D gain for translating the robot as a whole */

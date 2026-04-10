@@ -100,28 +100,28 @@ public class Autos {
         Command command = Commands.sequence( // TODO revert to having two separate paths
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench1),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
                                 // Commands.waitUntil(superstructure.isReadyToShoot),
                                 Commands.parallel(
-                                        superstructure.feedCommand(),
-                                        intake.shuffleCommand()))),
-                drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get())
-                        .withTimeout(2.0),
+                                        superstructure.feedCommand()/*,
+                                        intake.shuffleCommand()*/))),
+                // drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get())
+                //         .withTimeout(2.0),
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore2),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
                                 // Commands.waitUntil(superstructure.isReadyToShoot),
                                 Commands.parallel(
-                                        superstructure.feedCommand(),
-                                        intake.shuffleCommand()))));
+                                        superstructure.feedCommand()/*,
+                                        intake.shuffleCommand()*/))));
 
         return new AutoRoutine("Two_Swipe_Left", command,
                 List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2), startingPose);
