@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.*;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.json.simple.parser.ParseException;
 
@@ -37,7 +38,7 @@ public class Autos {
 
         // the pose to pass to so we don't briefly switch to the left passing pose when
         // over the midline
-        Pose3d passingPose = Utils.shouldFlipValueToRed() ? Constants.FieldConstants.RIGHT_RED_PASSING_POSE
+        Supplier<Pose3d> passingPoseSupplier = () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.RIGHT_RED_PASSING_POSE
                 : Constants.FieldConstants.RIGHT_BLUE_PASSING_POSE;
 
         Command command = Commands.sequence(
@@ -50,7 +51,7 @@ public class Autos {
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
                         superstructure.prepareShootToArbitraryPoseCommand(
-                                () -> shotCalculator.getEffectiveTargetPose(passingPose, true)),
+                                () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
                         Commands.waitSeconds(0.5).andThen(superstructure.feedCommand())),
                 drivetrain.followPathCommand(underTrench),
                 Commands.parallel(
