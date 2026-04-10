@@ -44,13 +44,17 @@ public class Controls {
                         : BLUE_DRIVER_STATION_LINE,
                 () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
 
-        joystick.actuateLever().whileTrue(drivetrain.driveToPoseCommand(() -> FieldConstants.LEFT_RED_PASSING_POSE.toPose2d()));
+        joystick.actuateLever()
+                .whileTrue(drivetrain.driveToPoseCommand(() -> FieldConstants.LEFT_RED_PASSING_POSE.toPose2d()));
 
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // TURRET
-        new Trigger(DriverStation::isTeleopEnabled)
-                .whileTrue(turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose()));
+        turret.setDefaultCommand(
+                Commands.either(
+                        turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose()),
+                        Commands.idle(turret),
+                        new Trigger(DriverStation::isTeleopEnabled)));
 
         // INTAKE
         RobotModeTriggers.teleop()
@@ -73,11 +77,13 @@ public class Controls {
                 .whileTrue(superstructure.feedReverseCommand());
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
-        //         .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(Shooter.shooterTestingVelocityRPM.get()))
-        //                 .alongWith(shooterHood.moveToArbitraryPositionCommand(
-        //                         () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get())))
-        //                 .alongWith(turret
-        //                         .trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose())));
+        // .whileTrue(shooter.spinAtVelocityCommand(() ->
+        // RPM.of(Shooter.shooterTestingVelocityRPM.get()))
+        // .alongWith(shooterHood.moveToArbitraryPositionCommand(
+        // () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get())))
+        // .alongWith(turret
+        // .trackTargetOnTheMoveCommand(() ->
+        // shotCalculator.getEffectiveAdaptiveShootingPose())));
     }
 
     /**

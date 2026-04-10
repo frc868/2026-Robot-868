@@ -120,10 +120,10 @@ public class Superstructure extends SubsystemBase {
         isPassing = new Trigger(() -> shotCalculator.isPassing());
     }
 
-    // @Override
-    // public void simulationPeriodic() {
-    //     DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
-    // }
+    @Override
+    public void simulationPeriodic() {
+        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    }
 
     /**
      * Creates a command that waits to run the hopper until the feeder has spun
@@ -162,12 +162,14 @@ public class Superstructure extends SubsystemBase {
                                 shooterHood.targetPassingCommand(
                                         () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy(),
                                 shooter.targetPassingCommand(
-                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy()),
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))
+                                        .asProxy()),
                         Commands.parallel(
                                 shooterHood.targetHubCommand(
                                         () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy(),
                                 shooter.targetHubCommand(
-                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy()),
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))
+                                        .asProxy()),
                         isPassing))
                 .withName("superstructure.prepareShootToArbitraryPose");
     }

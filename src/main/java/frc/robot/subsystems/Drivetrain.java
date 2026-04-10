@@ -52,6 +52,7 @@ import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
@@ -203,6 +204,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
 
         /** The tolerance in the rotational position of the robot as a whole */
+        public static final Distance DRIVE_POSITION_TOLERANCE = Meters.of(RobotBase.isReal() ? 0.05 : 0.25);
+        /** The tolerance in the rotational velocity of the robot as a whole */
+        public static final LinearVelocity DRIVE_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
+        /** The tolerance in the rotational position of the robot as a whole */
         public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(4.0);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
@@ -336,20 +341,25 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
 
+    @Log
+    public Trigger isAtGoal;
+
     /** Initialize the drivetrain */
     public Drivetrain() {
         rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
                 ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
         rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
 
-        driveController.setTolerance(0.05, 0.05);
+        driveController.setTolerance(DRIVE_POSITION_TOLERANCE.in(Meters), DRIVE_VELOCITY_TOLERANCE.in(MetersPerSecond));
 
-        // pigeon upside down
+        // pigeon upside down (numbers from calibration in Tuner X)
         Pigeon2Configuration pigeonConfig = new Pigeon2Configuration();
         pigeonConfig.MountPose.withMountPoseRoll(179.715);
         pigeonConfig.MountPose.withMountPoseYaw(95.074);
         pigeonConfig.MountPose.withMountPosePitch(0.285);
         pigeon.getConfigurator().apply(pigeonConfig);
+
+        isAtGoal = new Trigger(driveController::atGoal);
     }
 
     /** Draw the robot on a Field2d every 20ms */

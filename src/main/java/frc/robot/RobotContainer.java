@@ -102,16 +102,15 @@ public class RobotContainer {
 
     public void configureAuto() {
         try {
-            AutoManager.getInstance().addRoutine(Autos.TEST());
             AutoManager.getInstance()
                     .addRoutine(Autos.Neutral_Passing_Right(drivetrain, superstructure, intake, shotCalculator));
             AutoManager.getInstance().addRoutine(Autos.One_Swipe_Right(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.One_Swipe_Left(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
-            // AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Left(drivetrain,
-            // superstructure, intake));
-            // AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Right(drivetrain,
-            // superstructure, intake));
+            AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Left(drivetrain,
+            superstructure, intake));
+            AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Right(drivetrain,
+            superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));
             AutoManager.getInstance().addRoutine(Autos.LeftSide(drivetrain, superstructure, intake));
             AutoManager.getInstance().addRoutine(Autos.RightSide(drivetrain, superstructure, intake));

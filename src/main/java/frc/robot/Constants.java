@@ -26,10 +26,15 @@ public class Constants {
     }
 
     public static final class FieldConstants {
-        public static final Pose3d RED_HUB_POSE = new Pose3d(Inches.of(469.11), Inches.of(158.84),
-                Inches.of(72.0), new Rotation3d());
-        public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), Inches.of(158.84),
-                Inches.of(72.0), new Rotation3d());
+        public static final Distance FIELD_LENGTH = Inches.of(651.22);
+        public static final Distance FIELD_WIDTH = Inches.of(317.69);
+
+        public static final Distance FIELD_Y_CENTER = FIELD_WIDTH.div(2.0);
+
+        public static final Pose3d RED_HUB_POSE = new Pose3d(Inches.of(469.11), FIELD_Y_CENTER, Inches.of(72.0),
+                new Rotation3d());
+        public static final Pose3d BLUE_HUB_POSE = new Pose3d(Inches.of(182.11), FIELD_Y_CENTER, Inches.of(72.0),
+                new Rotation3d());
 
         public static final Pose3d LEFT_BLUE_PASSING_POSE = new Pose3d(Meters.of(1.68), Meters.of(2.57),
                 Inches.zero(), new Rotation3d());
@@ -39,8 +44,6 @@ public class Constants {
                 Inches.zero(), new Rotation3d());
         public static final Pose3d RIGHT_RED_PASSING_POSE = new Pose3d(Meters.of(14.86), Meters.of(5.499),
                 Inches.zero(), new Rotation3d());
-
-        public static final Distance FIELD_Y_CENTER = Inches.of(160.343750);
 
         public static final Pose2d INTAKE_FROM_RED_HP = new Pose2d(Inches.of(650.861280 - 26.0), Inches.of(291.600507),
                 new Rotation2d());

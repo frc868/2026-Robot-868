@@ -10,19 +10,24 @@ import org.json.simple.parser.ParseException;
 
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.techhounds.houndutil.houndauto.AutoRoutine;
+import com.techhounds.houndutil.houndauto.Reflector;
 import com.techhounds.houndutil.houndlib.DoubleContainer;
 import com.techhounds.houndutil.houndlib.Utils;
-import com.techhounds.houndutil.houndlog.annotations.Log;
-
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.*;
 
 public class Autos {
+    public static Pose2d rotateBluePoseIfNecessary(Pose2d original) {
+        return Utils.shouldFlipValueToRed()
+                ? Reflector.rotatePoseAcrossField(original, FieldConstants.FIELD_LENGTH.in(Meters),
+                        FieldConstants.FIELD_WIDTH.in(Meters))
+                : original;
+    }
+
     // first pass needs to hit far side but bumpers can't fully cross
     // second pass should be close side
     // break with drive to pose
@@ -36,8 +41,9 @@ public class Autos {
         Pose2d startingPose = toIntake.getStartingHolonomicPose().get();
 
         // the pose to pass to so we don't briefly switch to the left passing pose when
-        // over the midline
-        Supplier<Pose3d> passingPoseSupplier = () -> Utils.shouldFlipValueToRed() ? Constants.FieldConstants.RIGHT_RED_PASSING_POSE
+        // over the midline by using adaptive
+        Supplier<Pose3d> passingPoseSupplier = () -> Utils.shouldFlipValueToRed()
+                ? Constants.FieldConstants.RIGHT_RED_PASSING_POSE
                 : Constants.FieldConstants.RIGHT_BLUE_PASSING_POSE;
 
         Command command = Commands.sequence(
@@ -45,35 +51,27 @@ public class Autos {
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntake),
                         Commands.waitSeconds(1.0)
-                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
-                                        .asProxy())),
+                                .andThen(intake.moveToPositionCommand(
+                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
                         superstructure.prepareShootToArbitraryPoseCommand(
                                 () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
                         Commands.waitSeconds(0.5).andThen(superstructure.feedCommand())),
+                drivetrain.driveToPoseCommand(
+                        () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get()))
+                        .until(drivetrain.isAtGoal).withTimeout(2.0),
                 drivetrain.followPathCommand(underTrench),
                 Commands.parallel(
                         drivetrain.followPathCommand(intaking2),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.waitSeconds(0.5)
                                 .andThen(superstructure.feedCommand().alongWith(Commands.waitSeconds(10.0)
-                                        .andThen(intake
-                                                .moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW)
-                                                .asProxy())))));
+                                        .andThen(intake.moveToPositionCommand(
+                                                () -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())))));
 
         return new AutoRoutine("Neutral_Passing_Right", command, List.of(toIntake, intaking1, underTrench, intaking2),
                 startingPose);
-    }
-
-    public static AutoRoutine TEST() throws IOException, ParseException {
-        PathPlannerPath test = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 0);
-
-        Pose2d startingPose = test.getStartingHolonomicPose()
-                .orElseThrow(() -> new IllegalStateException("Segment 0 has no starting holonomic pose"));
-        ;
-
-        return new AutoRoutine("Test", Commands.none(), List.of(test), startingPose);
     }
 
     /**
@@ -94,10 +92,11 @@ public class Autos {
         PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1);
         PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2);
         PathPlannerPath toTrench2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 3);
+        PathPlannerPath toNeutral = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 4);
 
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
-        Command command = Commands.sequence( // TODO revert to having two separate paths
+        Command command = Commands.sequence(
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
@@ -105,12 +104,11 @@ public class Autos {
                         drivetrain.followPathCommand(toTrench1),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
-                                // Commands.waitUntil(superstructure.isReadyToShoot),
-                                Commands.parallel(
-                                        superstructure.feedCommand()/*,
-                                        intake.shuffleCommand()*/))),
-                // drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get())
-                //         .withTimeout(2.0),
+                                Commands.waitUntil(superstructure.isReadyToShoot),
+                                superstructure.feedCommand())),
+                drivetrain.driveToPoseCommand(
+                        () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
+                        .until(drivetrain.isAtGoal).withTimeout(2.0),
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore2),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
@@ -118,10 +116,12 @@ public class Autos {
                         drivetrain.followPathCommand(toTrench2),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
-                                // Commands.waitUntil(superstructure.isReadyToShoot),
-                                Commands.parallel(
-                                        superstructure.feedCommand()/*,
-                                        intake.shuffleCommand()*/))));
+                                Commands.waitUntil(superstructure.isReadyToShoot),
+                                superstructure.feedCommand())),
+                drivetrain.driveToPoseCommand(
+                        () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
+                        .until(drivetrain.isAtGoal).withTimeout(2.0),
+                drivetrain.followPathCommand(toNeutral));
 
         return new AutoRoutine("Two_Swipe_Left", command,
                 List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2), startingPose);
@@ -146,34 +146,36 @@ public class Autos {
         PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1).mirrorPath();
         PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2).mirrorPath();
         PathPlannerPath toTrench2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 3).mirrorPath();
+        PathPlannerPath toNeutral = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 4).mirrorPath();
 
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
-        Command command = Commands.sequence( // TODO revert to having two separate paths
+        Command command = Commands.sequence(
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench1),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
-                                // Commands.waitUntil(superstructure.isReadyToShoot),
-                                Commands.parallel(
-                                        superstructure.feedCommand(),
-                                        intake.shuffleCommand()))),
-                drivetrain.driveToPoseCommand(() -> toIntakeAndScore2.getStartingHolonomicPose().get())
-                        .withTimeout(2.0),
+                                Commands.waitUntil(superstructure.isReadyToShoot),
+                                superstructure.feedCommand())),
+                drivetrain.driveToPoseCommand(
+                        () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
+                        .until(drivetrain.isAtGoal).withTimeout(2.0),
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore2),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
                         Commands.sequence(
-                                // Commands.waitUntil(superstructure.isReadyToShoot),
-                                Commands.parallel(
-                                        superstructure.feedCommand(),
-                                        intake.shuffleCommand()))));
+                                Commands.waitUntil(superstructure.isReadyToShoot),
+                                superstructure.feedCommand())),
+                drivetrain.driveToPoseCommand(
+                        () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
+                        .until(drivetrain.isAtGoal).withTimeout(2.0),
+                drivetrain.followPathCommand(toNeutral));
 
         return new AutoRoutine("Two_Swipe_Right", command,
                 List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2), startingPose);
