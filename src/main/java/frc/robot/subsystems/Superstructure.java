@@ -120,10 +120,10 @@ public class Superstructure extends SubsystemBase {
         isPassing = new Trigger(() -> shotCalculator.isPassing());
     }
 
-    @Override
-    public void simulationPeriodic() {
-        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
-    }
+    // @Override
+    // public void simulationPeriodic() {
+    //     DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    // }
 
     /**
      * Creates a command that waits to run the hopper until the feeder has spun

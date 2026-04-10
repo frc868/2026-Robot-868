@@ -33,8 +33,7 @@ public class Autos {
         PathPlannerPath underTrench = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 2);
         PathPlannerPath intaking2 = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 3);
 
-        Pose2d startingPose = toIntake.getStartingHolonomicPose().get()
-                .transformBy(new Transform2d(0, -1, new Rotation2d()));
+        Pose2d startingPose = toIntake.getStartingHolonomicPose().get();
 
         // the pose to pass to so we don't briefly switch to the left passing pose when
         // over the midline
