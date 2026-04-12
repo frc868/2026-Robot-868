@@ -692,7 +692,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         })).withName("drivetrain.lockToLine");
     }
 
-    // yoinked from 6328 mechanical advantage
+    // idea yoinked from 6328 mechanical advantage
     @Log
     public Pose2d getPoseAdjustedForPhaseDelay() {
         return swerve.getPose().exp(new Twist2d(

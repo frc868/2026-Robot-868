@@ -71,7 +71,7 @@ public class Controls {
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
-        joystick.triggerHardPress().and(superstructure.isReadyToShoot).whileTrue(superstructure.feedCommand());
+        joystick.triggerHardPress().whileTrue(superstructure.feedWhileReadyCommand());
 
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
                 .whileTrue(superstructure.feedReverseCommand());

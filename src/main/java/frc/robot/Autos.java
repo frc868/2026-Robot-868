@@ -56,18 +56,16 @@ public class Autos {
                         drivetrain.followPathCommand(intaking1),
                         superstructure.prepareShootToArbitraryPoseCommand(
                                 () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
-                        Commands.waitSeconds(0.5).andThen(superstructure.feedCommand())),
+                        superstructure.feedWhileReadyCommand()),
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
                 drivetrain.followPathCommand(underTrench),
                 Commands.parallel(
                         drivetrain.followPathCommand(intaking2),
-                        superstructure.prepareHubScoreOnTheMoveCommand(),
-                        Commands.waitSeconds(0.5)
-                                .andThen(superstructure.feedCommand().alongWith(Commands.waitSeconds(6.0)
-                                        .andThen(intake.moveToPositionCommand(
-                                                () -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())))));
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand(),
+                        Commands.waitSeconds(6.0).andThen(
+                                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())));
 
         return new AutoRoutine("Neutral_Passing_Right", command, List.of(toIntake, intaking1, underTrench, intaking2),
                 startingPose);
@@ -103,20 +101,14 @@ public class Autos {
                                         () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench1),
-                        superstructure.prepareHubScoreOnTheMoveCommand(),
-                        Commands.sequence(
-                                Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand())),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
                 drivetrain.followPathCommand(toIntakeAndScore2),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
-                        superstructure.prepareHubScoreOnTheMoveCommand(),
-                        Commands.sequence(
-                                Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand())),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
@@ -152,25 +144,19 @@ public class Autos {
         Command command = Commands.sequence(
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                        Commands.waitSeconds(0.5)
+                                .andThen(intake.moveToPositionCommand(
+                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench1),
-                        superstructure.prepareHubScoreOnTheMoveCommand(),
-                        Commands.sequence(
-                                Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand())),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
-                Commands.deadline(
-                        drivetrain.followPathCommand(toIntakeAndScore2),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                drivetrain.followPathCommand(toIntakeAndScore2),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
-                        superstructure.prepareHubScoreOnTheMoveCommand(),
-                        Commands.sequence(
-                                Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand())),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),

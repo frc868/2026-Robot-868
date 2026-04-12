@@ -5,10 +5,12 @@ import static edu.wpi.first.units.Units.Degrees;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import com.techhounds.houndutil.houndlib.commands.ContinuousConditionalCommand;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.hal.AllianceStationID;
+import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -54,7 +56,7 @@ public class Superstructure extends SubsystemBase {
         this.turret = turret;
         this.shotCalculator = shotCalculator;
 
-        isReadyToShoot = turret.isAtGoal; // TODO debounce if necessary
+        isReadyToShoot = turret.isAtGoal.debounce(0.2 * 2, DebounceType.kFalling);
         // lifted directly from WPILib 2026 docs
         isAllianceHubActive = new Trigger(() -> {
             Optional<Alliance> alliance = DriverStation.getAlliance();
@@ -138,6 +140,13 @@ public class Superstructure extends SubsystemBase {
                         Commands.waitSeconds(0.2),
                         hopper.runRollersCommand().asProxy()))
                 .withName("superstructure.feedCommand");
+    }
+
+    public Command feedWhileReadyCommand() {
+        return new ContinuousConditionalCommand(
+                feedCommand(),
+                Commands.none(),
+                isReadyToShoot).withName("superstructure.feedWhileReady");
     }
 
     public Command feedReverseCommand() {
@@ -240,6 +249,18 @@ public class Superstructure extends SubsystemBase {
     public Command prepareAdaptiveShootOnTheMoveCommand() {
         return prepareShootToArbitraryPoseCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose())
                 .withName("superstructure.prepareAdaptiveShootOnTheMove");
+    }
+
+    public Command hubScoreOnTheMoveWhileReadyCommand() {
+        return Commands.parallel(
+                prepareHubScoreOnTheMoveCommand(),
+                feedWhileReadyCommand()).withName("superstructure.hubScoreOnTheMoveWhileReady");
+    }
+
+    public Command adaptiveShootOnTheMoveWhileReadyCommand() {
+        return Commands.parallel(
+                prepareAdaptiveShootOnTheMoveCommand(),
+                feedWhileReadyCommand()).withName("superstructure.adaptiveShootOnTheMoveWhileReady");
     }
 
     /**
