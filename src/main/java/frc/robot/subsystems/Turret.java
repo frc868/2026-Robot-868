@@ -330,7 +330,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * Creates a command that makes the turret target a given pose on the field.
+     * Creates a command that has the turret target a given pose on the field
      * 
      * @param targetPoseSupplier the pose to target
      * @return the command
@@ -350,7 +350,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * Creates a command that makes the turret target a given pose on the field.
+     * Creates a command that has the turret target a given pose on the field while
+     * the robot is moving
      * 
      * @param targetPoseSupplier the pose to target
      * @return the command
@@ -427,7 +428,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * Get the absolute pose of the turret on the field (drivetrain pose + turret
-     * offset)
+     * offset) adjusted for phase delay
      * 
      * @return the pose of the turret
      */

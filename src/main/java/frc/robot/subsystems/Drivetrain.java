@@ -609,10 +609,26 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         return swerve.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdSteerDynamic");
     }
 
+    /**
+     * Get the current field-relative accelerations of the robot
+     * 
+     * @return the accelerations
+     */
     public ChassisAccelerations getFieldRelativeAccelerations() {
         return new ChassisAccelerations(swerve.getFieldRelativeSpeeds(), lastFieldRelativeChassisSpeeds, 0.02);
     }
 
+    /**
+     * Creates a command that has the robot stay on a line described by a pose on
+     * the line and the direction it faces
+     * 
+     * @param poseSupplier              a supplier of the pose on the line
+     * @param rotationTransformSupplier a supplier of the way the robot should face
+     *                                  while on the line
+     * @param xJoystickSupplier         a supplier of joystick x-axis input
+     * @param yJoystickSupplier         a supplier of joystick y-axis input
+     * @return
+     */
     public Command lockToLineCommand(Supplier<Pose2d> poseSupplier, Supplier<Rotation2d> rotationTransformSupplier,
             DoubleSupplier xJoystickSupplier, DoubleSupplier yJoystickSupplier) {
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
@@ -692,7 +708,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         })).withName("drivetrain.lockToLine");
     }
 
-    // idea yoinked from 6328 mechanical advantage
+    /**
+     * Gets the pose of the drivetrain adjusted for the robot's phase delay.
+     * Idea credit to 6328 Mechanical Advantage
+     * 
+     * @return the adjusted pose
+     */
     @Log
     public Pose2d getPoseAdjustedForPhaseDelay() {
         return swerve.getPose().exp(new Twist2d(
@@ -701,6 +722,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 swerve.getChassisSpeeds().omegaRadiansPerSecond * PHASE_DELAY.in(Seconds)));
     }
 
+    /**
+     * Creates a command that has the robot rotate to the closest 45 degree angle
+     * 
+     * @return the command
+     */
     public Command snapToNearestDiagonalCommand() {
         return controlledRotateCommand(() -> {
             double currentAngleDegrees = MathUtil.inputModulus(swerve.getRawYaw().in(Degrees), 0.0, 360.0);
@@ -712,7 +738,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 return Degrees.of(135.0);
             } else {
                 return Degrees.of(45.0);
-            }
+            } // TODO doesn't currently go to nearest
         });
     }
 

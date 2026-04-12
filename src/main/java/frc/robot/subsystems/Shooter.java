@@ -136,7 +136,9 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
     }
 
-    public static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM", 0.0);
+    /** A tunable used to test velocities without redeploying */
+    public static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM",
+            IDLE_VELOCITY.in(RPM));
 
     /** The left motor that drives the flywheel */
     @Log
@@ -181,8 +183,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     /** Whether the shooter has reached its goal velocity */
     public final Trigger isAtGoal;
-    /** Whether the shooter is at idle velocity */
-    public final Trigger isIdle;
 
     /** Initialize the flywheel */
     public Shooter() {
@@ -232,8 +232,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                         this));
 
         isAtGoal = new Trigger(() -> atGoal());
-        isIdle = new Trigger(
-                () -> getVelocity().in(RadiansPerSecond) <= IDLE_VELOCITY.plus(TOLERANCE).in(RadiansPerSecond));
 
         setDefaultCommand(spinAtVelocityCommand(() -> IDLE_VELOCITY));
     }

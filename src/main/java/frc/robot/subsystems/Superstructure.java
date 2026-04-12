@@ -33,12 +33,16 @@ public class Superstructure extends SubsystemBase {
     private final Climber climber;
     private final ShotCalculator shotCalculator;
 
+    /** Whether the robot is currently aimed and ready to shoot */
     @Log
     public final Trigger isReadyToShoot;
+    /** Whether the current alliance hub is active */
     @Log
     public final Trigger isAllianceHubActive;
+    /** Whether all subsystems have been initialized */
     @Log
     public final Trigger isInitialized;
+    /** Whether the robot should pass or hub score */
     @Log
     public final Trigger isPassing;
 
@@ -56,6 +60,7 @@ public class Superstructure extends SubsystemBase {
         this.turret = turret;
         this.shotCalculator = shotCalculator;
 
+        // debounce rising edge only so we can immediately shoot but avoid flickering
         isReadyToShoot = turret.isAtGoal.debounce(0.2 * 2, DebounceType.kFalling);
         // lifted directly from WPILib 2026 docs
         isAllianceHubActive = new Trigger(() -> {
@@ -142,6 +147,12 @@ public class Superstructure extends SubsystemBase {
                 .withName("superstructure.feedCommand");
     }
 
+    /**
+     * Creates a command that feeds into the shooter only while the robot is ready
+     * to shoot, stopping and resuming as necessary
+     * 
+     * @return the command
+     */
     public Command feedWhileReadyCommand() {
         return new ContinuousConditionalCommand(
                 feedCommand(),
@@ -149,10 +160,17 @@ public class Superstructure extends SubsystemBase {
                 isReadyToShoot).withName("superstructure.feedWhileReady");
     }
 
+    /**
+     * Creates a command that runs the indexing systems in reverse to eject fuel out
+     * the intake
+     * 
+     * @return the command
+     */
     public Command feedReverseCommand() {
         return Commands.parallel(
                 intake.reverseRollersCommand().asProxy(),
-                hopper.reverseRollersCommand().asProxy()).finallyDo(() -> intake.runRollersCommand().schedule())
+                hopper.reverseRollersCommand().asProxy())
+                .finallyDo(() -> intake.runRollersCommand().schedule())
                 .withName("superstructure.feedReverse");
     }
 
@@ -251,12 +269,25 @@ public class Superstructure extends SubsystemBase {
                 .withName("superstructure.prepareAdaptiveShootOnTheMove");
     }
 
+    /**
+     * Creates a command that has the robot score in the hub only while ready to
+     * shoot, stopping and resuming as necessary while moving
+     * 
+     * @return the command
+     */
     public Command hubScoreOnTheMoveWhileReadyCommand() {
         return Commands.parallel(
                 prepareHubScoreOnTheMoveCommand(),
                 feedWhileReadyCommand()).withName("superstructure.hubScoreOnTheMoveWhileReady");
     }
 
+    /**
+     * Creates a command that has the robot shoot to either the alliance hub or the
+     * nearest passing pose (depending on robot pose) only while ready to shoot,
+     * stopping and resuming as necessary while moving
+     * 
+     * @return the command
+     */
     public Command adaptiveShootOnTheMoveWhileReadyCommand() {
         return Commands.parallel(
                 prepareAdaptiveShootOnTheMoveCommand(),

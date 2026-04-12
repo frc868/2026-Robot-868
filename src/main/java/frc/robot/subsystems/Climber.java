@@ -32,7 +32,9 @@ import frc.robot.subsystems.Climber.Constants.POSITION;
 /** The T1 climber of the robot */
 @LoggedObject
 public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITION> {
+    /** The unchanging variables of this mechanism */
     public static final class Constants {
+        /** The vertical set positions the climber */
         public static enum POSITION {
             ZERO(Inches.of(0.0)),
             STOW(ZERO.value),

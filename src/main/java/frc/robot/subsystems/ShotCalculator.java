@@ -13,10 +13,16 @@ import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.FieldConstants;
 
+/** A utility to calculate different places the robot should shoot to */
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
+    /** The unchanging variables of this utility */
     public static final class Constants {
+        /**
+         * How many iterations the {@link ShootOnTheFlyCalculator} should run through
+         */
         public static final int MAX_ITERATIONS = 5;
+        /** The time tolerance for the {@link ShootOnTheFlyCalculator} */
         public static final Time TIME_TOLERANCE = Seconds.of(0.01);
 
         /** The look up table for the time to reach the hub at a given distance */
@@ -58,12 +64,18 @@ public class ShotCalculator extends SubsystemBase {
     private Drivetrain drivetrain;
     private Shooter shooter;
 
+    /** Initialize the shot calculator */
     public ShotCalculator(Drivetrain drivetrain, Shooter shooter, Turret turret) {
         this.turret = turret;
         this.drivetrain = drivetrain;
         this.shooter = shooter;
     }
 
+    /**
+     * A method to return whether the robot should be passing
+     * 
+     * @return true if yes, false otherwise
+     */
     public boolean isPassing() {
         if (Utils.shouldFlipValueToRed()) {
             return turret.getAbsolutePoseInPlace().getX() < FieldConstants.RED_HUB_POSE.getX();
@@ -83,6 +95,14 @@ public class ShotCalculator extends SubsystemBase {
                 turret.getAbsolutePoseInPlace().minus(targetPose).getY()));
     }
 
+    /**
+     * Get the effective position of any target considering robot velocities,
+     * accelerations, and time of flight for either a passing shot or a hub shot
+     * 
+     * @param targetPose the static pose to aim for
+     * @param passing    whether the pose is for passing
+     * @return the effective pose
+     */
     public Pose3d getEffectiveTargetPose(Pose3d targetPose, boolean passing) {
         return ShootOnTheFlyCalculator.solveShootOnTheFly(
                 turret.getAbsolutePoseOnTheMove(),
@@ -115,7 +135,6 @@ public class ShotCalculator extends SubsystemBase {
      * Get the effective pose of the alliance hub considering robot velocities,
      * accelerations, and time of flight
      * 
-     * @param targetPose a supplier of the pose to target
      * @return the effective pose
      */
     @Log
@@ -149,7 +168,6 @@ public class ShotCalculator extends SubsystemBase {
      * Get the effective pose of the nearest alliance passing pose considering robot
      * velocities, accelerations, and time of flight
      * 
-     * @param targetPose a supplier of the pose to target
      * @return the effective pose
      */
     @Log
@@ -172,6 +190,14 @@ public class ShotCalculator extends SubsystemBase {
         }
     }
 
+    /**
+     * Get the effective pose of the adaptive pose for shooting (either nearest
+     * passing pose if in the neutral zone or the alliance hub pose if on the
+     * alliance side) considering robot velocities, accelerations, and time of
+     * flight
+     * 
+     * @return the pose
+     */
     @Log
     public Pose3d getEffectiveAdaptiveShootingPose() {
         if (isPassing()) {

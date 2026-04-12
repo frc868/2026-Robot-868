@@ -36,7 +36,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The voltage the hopper will run at when the robot is intaking */
-        public static final Voltage INTAKING_VOLTAGE = Volts.of(0.25);
+        public static final Voltage INTAKING_VOLTAGE = Volts.of(0.5);
         /** The voltage the hopper will run at when feeding the shooter */
         public static final Voltage FEEDING_VOLTAGE = Volts.of(8.0);
         /** The voltage the hopper will run at when reversing */

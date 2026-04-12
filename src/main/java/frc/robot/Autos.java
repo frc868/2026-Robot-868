@@ -21,6 +21,13 @@ import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.*;
 
 public class Autos {
+    /**
+     * Rotates a given pose to red alliance only if this is the alliance of the
+     * robot
+     * 
+     * @param original the pose to rotate if necessary
+     * @return if on blue, the original pose, otherwise the rotated pose
+     */
     public static Pose2d rotateBluePoseIfNecessary(Pose2d original) {
         return Utils.shouldFlipValueToRed()
                 ? Reflector.rotatePoseAcrossField(original, FieldConstants.FIELD_LENGTH.in(Meters),
@@ -28,8 +35,21 @@ public class Autos {
                 : original;
     }
 
-    // first pass needs to hit far side but bumpers can't fully cross
-    // second pass should be close side
+    /**
+     * Creates an autonomous routine that begins in the right trench, picks up fuel
+     * in the neutral zone while passing it back toward the Outpost, then drives
+     * back under the trench to intake dropped fuel from the Outpost and fuel that
+     * had been passed over previously while scoring it in the hub, ending near the
+     * trench to setup for the Transition period
+     * 
+     * @param drivetrain
+     * @param superstructure
+     * @param intake
+     * @param shotCalculator
+     * @return the routine
+     * @throws IOException    if the file cannot be read
+     * @throws ParseException if the JSON cannot be parsed
+     */
     public static AutoRoutine Neutral_Passing_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShotCalculator shotCalculator) throws IOException, ParseException {
         PathPlannerPath toIntake = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 0);
@@ -46,21 +66,25 @@ public class Autos {
                 : Constants.FieldConstants.RIGHT_BLUE_PASSING_POSE;
 
         Command command = Commands.sequence(
-                Commands.waitSeconds(0.2),
+                // get the intake out by the time we start to intake
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntake),
                         Commands.waitSeconds(1.0)
                                 .andThen(intake.moveToPositionCommand(
                                         () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                // begin intaking fuel while passing
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
                         superstructure.prepareShootToArbitraryPoseCommand(
                                 () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
                         superstructure.feedWhileReadyCommand()),
+                // get to known position before trench
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
+                // drive through trench
                 drivetrain.followPathCommand(underTrench),
+                // begin intaking previously passed fuel and scoring in the hub
                 Commands.parallel(
                         drivetrain.followPathCommand(intaking2),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand(),
@@ -81,7 +105,7 @@ public class Autos {
      * @param intake
      * @return the routine
      * @throws IOException    if the file cannot be read
-     * @throws ParseException If the JSON cannot be parsed
+     * @throws ParseException if the JSON cannot be parsed
      */
     public static AutoRoutine Two_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
@@ -94,24 +118,31 @@ public class Autos {
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
         Command command = Commands.sequence(
+                // drive out, extend intake, begin intaking fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
                         Commands.waitSeconds(0.5)
                                 .andThen(intake.moveToPositionCommand(
                                         () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                // slowly move back to trench while scoring
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench1),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                // reset to known position before going under trench
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
+                // drive under trench and intake before coming back over bump
                 drivetrain.followPathCommand(toIntakeAndScore2),
+                // slowly move back to trench while scoring
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                // reset to known position before going under trench
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
+                // end in neutral zone
                 drivetrain.followPathCommand(toNeutral));
 
         return new AutoRoutine("Two_Swipe_Left", command,
@@ -120,16 +151,15 @@ public class Autos {
 
     /**
      * Creates an autonomous routine that begins in the right trench, moves to
-     * intake
-     * from center, comes back over the bump, scores while moving back to trench,
-     * and then repeats. Ends by moving to neutral to prepare for transition
+     * intake from center, comes back over the bump, scores while moving back to
+     * trench, and then repeats. Ends by moving to neutral to prepare for transition
      * 
      * @param drivetrain
      * @param superstructure
      * @param intake
      * @return the routine
      * @throws IOException    if the file cannot be read
-     * @throws ParseException If the JSON cannot be parsed
+     * @throws ParseException if the JSON cannot be parsed
      */
     public static AutoRoutine Two_Swipe_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
@@ -142,24 +172,31 @@ public class Autos {
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
         Command command = Commands.sequence(
+                // drive out, extend intake, begin intaking fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
                         Commands.waitSeconds(0.5)
                                 .andThen(intake.moveToPositionCommand(
                                         () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                // slowly move back to trench while scoring
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench1),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                // reset to known position before going under trench
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
+                // drive under trench and intake before coming back over bump
                 drivetrain.followPathCommand(toIntakeAndScore2),
+                // slowly move back to trench while scoring
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                // reset to known position before going under trench
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
+                // end in neutral zone
                 drivetrain.followPathCommand(toNeutral));
 
         return new AutoRoutine("Two_Swipe_Right", command,
@@ -323,7 +360,7 @@ public class Autos {
 
     /**
      * Creates an autonomous routine that simply targets the hub and shoots our
-     * preloaded Fuel
+     * preloaded Fuel. Can begin anywhere so long as pose is accurate.
      * 
      * @param drivetrain
      * @param superstructure
@@ -338,6 +375,18 @@ public class Autos {
         return new AutoRoutine("Shoot_Preloads", command);
     }
 
+    /**
+     * Creates an autonomous routine that begins on the left bump, drives to the
+     * depot and intakes fuel, then backs up, shoots it, and gets near the Trench to
+     * setup for the Transition period
+     * 
+     * @param drivetrain
+     * @param superstructure
+     * @param intake
+     * @return the routine
+     * @throws IOException    if the file cannot be read
+     * @throws ParseException if the JSON cannot be parsed
+     */
     public static AutoRoutine Depot(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
         PathPlannerPath toDepot1 = PathPlannerPath.fromChoreoTrajectory("Depot", 0);

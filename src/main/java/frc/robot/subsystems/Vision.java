@@ -179,7 +179,10 @@ public class Vision extends SubsystemBase implements BaseVision {
 
     /** An array of all the cameras */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
-            camBackLeftBack, /*camBackLeftLeft,*/ camBackRightBack, // camBackRightRight
+            camBackLeftBack,
+            // camBackLeftLeft,
+            camBackRightBack,
+            // camBackRightRight
     };
 
     /** The latest poses */
@@ -214,9 +217,6 @@ public class Vision extends SubsystemBase implements BaseVision {
         sim.update(simPoseSupplier.get());
     }
 
-    /**
-     * Updates the measurement consumer with the latest data from all cameras.
-     */
     @Override
     public void updateVisionEstimates() {
         Pose2d prevEstimatedRobotPose = poseEstimator.getEstimatedPosition();

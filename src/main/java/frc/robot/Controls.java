@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.*;
 
+/** Bindings for various controller's inputs to robot commands */
 public class Controls {
     /** The controls on the Virpil the driver will mostly use */
     public static void configureControls(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake,

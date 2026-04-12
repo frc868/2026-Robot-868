@@ -34,6 +34,7 @@ import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
 
+/** The initialization code for the robot */
 public class RobotContainer {
     @Log(groups = "subsystems")
     Drivetrain drivetrain = new Drivetrain();
@@ -66,6 +67,7 @@ public class RobotContainer {
     @SendableLog
     CommandScheduler commandScheduler = CommandScheduler.getInstance();
 
+    /** Intialize the robot */
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
         if (RobotBase.isReal()) { // if real
@@ -88,6 +90,7 @@ public class RobotContainer {
         configureAuto();
     }
 
+    /** Configure the driver controls */
     private void configureBindings() {
         Controls.configureControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
                 turret, shotCalculator, VIRPIL_DRIVER_PORT);
@@ -98,6 +101,7 @@ public class RobotContainer {
                 superstructure, turret, shotCalculator, XBOX_TESTING_PORT);
     }
 
+    /** Register all auto routines with the {@link AutoManager} */
     public void configureAuto() {
         try {
             AutoManager.getInstance().addRoutine(

@@ -162,7 +162,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             RotationsPerSecondPerSecond.of(LINEAR.MAX_ACCELERATION.in(MetersPerSecondPerSecond)
                     / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)))
             .withEnableFOC(true).withUseTimesync(true);
-    /** The controller to set a roller voltage */
+    /** The controller to set a linear voltage */
     private final VoltageOut linearVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a roller voltage */
     private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(false).withUseTimesync(true);
@@ -198,10 +198,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** Whether the intake is at stow */
     @Log
     public final Trigger isStowed;
-    /** Whether the intake is at zero position */
-    @Log
-    public final Trigger isZeroed;
-
+    /** Whether the intake has reached its set goal */
     @Log
     public final Trigger isAtGoal;
 
@@ -283,15 +280,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         SignalManager.register(ROLLER.CAN_BUS, voltageRollerSignal);
 
         isStowed = new Trigger(
-                () -> goalPosition.in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters)); // TODO
-                                                                                                                // make
-                                                                                                                // consistent
-        isZeroed = new Trigger(
-                () -> getPosition().in(Meters) <= LINEAR.POSITION.ZERO.value.plus(LINEAR.TOLERANCE).in(Meters));
+                () -> goalPosition.in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters));
 
         isAtGoal = new Trigger(() -> atGoal());
 
-        // setDefaultCommand(Commands.idle(this).alongWith(runRollersCommand()));
         new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
                 .whileTrue(runRollersCommand());
         isAtGoal.whileFalse(moveToCurrentGoalCommand());

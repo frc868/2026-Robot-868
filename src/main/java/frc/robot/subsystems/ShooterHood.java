@@ -141,6 +141,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         }
     }
 
+    /** A tunable used to test angles without redeploying */
     public static TunableDouble shooterHoodTestingAngleDegrees = new TunableDouble("shooterHoodTestingAngleDegrees",
             ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
 
