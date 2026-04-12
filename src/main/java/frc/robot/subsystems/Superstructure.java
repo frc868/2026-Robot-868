@@ -54,7 +54,7 @@ public class Superstructure extends SubsystemBase {
         this.turret = turret;
         this.shotCalculator = shotCalculator;
 
-        isReadyToShoot = turret.isAtGoal; // TODO change once shooter control is better
+        isReadyToShoot = turret.isAtGoal; // TODO debounce if necessary
         // lifted directly from WPILib 2026 docs
         isAllianceHubActive = new Trigger(() -> {
             Optional<Alliance> alliance = DriverStation.getAlliance();
@@ -120,10 +120,10 @@ public class Superstructure extends SubsystemBase {
         isPassing = new Trigger(() -> shotCalculator.isPassing());
     }
 
-    @Override
-    public void simulationPeriodic() {
-        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
-    }
+    // @Override
+    // public void simulationPeriodic() {
+    // DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    // }
 
     /**
      * Creates a command that waits to run the hopper until the feeder has spun

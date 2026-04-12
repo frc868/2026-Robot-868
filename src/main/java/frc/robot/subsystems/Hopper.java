@@ -38,7 +38,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         /** The voltage the hopper will run at when the robot is intaking */
         public static final Voltage INTAKING_VOLTAGE = Volts.of(0.25);
         /** The voltage the hopper will run at when feeding the shooter */
-        public static final Voltage FEEDING_VOLTAGE = Volts.of(6.0);
+        public static final Voltage FEEDING_VOLTAGE = Volts.of(8.0);
         /** The voltage the hopper will run at when reversing */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-9.0);
     }
@@ -84,7 +84,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     }
 
     /**
-     * Creates a command that spins the rollers slowly. Used to get fuel away from
+     * Creates a command that spins the rollers slowly. Used to get Fuel away from
      * the intake while intaking.
      * 
      * @return the command

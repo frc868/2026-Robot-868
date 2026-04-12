@@ -57,8 +57,8 @@ public class Controls {
                         new Trigger(DriverStation::isTeleopEnabled)));
 
         // INTAKE
-        RobotModeTriggers.teleop()
-                .onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+        RobotModeTriggers.teleop().onTrue(
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
                 intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
@@ -71,7 +71,7 @@ public class Controls {
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
-        joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
+        joystick.triggerHardPress().and(superstructure.isReadyToShoot).whileTrue(superstructure.feedCommand());
 
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
                 .whileTrue(superstructure.feedReverseCommand());

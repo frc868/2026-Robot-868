@@ -98,7 +98,9 @@ public class Autos {
         Command command = Commands.sequence(
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                        Commands.waitSeconds(0.5)
+                                .andThen(intake.moveToPositionCommand(
+                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench1),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
@@ -108,9 +110,7 @@ public class Autos {
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
                         .until(drivetrain.isAtGoal).withTimeout(2.0),
-                Commands.deadline(
-                        drivetrain.followPathCommand(toIntakeAndScore2),
-                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                drivetrain.followPathCommand(toIntakeAndScore2),
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
                         superstructure.prepareHubScoreOnTheMoveCommand(),
@@ -337,7 +337,7 @@ public class Autos {
 
     /**
      * Creates an autonomous routine that simply targets the hub and shoots our
-     * preloaded fuel
+     * preloaded Fuel
      * 
      * @param drivetrain
      * @param superstructure

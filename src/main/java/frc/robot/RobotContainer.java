@@ -86,8 +86,6 @@ public class RobotContainer {
 
         configureBindings();
         configureAuto();
-
-        // DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
     }
 
     private void configureBindings() {

@@ -49,8 +49,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         public static final class LINEAR {
             /** The HORIZONTAL set positions the intake */
             public static enum POSITION {
-                EXTENDED(Inches.of(11.47)),
-                ZERO(Inches.of(0.0)), // Slightly inside frame perimeter
+                EXTENDED(Inches.of(11.88)),
+                ZERO(Inches.of(0.0)),
                 STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
                 MAX(EXTENDED.value),
@@ -71,7 +71,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(60); // left_cur
+            public static final Current CURRENT_LIMIT = Amps.of(80);
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -115,7 +115,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44(2);
         }
 
-        /** The variables for the rollers for fuel intaking */
+        /** The variables for the rollers for Fuel intaking */
         public static final class ROLLER {
             /** The CAN ID of the left roller motor */
             public static final int CAN_ID_LEFT = 9;
@@ -130,9 +130,9 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
-            /** The voltage used to index a fuel into the robot */
-            public static final Voltage FORWARD_VOLTAGE = Volts.of(8.0); // 12.0
-            /** The voltage used to eject a fuel from the robot */
+            /** The voltage used to index a Fuel into the robot */
+            public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
+            /** The voltage used to eject a Fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
         }
     }
@@ -165,7 +165,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** The controller to set a roller voltage */
     private final VoltageOut linearVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a roller voltage */
-    private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(false).withUseTimesync(true);
 
     /** A signal containing the angle of the intake pinions */
     private final StatusSignal<Angle> positionLinearSignal;
@@ -229,7 +229,6 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         leftLinearMotor.getConfigurator().apply(linearMotorsConfig);
         linearMotorsConfig.MotorOutput.withInverted(LINEAR.RIGHT_INVERSION);
-        linearMotorsConfig.CurrentLimits.withStatorCurrentLimit(60); // right_cur
         rightLinearMotor.getConfigurator().apply(linearMotorsConfig);
 
         positionLinearSignal = leftLinearMotor.getPosition();
@@ -405,8 +404,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             leftLinearMotor.setNeutralMode(NeutralModeValue.Coast);
             rightLinearMotor.setNeutralMode(NeutralModeValue.Coast);
         }, () -> {
-            leftLinearMotor.setNeutralMode(NeutralModeValue.Brake);
-            rightLinearMotor.setNeutralMode(NeutralModeValue.Brake);
+            leftLinearMotor.setNeutralMode(NeutralModeValue.Coast);
+            rightLinearMotor.setNeutralMode(NeutralModeValue.Coast);
 
             goalPosition = getPosition();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("intake.coastMotors");
@@ -432,14 +431,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
      */
     public Command shuffleCommand() {
         return Commands.repeatingSequence(
-                moveToPositionCommand(() -> LINEAR.POSITION.STOW).withTimeout(0.5),
-                Commands.waitSeconds(0.2),
-                // Commands.deadline(
-                //         Commands.waitUntil(isStowed),
-                //         Commands.repeatingSequence(
-                //                 Commands.waitSeconds(0.1),
-                //                 movePositionDeltaCommand(() -> Inches.of(-1.0)).withTimeout(0.5))),
-                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).withTimeout(0.5))
+                moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE).withTimeout(2.0),
+                moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).withTimeout(2.0))
                 .withName("intake.shuffle");
     }
 

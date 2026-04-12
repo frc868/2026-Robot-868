@@ -45,8 +45,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static enum POSITION {
             ZERO(Degrees.of(0.0)),
             STOW(Degrees.of(-45.0)),
-            MIN(Degrees.of(-355.0)),
-            MAX(Degrees.of(255.0));
+            MIN(Degrees.of(-280.0)),
+            MAX(Degrees.of(230.0));
 
             public final Angle value;
 
@@ -86,7 +86,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV * 2.5;
 
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(1.5);
+        public static final Angle TOLERANCE = Degrees.of(20.0);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.66);
         /** The acceleration for motion profiling */
