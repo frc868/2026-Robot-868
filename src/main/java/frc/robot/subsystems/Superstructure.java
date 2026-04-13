@@ -46,6 +46,12 @@ public class Superstructure extends SubsystemBase {
     @Log
     public final Trigger isPassing;
 
+    // TODO global states file for above and overrides + disable sotm + disable LUTs
+    // in case pose
+    // fails to allow set pose shooting
+
+    // TODO manual buttons to increase hood angle by a couple degrees globally
+
     /** Initialize the superstructure */
     public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
             ShooterHood shooterHood, Hopper hopper, Turret turret, ShotCalculator shotCalculator) {
@@ -63,7 +69,7 @@ public class Superstructure extends SubsystemBase {
         // debounce rising edge only so we can immediately shoot but avoid flickering
         isReadyToShoot = turret.isAtGoal.debounce(0.2 * 2, DebounceType.kFalling);
         // lifted directly from WPILib 2026 docs
-        isAllianceHubActive = new Trigger(() -> {
+        isAllianceHubActive = new Trigger(() -> { // TODO needs overrides if we want to use it
             Optional<Alliance> alliance = DriverStation.getAlliance();
             // If we have no alliance, we cannot be enabled, therefore no hub.
             if (alliance.isEmpty()) {
