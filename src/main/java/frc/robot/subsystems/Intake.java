@@ -280,7 +280,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         SignalManager.register(ROLLER.CAN_BUS, voltageRollerSignal);
 
         isStowed = new Trigger(
-                () -> goalPosition.in(Meters) <= LINEAR.POSITION.STOW.value.plus(LINEAR.TOLERANCE).in(Meters));
+                () -> goalPosition.isNear(LINEAR.POSITION.STOW.value, LINEAR.TOLERANCE));
 
         isAtGoal = new Trigger(() -> atGoal());
 

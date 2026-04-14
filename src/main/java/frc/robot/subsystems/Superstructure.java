@@ -67,7 +67,7 @@ public class Superstructure extends SubsystemBase {
         this.shotCalculator = shotCalculator;
 
         // debounce rising edge only so we can immediately shoot but avoid flickering
-        isReadyToShoot = turret.isAtGoal.debounce(0.2 * 2, DebounceType.kFalling);
+        isReadyToShoot = turret.isAtGoal.debounce(0.05, DebounceType.kFalling);
         // lifted directly from WPILib 2026 docs
         isAllianceHubActive = new Trigger(() -> { // TODO needs overrides if we want to use it
             Optional<Alliance> alliance = DriverStation.getAlliance();

@@ -79,9 +79,8 @@ public class Autos {
                                 () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
                         superstructure.feedWhileReadyCommand()),
                 // get to known position before trench
-                drivetrain.driveToPoseCommand(
-                        () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get()))
-                        .until(drivetrain.isAtGoal).withTimeout(2.0),
+                drivetrain.driveToPoseUntilAtGoalCommand(
+                        () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get())),
                 // drive through trench
                 drivetrain.followPathCommand(underTrench),
                 // begin intaking previously passed fuel and scoring in the hub
@@ -107,13 +106,15 @@ public class Autos {
      * @throws IOException    if the file cannot be read
      * @throws ParseException if the JSON cannot be parsed
      */
-    public static AutoRoutine Two_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
-            throws IOException, ParseException {
+    public static AutoRoutine Two_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+            ShooterHood shooterHood) throws IOException, ParseException {
         PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0);
-        PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1);
-        PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2);
-        PathPlannerPath toTrench2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 3);
-        PathPlannerPath toNeutral = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 4);
+        PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1);
+        PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2);
+        PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 3);
+        PathPlannerPath scoring2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 4);
+        PathPlannerPath toTrench2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 5);
+        PathPlannerPath toNeutral = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 6);
 
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
@@ -126,26 +127,24 @@ public class Autos {
                                         () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
                 // slowly move back to trench while scoring
                 Commands.deadline(
-                        drivetrain.followPathCommand(toTrench1),
-                        superstructure.prepareHubScoreOnTheMoveCommand(),
-                        superstructure.feedCommand()),
-                // reset to known position before going under trench
-                drivetrain.driveToPoseCommand(
-                        () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
-                        .until(drivetrain.isAtGoal).withTimeout(2.0),
-                // drive under trench and intake before coming back over bump
-                drivetrain.followPathCommand(toIntakeAndScore2),
+                        Commands.sequence(
+                                drivetrain.followPathCommand(scoring1),
+                                drivetrain.driveToPoseUntilAtGoalCommand(
+                                        () -> rotateBluePoseIfNecessary(toTrench1.getStartingHolonomicPose().get())),
+                                drivetrain.followPathCommand(toTrench1)),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                // intake before coming back over bump
+                Commands.waitUntil(shooterHood.isStowed).andThen(drivetrain.followPathCommand(toIntakeAndScore2)),
                 // slowly move back to trench while scoring
                 Commands.deadline(
-                        drivetrain.followPathCommand(toTrench2),
-                        superstructure.prepareHubScoreOnTheMoveCommand(),
-                        superstructure.feedCommand()),
-                // reset to known position before going under trench
-                drivetrain.driveToPoseCommand(
-                        () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
-                        .until(drivetrain.isAtGoal).withTimeout(2.0),
+                        Commands.sequence(
+                                drivetrain.followPathCommand(scoring2),
+                                drivetrain.driveToPoseUntilAtGoalCommand(
+                                        () -> rotateBluePoseIfNecessary(toTrench2.getStartingHolonomicPose().get())),
+                                drivetrain.followPathCommand(toTrench2)),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
                 // end in neutral zone
-                drivetrain.followPathCommand(toNeutral));
+                Commands.waitUntil(shooterHood.isStowed).andThen(drivetrain.followPathCommand(toNeutral)));
 
         return new AutoRoutine("Two_Swipe_Left", command,
                 List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2), startingPose);
@@ -163,13 +162,15 @@ public class Autos {
      * @throws IOException    if the file cannot be read
      * @throws ParseException if the JSON cannot be parsed
      */
-    public static AutoRoutine Two_Swipe_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
-            throws IOException, ParseException {
+    public static AutoRoutine Two_Swipe_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+            ShooterHood shooterHood) throws IOException, ParseException {
         PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0).mirrorPath();
-        PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1).mirrorPath();
-        PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2).mirrorPath();
-        PathPlannerPath toTrench2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 3).mirrorPath();
-        PathPlannerPath toNeutral = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 4).mirrorPath();
+        PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1).mirrorPath();
+        PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2).mirrorPath();
+        PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 3).mirrorPath();
+        PathPlannerPath scoring2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 4).mirrorPath();
+        PathPlannerPath toTrench2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 5).mirrorPath();
+        PathPlannerPath toNeutral = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 6).mirrorPath();
 
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
@@ -182,24 +183,24 @@ public class Autos {
                                         () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
                 // slowly move back to trench while scoring
                 Commands.deadline(
-                        drivetrain.followPathCommand(toTrench1),
+                        Commands.sequence(
+                                drivetrain.followPathCommand(scoring1),
+                                drivetrain.driveToPoseUntilAtGoalCommand(
+                                        () -> rotateBluePoseIfNecessary(toTrench1.getStartingHolonomicPose().get())),
+                                drivetrain.followPathCommand(toTrench1)),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand()),
-                // reset to known position before going under trench
-                drivetrain.driveToPoseCommand(
-                        () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
-                        .until(drivetrain.isAtGoal).withTimeout(2.0),
-                // drive under trench and intake before coming back over bump
-                drivetrain.followPathCommand(toIntakeAndScore2),
+                // intake before coming back over bump
+                Commands.waitUntil(shooterHood.isStowed).andThen(drivetrain.followPathCommand(toIntakeAndScore2)),
                 // slowly move back to trench while scoring
                 Commands.deadline(
-                        drivetrain.followPathCommand(toTrench2),
+                        Commands.sequence(
+                                drivetrain.followPathCommand(scoring2),
+                                drivetrain.driveToPoseUntilAtGoalCommand(
+                                        () -> rotateBluePoseIfNecessary(toTrench2.getStartingHolonomicPose().get())),
+                                drivetrain.followPathCommand(toTrench2)),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand()),
-                // reset to known position before going under trench
-                drivetrain.driveToPoseCommand(
-                        () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
-                        .until(drivetrain.isAtGoal).withTimeout(2.0),
                 // end in neutral zone
-                drivetrain.followPathCommand(toNeutral));
+                Commands.waitUntil(shooterHood.isStowed).andThen(drivetrain.followPathCommand(toNeutral)));
 
         return new AutoRoutine("Two_Swipe_Right", command,
                 List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2, toTrench2), startingPose);

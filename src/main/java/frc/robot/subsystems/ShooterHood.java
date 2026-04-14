@@ -70,7 +70,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = RobotBase.isReal() ? 0.3 : 0.15; // 0.43
+        public static final double kG = RobotBase.isReal() ? 0.3 : 0.175; // 0.43
         /** The S gain for the hood adjusting */
         public static final double kS = RobotBase.isReal() ? 0.0 : 0.05;
         /** The V gain for the hood adjusting */
@@ -79,7 +79,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kA = RobotBase.isReal() ? 0.0 : 0.08;
 
         /** The P gain for the hood adjusting */
-        public static final double kP = RobotBase.isReal() ? 180.0 * 2.0 : 0.08;
+        public static final double kP = RobotBase.isReal() ? 180.0 * 5.0 : 0.08;
         /** The I gain for the hood adjusting */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the hood adjusting */
@@ -192,6 +192,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     /** Whether the hood has reached its goal position */
     public final Trigger isAtGoal;
+    /** Whether the hood is at stow */
+    public final Trigger isStowed;
 
     /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
@@ -241,6 +243,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                         this));
 
         isAtGoal = new Trigger(() -> atGoal());
+
+        isStowed = new Trigger(() -> getPosition().isNear(POSITION.STOW.value, TOLERANCE));
 
         setDefaultCommand(moveToPositionCommand(() -> POSITION.STOW));
     }

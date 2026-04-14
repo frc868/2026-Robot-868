@@ -11,7 +11,7 @@
     {"x":4.624402046203613, "y":5.4888739585876465, "heading":3.141592653589793, "intervals":23, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":2.630664110183716, "y":5.545138359069824, "heading":3.141592653589793, "intervals":51, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":2.6537082195281982, "y":6.569599151611328, "heading":1.2217304763960306, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":2.6490049362182617, "y":7.354962825775147, "heading":0.0, "intervals":62, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":2.6490049362182617, "y":7.354962825775147, "heading":0.0, "intervals":62, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":4.428001880645752, "y":7.423264980316162, "heading":0.0, "intervals":39, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":7.049532413482666, "y":7.266856670379639, "heading":-1.3980698791390485, "intervals":57, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":7.669627666473389, "y":4.645270824432373, "heading":-1.6580627893946132, "intervals":30, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
@@ -22,7 +22,7 @@
     {"x":4.624402046203613, "y":5.4888739585876465, "heading":3.141592653589793, "intervals":23, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":2.630664110183716, "y":5.545138359069824, "heading":3.141592653589793, "intervals":51, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":2.641706705093384, "y":6.569599151611328, "heading":1.2217304763960306, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":2.66299819946289, "y":7.354962825775147, "heading":0.0, "intervals":61, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":2.66299819946289, "y":7.354962825775147, "heading":0.0, "intervals":61, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":4.428001880645752, "y":7.423264980316162, "heading":0.0, "intervals":38, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":7.670281887054443, "y":7.1576666831970215, "heading":-0.7853981633974483, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
@@ -56,7 +56,7 @@
     {"x":{"exp":"4.624402046203613 m", "val":4.624402046203613}, "y":{"exp":"5.4888739585876465 m", "val":5.4888739585876465}, "heading":{"exp":"180 deg", "val":3.141592653589793}, "intervals":23, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"2.630664110183716 m", "val":2.630664110183716}, "y":{"exp":"5.545138359069824 m", "val":5.545138359069824}, "heading":{"exp":"180 deg", "val":3.141592653589793}, "intervals":51, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"2.6537082195281982 m", "val":2.6537082195281982}, "y":{"exp":"6.569599151611328 m", "val":6.569599151611328}, "heading":{"exp":"70 deg", "val":1.2217304763960306}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"2.6490049362182617 m", "val":2.6490049362182617}, "y":{"exp":"7.3549628257751465 m", "val":7.354962825775147}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":62, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":{"exp":"2.6490049362182617 m", "val":2.6490049362182617}, "y":{"exp":"7.3549628257751465 m", "val":7.354962825775147}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":62, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"4.428001880645752 m", "val":4.428001880645752}, "y":{"exp":"7.423264980316162 m", "val":7.423264980316162}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":39, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"7.049532413482666 m", "val":7.049532413482666}, "y":{"exp":"7.266856670379639 m", "val":7.266856670379639}, "heading":{"exp":"-1.3980698791390485 rad", "val":-1.3980698791390485}, "intervals":57, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"7.669627666473389 m", "val":7.669627666473389}, "y":{"exp":"4.645270824432373 m", "val":4.645270824432373}, "heading":{"exp":"-95 deg", "val":-1.6580627893946132}, "intervals":30, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
@@ -67,7 +67,7 @@
     {"x":{"exp":"4.624402046203613 m", "val":4.624402046203613}, "y":{"exp":"5.4888739585876465 m", "val":5.4888739585876465}, "heading":{"exp":"180 deg", "val":3.141592653589793}, "intervals":23, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"2.630664110183716 m", "val":2.630664110183716}, "y":{"exp":"5.545138359069824 m", "val":5.545138359069824}, "heading":{"exp":"180 deg", "val":3.141592653589793}, "intervals":51, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"2.641706705093384 m", "val":2.641706705093384}, "y":{"exp":"6.569599151611328 m", "val":6.569599151611328}, "heading":{"exp":"70 deg", "val":1.2217304763960306}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"2.6629981994628906 m", "val":2.66299819946289}, "y":{"exp":"7.3549628257751465 m", "val":7.354962825775147}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":61, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":{"exp":"2.6629981994628906 m", "val":2.66299819946289}, "y":{"exp":"7.3549628257751465 m", "val":7.354962825775147}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":61, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"4.428001880645752 m", "val":4.428001880645752}, "y":{"exp":"7.423264980316162 m", "val":7.423264980316162}, "heading":{"exp":"0 deg", "val":0.0}, "intervals":38, "split":true, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
     {"x":{"exp":"7.670281887054443 m", "val":7.670281887054443}, "y":{"exp":"7.1576666831970215 m", "val":7.1576666831970215}, "heading":{"exp":"-45 deg", "val":-0.7853981633974483}, "intervals":40, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
@@ -1018,7 +1018,7 @@
     {"t":25.6345, "x":7.65447, "y":7.15893, "heading":-0.77884, "vx":0.44078, "vy":-0.03537, "omega":-0.12191, "ax":-6.14312, "ay":0.49341, "alpha":1.70013, "fx":[-92.58799,-94.45565,-94.62811,-94.50202], "fy":[20.37763,8.23277,-5.66047,7.26395]},
     {"t":25.67037, "x":7.66633, "y":7.15798, "heading":-0.78321, "vx":0.2204, "vy":-0.01767, "omega":-0.06092, "ax":-6.1437, "ay":0.49252, "alpha":1.69821, "fx":[-92.60116,-94.45738,-94.63559,-94.51511], "fy":[20.34292,8.26986,-5.63407,7.1807]},
     {"t":25.70625, "x":7.67028, "y":7.15767, "heading":-0.7854, "vx":0.0, "vy":0.0, "omega":0.0, "ax":0.0, "ay":0.0, "alpha":0.0, "fx":[0.0,0.0,0.0,0.0], "fy":[0.0,0.0,0.0,0.0]}],
-  "splits":[0,291,444,706,858]
+  "splits":[0,291,382,444,706,797,858]
  },
  "events":[]
 }

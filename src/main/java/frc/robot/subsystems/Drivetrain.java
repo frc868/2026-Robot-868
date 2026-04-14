@@ -204,7 +204,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
 
         /** The tolerance in the rotational position of the robot as a whole */
-        public static final Distance DRIVE_POSITION_TOLERANCE = Meters.of(RobotBase.isReal() ? 0.15 : 0.25);
+        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(2.0);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final LinearVelocity DRIVE_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
         /** The tolerance in the rotational position of the robot as a whole */
@@ -341,9 +341,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
 
-    @Log
-    public Trigger isAtGoal;
-
     /** Initialize the drivetrain */
     public Drivetrain() {
         rotationController.setTolerance(ROTATION_POSITION_TOLERANCE.in(Radians),
@@ -358,8 +355,6 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         pigeonConfig.MountPose.withMountPoseYaw(95.074);
         pigeonConfig.MountPose.withMountPosePitch(0.285);
         pigeon.getConfigurator().apply(pigeonConfig);
-
-        isAtGoal = new Trigger(driveController::atGoal);
     }
 
     /** Draw the robot on a Field2d every 20ms */
@@ -536,6 +531,20 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                             thetaVelocity),
                     DriveMode.FIELD_ORIENTED);
         })).withName("drivetrain.driveToPose");
+    }
+
+    /**
+     * Creates a command that drives the robot chassis to a specific pose. Will
+     * self-cancel upon reaching the desired pose.
+     * 
+     * @param poseSupplier a supplier of the desired pose
+     * @return the command
+     */
+    public Command driveToPoseUntilAtGoalCommand(Supplier<Pose2d> poseSupplier) {
+        return driveToPoseCommand(poseSupplier)
+                .until(() -> Meters.of(poseSupplier.get().minus(swerve.getPrecisePose()).getTranslation().getNorm())
+                        .isNear(Meters.zero(), DRIVE_POSITION_TOLERANCE))
+                .withName("drivetrain.driveToPoseUntilAtGoal");
     }
 
     @Override
