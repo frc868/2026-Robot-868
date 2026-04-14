@@ -241,7 +241,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 SWERVE_MODULE_LOCATIONS[1], SWERVE_MODULE_LOCATIONS[2], SWERVE_MODULE_LOCATIONS[3]);
 
         /** The mass of the robot as a whole (bumpers, battery, everything) */
-        public static final Mass ROBOT_MASS = Pounds.of(148.0);
+        public static final Mass ROBOT_MASS = Pounds.of(139.0);
         /**
          * The moment of inertia of the robot as a whole (bumpers, battery, everything)
          */

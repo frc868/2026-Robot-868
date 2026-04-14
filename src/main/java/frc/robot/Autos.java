@@ -51,13 +51,12 @@ public class Autos {
      * @throws ParseException if the JSON cannot be parsed
      */
     public static AutoRoutine Neutral_Passing_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
-            ShotCalculator shotCalculator) throws IOException, ParseException {
-        PathPlannerPath toIntake = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 0);
-        PathPlannerPath intaking1 = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 1);
-        PathPlannerPath underTrench = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 2);
-        PathPlannerPath intaking2 = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 3);
+            ShotCalculator shotCalculator, ShooterHood shooterHood) throws IOException, ParseException {
+        PathPlannerPath intaking1 = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 0);
+        PathPlannerPath underTrench = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 1);
+        PathPlannerPath intaking2 = PathPlannerPath.fromChoreoTrajectory("Neutral_Passing", 2);
 
-        Pose2d startingPose = toIntake.getStartingHolonomicPose().get();
+        Pose2d startingPose = intaking1.getStartingHolonomicPose().get();
 
         // the pose to pass to so we don't briefly switch to the left passing pose when
         // over the midline by using adaptive
@@ -66,31 +65,30 @@ public class Autos {
                 : Constants.FieldConstants.RIGHT_BLUE_PASSING_POSE;
 
         Command command = Commands.sequence(
-                // get the intake out by the time we start to intake
-                Commands.deadline(
-                        drivetrain.followPathCommand(toIntake),
-                        Commands.waitSeconds(1.0)
-                                .andThen(intake.moveToPositionCommand(
-                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
-                // begin intaking fuel while passing
+                // begin intaking and passing fuel
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
-                        superstructure.prepareShootToArbitraryPoseCommand(
-                                () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
-                        superstructure.feedWhileReadyCommand()),
-                // get to known position before trench
+                        Commands.waitSeconds(1.0).andThen(Commands.parallel(
+                                intake.moveToPositionCommand(
+                                    () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                                superstructure.prepareShootToArbitraryPoseCommand(
+                                        () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
+                                superstructure.feedWhileReadyCommand())),
+                // drive under trench
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get())),
-                // drive through trench
-                drivetrain.followPathCommand(underTrench),
+                Commands.waitUntil(shooterHood.isStowed).andThen(drivetrain.followPathCommand(underTrench)),
                 // begin intaking previously passed fuel and scoring in the hub
                 Commands.parallel(
-                        drivetrain.followPathCommand(intaking2),
+                        Commands.sequence(
+                                drivetrain.driveToPoseUntilAtGoalCommand(
+                                        () -> rotateBluePoseIfNecessary(intaking2.getStartingHolonomicPose().get())),
+                                drivetrain.followPathCommand(intaking2)),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand(),
-                        Commands.waitSeconds(6.0).andThen(
+                        Commands.waitSeconds(8.0).andThen(
                                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())));
 
-        return new AutoRoutine("Neutral_Passing_Right", command, List.of(toIntake, intaking1, underTrench, intaking2),
+        return new AutoRoutine("Neutral_Passing_Right", command, List.of(intaking1, underTrench, intaking2),
                 startingPose);
     }
 

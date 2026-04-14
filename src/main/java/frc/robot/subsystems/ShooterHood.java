@@ -303,7 +303,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
         return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
-        }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.moveToArbitraryPosition");
+        }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
     }
 
     @Override

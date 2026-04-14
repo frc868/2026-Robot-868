@@ -147,9 +147,7 @@ public class Superstructure extends SubsystemBase {
     public Command feedCommand() {
         return Commands.parallel(
                 feeder.runRollersCommand().asProxy(),
-                Commands.sequence(
-                        Commands.waitSeconds(0.2),
-                        hopper.runRollersCommand().asProxy()))
+                hopper.runRollersCommand().asProxy())
                 .withName("superstructure.feedCommand");
     }
 

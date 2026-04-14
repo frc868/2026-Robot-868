@@ -72,7 +72,7 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
-     * A method to return whether the robot should be passing
+     * Gets whether the robot should be passing
      * 
      * @return true if yes, false otherwise
      */
@@ -91,8 +91,8 @@ public class ShotCalculator extends SubsystemBase {
      * @return the distance
      */
     public Distance getXYDistanceToTarget(Pose3d targetPose) {
-        return Meters.of(Math.hypot(turret.getAbsolutePoseInPlace().minus(targetPose).getX(),
-                turret.getAbsolutePoseInPlace().minus(targetPose).getY()));
+        return Meters
+                .of(turret.getAbsolutePoseInPlace().minus(targetPose).getTranslation().toTranslation2d().getNorm());
     }
 
     /**
