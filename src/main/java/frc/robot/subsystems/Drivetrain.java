@@ -208,7 +208,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final LinearVelocity DRIVE_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
         /** The tolerance in the rotational position of the robot as a whole */
-        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(4.0);
+        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(2.5);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
 

@@ -127,7 +127,8 @@ public class Autos {
                 // slowly move back to trench while scoring
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench1),
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                        superstructure.prepareHubScoreOnTheMoveCommand(),
+                        superstructure.feedCommand()),
                 // reset to known position before going under trench
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toIntakeAndScore2.getStartingHolonomicPose().get()))
@@ -137,7 +138,8 @@ public class Autos {
                 // slowly move back to trench while scoring
                 Commands.deadline(
                         drivetrain.followPathCommand(toTrench2),
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                        superstructure.prepareHubScoreOnTheMoveCommand(),
+                        superstructure.feedCommand()),
                 // reset to known position before going under trench
                 drivetrain.driveToPoseCommand(
                         () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))
