@@ -106,7 +106,7 @@ public class Autos {
      * @throws ParseException if the JSON cannot be parsed
      */
     public static AutoRoutine Two_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
-            ShooterHood shooterHood) throws IOException, ParseException {
+            ShooterHood shooterHood, Turret turret) throws IOException, ParseException {
         PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0);
         PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1);
         PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2);
@@ -118,9 +118,9 @@ public class Autos {
                 // drive out, extend intake, begin intaking fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        Commands.waitSeconds(0.5)
-                                .andThen(intake.moveToPositionCommand(
-                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                        turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy()),
                 // slowly move back to trench while scoring
                 Commands.deadline(
                         Commands.sequence(
@@ -159,7 +159,7 @@ public class Autos {
      * @throws ParseException if the JSON cannot be parsed
      */
     public static AutoRoutine Two_Swipe_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
-            ShooterHood shooterHood) throws IOException, ParseException {
+            ShooterHood shooterHood, Turret turret) throws IOException, ParseException {
         PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0).mirrorPath();
         PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1).mirrorPath();
         PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2).mirrorPath();
@@ -171,9 +171,9 @@ public class Autos {
                 // drive out, extend intake, begin intaking fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        Commands.waitSeconds(0.5)
-                                .andThen(intake.moveToPositionCommand(
-                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                        turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy()),
                 // slowly move back to trench while scoring
                 Commands.deadline(
                         Commands.sequence(
