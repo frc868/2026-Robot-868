@@ -14,7 +14,6 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.*;
 
 /** Bindings for various controller's inputs to robot commands */
@@ -45,8 +44,7 @@ public class Controls {
                         : BLUE_DRIVER_STATION_LINE,
                 () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
 
-        joystick.actuateLever()
-                .whileTrue(drivetrain.driveToPoseCommand(() -> FieldConstants.LEFT_RED_PASSING_POSE.toPose2d()));
+        joystick.actuateLever().whileTrue(superstructure.hubScoreOnTheMoveWhileReadyCommand());
 
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 

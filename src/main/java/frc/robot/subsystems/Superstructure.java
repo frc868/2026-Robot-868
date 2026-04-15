@@ -146,8 +146,8 @@ public class Superstructure extends SubsystemBase {
      */
     public Command feedCommand() {
         return Commands.parallel(
-                feeder.runRollersCommand().asProxy(),
-                hopper.runRollersCommand().asProxy())
+                feeder.runRollersCommand(),
+                Commands.waitSeconds(0.1).andThen(hopper.runRollersCommand()))
                 .withName("superstructure.feedCommand");
     }
 
@@ -160,7 +160,7 @@ public class Superstructure extends SubsystemBase {
     public Command feedWhileReadyCommand() {
         return new ContinuousConditionalCommand(
                 feedCommand(),
-                Commands.none(),
+                Commands.idle(),
                 isReadyToShoot).withName("superstructure.feedWhileReady");
     }
 
@@ -283,19 +283,6 @@ public class Superstructure extends SubsystemBase {
         return Commands.parallel(
                 prepareHubScoreOnTheMoveCommand(),
                 feedWhileReadyCommand()).withName("superstructure.hubScoreOnTheMoveWhileReady");
-    }
-
-    /**
-     * Creates a command that has the robot shoot to either the alliance hub or the
-     * nearest passing pose (depending on robot pose) only while ready to shoot,
-     * stopping and resuming as necessary while moving
-     * 
-     * @return the command
-     */
-    public Command adaptiveShootOnTheMoveWhileReadyCommand() {
-        return Commands.parallel(
-                prepareAdaptiveShootOnTheMoveCommand(),
-                feedWhileReadyCommand()).withName("superstructure.adaptiveShootOnTheMoveWhileReady");
     }
 
     /**

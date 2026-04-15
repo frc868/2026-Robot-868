@@ -16,11 +16,9 @@ import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 
-import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
@@ -104,6 +102,7 @@ public class RobotContainer {
     /** Register all auto routines with the {@link AutoManager} */
     public void configureAuto() {
         try {
+            AutoManager.getInstance().addRoutine(Autos.Test(drivetrain, superstructure));
             AutoManager.getInstance().addRoutine(
                     Autos.Neutral_Passing_Right(drivetrain, superstructure, intake, shotCalculator, shooterHood));
             AutoManager.getInstance().addRoutine(Autos.One_Swipe_Right(drivetrain, superstructure, intake));

@@ -76,18 +76,18 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(FORWARD_VOLTAGE)),
-                () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
+                () -> motor.setControl(voltageRequest.withOutput(Volts.zero()))).withName("feeder.runRollers");
     }
 
     @Override
     public Command reverseRollersCommand() {
         return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(REVERSE_VOLTAGE)),
-                () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
+                () -> motor.setControl(voltageRequest.withOutput(Volts.zero()))).withName("feeder.reverseRollers");
     }
 
     @Override
     public Command stopRollersCommand() {
-        return run(() -> motor.stopMotor());
+        return run(() -> motor.stopMotor()).withName("feeder.stopRollers");
     }
 }

@@ -272,13 +272,13 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         return runEnd(() -> {
             goalVelocity = goalVelocitySupplier.get();
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocity));
-        }, () -> leftMotor.stopMotor());
+        }, () -> leftMotor.stopMotor()).withName("shooter.spinAtVelocity");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
-                () -> leftMotor.stopMotor());
+                () -> leftMotor.stopMotor()).withName("shooter.setOverridenSpeed");
     }
 
     @Override
@@ -304,7 +304,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
      * @return the command
      */
     public Command targetHubCommand(Supplier<Distance> distanceSupplier) {
-        return spinAtVelocityCommand(() -> HUB_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()));
+        return spinAtVelocityCommand(() -> HUB_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()))
+                .withName("shooter.targetHub");
     }
 
     /**
@@ -315,7 +316,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
      * @return the command
      */
     public Command targetPassingCommand(Supplier<Distance> distanceSupplier) {
-        return spinAtVelocityCommand(() -> PASSING_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()));
+        return spinAtVelocityCommand(() -> PASSING_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()))
+                .withName("shooter.targetPassing");
     }
 
     /**

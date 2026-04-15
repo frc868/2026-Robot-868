@@ -36,9 +36,9 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The voltage the hopper will run at when the robot is intaking */
-        public static final Voltage INTAKING_VOLTAGE = Volts.of(0.5);
+        public static final Voltage INTAKING_VOLTAGE = Volts.of(0.0);
         /** The voltage the hopper will run at when feeding the shooter */
-        public static final Voltage FEEDING_VOLTAGE = Volts.of(8.0);
+        public static final Voltage FEEDING_VOLTAGE = Volts.of(12.0);
         /** The voltage the hopper will run at when reversing */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-9.0);
     }
@@ -80,7 +80,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(FEEDING_VOLTAGE)),
-                () -> motor.stopMotor());
+                () -> motor.stopMotor()).withName("hopper.runRollers");
     }
 
     /**
@@ -92,18 +92,18 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command runRollersSlowCommand() {
         return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(INTAKING_VOLTAGE)),
-                () -> motor.stopMotor());
+                () -> motor.stopMotor()).withName("hopper.runRollersSlow");
     }
 
     @Override
     public Command reverseRollersCommand() {
         return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(REVERSE_VOLTAGE)),
-                () -> motor.stopMotor());
+                () -> motor.stopMotor()).withName("hopper.reverseRollers");
     }
 
     @Override
     public Command stopRollersCommand() {
-        return run(() -> motor.stopMotor());
+        return run(() -> motor.stopMotor()).withName("hopper.stopRollers");
     }
 }

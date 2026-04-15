@@ -44,7 +44,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Vision extends SubsystemBase implements BaseVision {
     public static final class Constants {
         /**
-         * The transformations from the center of the robot to each camera's sensor center
+         * The transformations from the center of the robot to each camera's sensor
+         * center
          */
         public static final Transform3d[] ROBOT_TO_CAMS = new Transform3d[] {
                 // Back left corner back-facing camera

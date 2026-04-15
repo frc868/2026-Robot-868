@@ -172,7 +172,7 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
             motor.setControl(positionRequest
                     .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value).in(Meters)
                             / DRUM_CIRCUMFERENCE.in(Meters)));
-        });
+        }).withName("climber.moveToCurrentGoal");
     }
 
     @Override

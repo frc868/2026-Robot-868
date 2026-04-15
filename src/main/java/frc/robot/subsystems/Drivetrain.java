@@ -52,14 +52,9 @@ import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.DeferredCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 /**
  * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve
@@ -562,14 +557,14 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 new PathPlannerPath(PathPlannerPath.waypointsFromPoses(swerve.getPose(), swerve.getPose().plus(delta)),
                         constraints, new IdealStartingState(0.0, swerve.getRotation()),
                         new GoalEndState(0.0, swerve.getRotation().plus(delta.getRotation())))),
-                Set.of(this));
+                Set.of(this)).withName("drivetrain.driveDelta");
     }
 
     @Override
     public Command setDriveModeCommand(DriveMode driveMode) {
         return Commands.runOnce(() -> {
             this.driveMode = driveMode;
-        });
+        }).withName("drivetrain.setDriveMode");
     }
 
     @Override
@@ -748,7 +743,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             } else {
                 return Degrees.of(45.0);
             } // TODO doesn't currently go to nearest
-        });
+        }).withName("drivetrain.snapToNearestDiagonal");
     }
 
     /**
