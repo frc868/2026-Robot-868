@@ -44,8 +44,6 @@ public class Controls {
                         : BLUE_DRIVER_STATION_LINE,
                 () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
 
-        joystick.actuateLever().whileTrue(superstructure.hubScoreOnTheMoveWhileReadyCommand());
-
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // TURRET
@@ -59,13 +57,8 @@ public class Controls {
         RobotModeTriggers.teleop().onTrue(
                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
-        joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
-                intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
         joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand())
                 .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
-
-        // HOPPER
-        joystick.bottomHatButton().whileTrue(hopper.reverseRollersCommand());
 
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())

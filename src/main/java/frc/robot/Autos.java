@@ -118,9 +118,10 @@ public class Autos {
                 // drive out, extend intake, begin intaking fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
-                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
-                        turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy()),
+                        Commands.sequence(
+                                Commands.waitSeconds(0.5),
+                                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
+                                turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy())),
                 // slowly move back to trench while scoring
                 Commands.deadline(
                         Commands.sequence(
@@ -171,9 +172,10 @@ public class Autos {
                 // drive out, extend intake, begin intaking fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
-                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
-                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
-                        turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy()),
+                        Commands.sequence(
+                                Commands.waitSeconds(0.5),
+                                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
+                                turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy())),
                 // slowly move back to trench while scoring
                 Commands.deadline(
                         Commands.sequence(
@@ -227,8 +229,8 @@ public class Autos {
 
         Pose2d startingPose = toIntakeAndBump.getStartingHolonomicPose().get();
 
-        Pose2d afterDepot = new Pose2d(Meters.of(0.5194953680038452), Meters.of(6.680494785308838),
-                new Rotation2d(Degrees.of(80)));
+        Pose2d afterDepot = new Pose2d(Meters.of(0.5994953680038452), Meters.of(6.680494785308838),
+                new Rotation2d(Degrees.of(100)));
 
         Command command = Commands.sequence(
                 // go intake and come over bump
