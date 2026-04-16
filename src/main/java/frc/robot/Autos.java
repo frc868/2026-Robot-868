@@ -36,10 +36,82 @@ public class Autos {
                 : original;
     }
 
+    public static AutoRoutine Two_Swipe_Left_Trench(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+            ShooterHood shooterHood) throws IOException, ParseException {
+        PathPlannerPath intaking1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 0);
+        PathPlannerPath underTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 1);
+        PathPlannerPath intaking2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 2);
+        PathPlannerPath underTrench2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 3);
+
+        Pose2d startingPose = intaking1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                // go intake
+                Commands.deadline(
+                        drivetrain.followPathCommand(intaking1),
+                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                // drive under trench
+                drivetrain.driveToPoseUntilAtGoalCommand(
+                        () -> rotateBluePoseIfNecessary(underTrench1.getStartingHolonomicPose().get())),
+                drivetrain.followPathCommand(underTrench2),
+                // shoot
+                Commands.parallel(
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand().withTimeout(6.0),
+                        drivetrain.driveToPoseUntilAtGoalCommand(
+                                () -> rotateBluePoseIfNecessary(intaking2.getStartingHolonomicPose().get()))),
+                // go intake again
+                Commands.waitUntil(shooterHood.isStowed).andThen(drivetrain.followPathCommand(intaking2)),
+                // drive under trench
+                drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(underTrench2.getStartingHolonomicPose().get())),
+                drivetrain.followPathCommand(underTrench2),
+                // shoot
+                superstructure.hubScoreOnTheMoveWhileReadyCommand());
+
+        return new AutoRoutine("Two Swipe Left Trench", command,
+                List.of(intaking1, underTrench1, intaking2, underTrench2), startingPose);
+    }
+
+    public static AutoRoutine Two_Swipe_Right_Trench(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+            ShooterHood shooterHood) throws IOException, ParseException {
+        PathPlannerPath intaking1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 0).mirrorPath();
+        PathPlannerPath underTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 1).mirrorPath();
+        PathPlannerPath intaking2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 2).mirrorPath();
+        PathPlannerPath underTrench2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 3).mirrorPath();
+
+        Pose2d startingPose = intaking1.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                // go intake
+                Commands.deadline(
+                        drivetrain.followPathCommand(intaking1),
+                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                // drive under trench
+                drivetrain.driveToPoseUntilAtGoalCommand(
+                        () -> rotateBluePoseIfNecessary(underTrench1.getStartingHolonomicPose().get())),
+                drivetrain.followPathCommand(underTrench2),
+                // shoot
+                Commands.parallel(
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand().withTimeout(6.0),
+                        drivetrain.driveToPoseUntilAtGoalCommand(
+                                () -> rotateBluePoseIfNecessary(intaking2.getStartingHolonomicPose().get()))),
+                // go intake again
+                Commands.waitUntil(shooterHood.isStowed).andThen(drivetrain.followPathCommand(intaking2)),
+                // drive under trench
+                drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(underTrench2.getStartingHolonomicPose().get())),
+                drivetrain.followPathCommand(underTrench2),
+                // shoot
+                superstructure.hubScoreOnTheMoveWhileReadyCommand());
+
+        return new AutoRoutine("Two Swipe Right Trench", command,
+                List.of(intaking1, underTrench1, intaking2, underTrench2), startingPose);
+    }
+
     /**
-     * Creates an autonomous routine that begins in the right trench, picks up fuel
+     * Creates an autonomous routine that begins in the right trench, picks up Fuel
      * in the neutral zone while passing it back toward the Outpost, then drives
-     * back under the trench to intake dropped fuel from the Outpost and fuel that
+     * back under the trench to intake dropped Fuel from the Outpost and Fuel that
      * had been passed over previously while scoring it in the hub, ending near the
      * trench to setup for the Transition period
      * 
@@ -66,7 +138,7 @@ public class Autos {
                 : Constants.FieldConstants.RIGHT_BLUE_PASSING_POSE;
 
         Command command = Commands.sequence(
-                // begin intaking and passing fuel
+                // begin intaking and passing Fuel
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
                         Commands.waitSeconds(1.0).andThen(Commands.parallel(
@@ -79,7 +151,7 @@ public class Autos {
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get())),
                 Commands.waitUntil(shooterHood.isStowed).andThen(drivetrain.followPathCommand(underTrench)),
-                // begin intaking previously passed fuel and scoring in the hub
+                // begin intaking previously passed Fuel and scoring in the hub
                 Commands.parallel(
                         Commands.sequence(
                                 drivetrain.driveToPoseUntilAtGoalCommand(
@@ -89,7 +161,7 @@ public class Autos {
                         Commands.waitSeconds(8.0).andThen(
                                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.STOW).asProxy())));
 
-        return new AutoRoutine("Neutral_Passing_Right", command, List.of(intaking1, underTrench, intaking2),
+        return new AutoRoutine("Neutral Passing Right", command, List.of(intaking1, underTrench, intaking2),
                 startingPose);
     }
 
@@ -105,17 +177,17 @@ public class Autos {
      * @throws IOException    if the file cannot be read
      * @throws ParseException if the JSON cannot be parsed
      */
-    public static AutoRoutine Two_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+    public static AutoRoutine Two_Swipe_Left_Bump(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShooterHood shooterHood, Turret turret) throws IOException, ParseException {
-        PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0);
-        PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1);
-        PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2);
-        PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 3);
+        PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Bump", 0);
+        PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Bump", 1);
+        PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Bump", 2);
+        PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Bump", 3);
 
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
         Command command = Commands.sequence(
-                // drive out, extend intake, begin intaking fuel, and come back over bump
+                // drive out, extend intake, begin intaking Fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
                         Commands.sequence(
@@ -135,16 +207,8 @@ public class Autos {
                 // slowly move back to trench while scoring
                 superstructure.hubScoreOnTheMoveWhileReadyCommand());
 
-        return new AutoRoutine("Two_Swipe_Left", command, List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2),
+        return new AutoRoutine("Two Swipe Left Bump", command, List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2),
                 startingPose);
-    }
-
-    public static AutoRoutine Test(Drivetrain drivetrain, Superstructure superstructure)
-            throws IOException, ParseException {
-        PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1);
-
-        return new AutoRoutine("Test", superstructure.hubScoreOnTheMoveWhileReadyCommand(), List.of(scoring1),
-                scoring1.getStartingHolonomicPose().get());
     }
 
     /**
@@ -159,17 +223,19 @@ public class Autos {
      * @throws IOException    if the file cannot be read
      * @throws ParseException if the JSON cannot be parsed
      */
-    public static AutoRoutine Two_Swipe_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
+    public static AutoRoutine Two_Swipe_Right_Bump(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShooterHood shooterHood, Turret turret) throws IOException, ParseException {
-        PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 0).mirrorPath();
-        PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 1).mirrorPath();
-        PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 2).mirrorPath();
-        PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe", 3).mirrorPath();
+        PathPlannerPath toIntakeAndScore1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Bump", 0)
+                .mirrorPath();
+        PathPlannerPath scoring1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Bump", 1).mirrorPath();
+        PathPlannerPath toTrench1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Bump", 2).mirrorPath();
+        PathPlannerPath toIntakeAndScore2 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Bump", 3)
+                .mirrorPath();
 
         Pose2d startingPose = toIntakeAndScore1.getStartingHolonomicPose().get();
 
         Command command = Commands.sequence(
-                // drive out, extend intake, begin intaking fuel, and come back over bump
+                // drive out, extend intake, begin intaking Fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntakeAndScore1),
                         Commands.sequence(
@@ -189,20 +255,17 @@ public class Autos {
                 // slowly move back to trench while scoring
                 superstructure.hubScoreOnTheMoveWhileReadyCommand());
 
-        return new AutoRoutine("Two_Swipe_Right", command, List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2),
+        return new AutoRoutine("Two Swipe Right Bump", command,
+                List.of(toIntakeAndScore1, toTrench1, toIntakeAndScore2),
                 startingPose);
     }
 
     public static AutoRoutine One_Swipe_Right(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
-        PathPlannerPath toIntakeAndBump = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe_Depot", 0)
+        PathPlannerPath toIntakeAndBump = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe", 0)
                 .mirrorPath();
-        PathPlannerPath toDepot = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe_Depot", 1).mirrorPath();
 
         Pose2d startingPose = toIntakeAndBump.getStartingHolonomicPose().get();
-
-        Pose2d afterDepot = new Pose2d(Meters.of(0.5194953680038452), Meters.of(6.680494785308838),
-                new Rotation2d(Degrees.of(80)));
 
         Command command = Commands.sequence(
                 // go intake and come over bump
@@ -210,22 +273,16 @@ public class Autos {
                         drivetrain.followPathCommand(toIntakeAndBump),
                         Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
                                 () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
-                // go to depot and shoot
-                Commands.parallel(
-                        Commands.sequence(
-                                drivetrain.driveToPoseUntilAtGoalCommand(
-                                        () -> rotateBluePoseIfNecessary(toDepot.getStartingHolonomicPose().get())),
-                                drivetrain.followPathCommand(toDepot),
-                                drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot))),
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand()));
+                // shoot
+                superstructure.hubScoreOnTheMoveWhileReadyCommand());
 
-        return new AutoRoutine("One_Swipe_Right", command, List.of(toIntakeAndBump, toDepot), startingPose);
+        return new AutoRoutine("One Swipe Right", command, List.of(toIntakeAndBump), startingPose);
     }
 
-    public static AutoRoutine One_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+    public static AutoRoutine One_Swipe_Left_Depot(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
-        PathPlannerPath toIntakeAndBump = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe_Depot", 0);
-        PathPlannerPath toDepot = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe_Depot", 1);
+        PathPlannerPath toIntakeAndBump = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe", 0);
+        PathPlannerPath toDepot = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe", 1);
 
         Pose2d startingPose = toIntakeAndBump.getStartingHolonomicPose().get();
 
@@ -247,7 +304,25 @@ public class Autos {
                                 drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot))),
                         superstructure.hubScoreOnTheMoveWhileReadyCommand()));
 
-        return new AutoRoutine("One_Swipe_Left", command, List.of(toIntakeAndBump, toDepot), startingPose);
+        return new AutoRoutine("One Swipe Left Depot", command, List.of(toIntakeAndBump, toDepot), startingPose);
+    }
+
+    public static AutoRoutine One_Swipe_Left(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
+            throws IOException, ParseException {
+        PathPlannerPath toIntakeAndBump = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe", 0);
+
+        Pose2d startingPose = toIntakeAndBump.getStartingHolonomicPose().get();
+
+        Command command = Commands.sequence(
+                // go intake and come over bump
+                Commands.deadline(
+                        drivetrain.followPathCommand(toIntakeAndBump),
+                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                // shoot
+                superstructure.hubScoreOnTheMoveWhileReadyCommand());
+
+        return new AutoRoutine("One Swipe Left", command, List.of(toIntakeAndBump), startingPose);
     }
 
     public static AutoRoutine LeftSide(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
@@ -354,7 +429,7 @@ public class Autos {
                     System.out.println("Wheel Radius (m): " + wheelRadius);
                 }));
 
-        return new AutoRoutine("WheelRadius", command, List.of(), Pose2d.kZero);
+        return new AutoRoutine("Wheel Radius", command, List.of(), Pose2d.kZero);
     }
 
     /**
@@ -371,12 +446,12 @@ public class Autos {
                 Commands.sequence(
                         Commands.waitUntil(superstructure.isReadyToShoot),
                         superstructure.feedCommand()));
-        return new AutoRoutine("Shoot_Preloads", command);
+        return new AutoRoutine("Shoot Preloads", command);
     }
 
     /**
      * Creates an autonomous routine that begins on the left bump, drives to the
-     * depot and intakes fuel, then backs up, shoots it, and gets near the Trench to
+     * depot and intakes Fuel, then backs up, shoots it, and gets near the Trench to
      * setup for the Transition period
      * 
      * @param drivetrain
@@ -388,27 +463,21 @@ public class Autos {
      */
     public static AutoRoutine Depot(Drivetrain drivetrain, Superstructure superstructure, Intake intake)
             throws IOException, ParseException {
-        PathPlannerPath toDepot1 = PathPlannerPath.fromChoreoTrajectory("Depot", 0);
-        PathPlannerPath toDepot2 = PathPlannerPath.fromChoreoTrajectory("Depot", 1);
-        PathPlannerPath toShoot = PathPlannerPath.fromChoreoTrajectory("Depot", 2);
-        PathPlannerPath toTrench = PathPlannerPath.fromChoreoTrajectory("Depot", 3);
+        PathPlannerPath toDepot = PathPlannerPath.fromChoreoTrajectory("Depot", 0);
 
-        Pose2d startingPose = toDepot1.getStartingHolonomicPose().get();
+        Pose2d startingPose = toDepot.getStartingHolonomicPose().get();
+
+        Pose2d afterDepot = new Pose2d(Meters.of(0.5994953680038452), Meters.of(6.680494785308838),
+                new Rotation2d(Degrees.of(100)));
 
         Command command = Commands.sequence(
                 Commands.deadline(
-                        drivetrain.followPathCommand(toDepot1),
+                        drivetrain.followPathCommand(toDepot),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
-                drivetrain.followPathCommand(toDepot2),
-                Commands.deadline(
-                        drivetrain.followPathCommand(toShoot),
-                        superstructure.prepareHubScoreInPlaceCommand(),
-                        Commands.sequence(
-                                Commands.waitUntil(superstructure.isReadyToShoot),
-                                superstructure.feedCommand()))
-                        .withTimeout(8.0),
-                drivetrain.followPathCommand(toTrench));
+                Commands.parallel(
+                        drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot)),
+                        superstructure.prepareHubScoreOnTheMoveCommand()));
 
-        return new AutoRoutine("Depot", command, List.of(toDepot1, toDepot2, toShoot, toTrench), startingPose);
+        return new AutoRoutine("Depot", command, List.of(toDepot), startingPose);
     }
 }

@@ -74,13 +74,13 @@ public class Constants {
 
         /**
          * The line in front of and parallel to the blue driver station wall along which
-         * we can drive to pickup fuel
+         * we can drive to pickup Fuel
          */
         public static final Pose2d BLUE_DRIVER_STATION_LINE = new Pose2d(Inches.of(19.0), Inches.zero(),
                 Rotation2d.kCCW_Pi_2);
         /**
          * The line in front of and parallel to the red driver station wall along which
-         * we can drive to pickup fuel
+         * we can drive to pickup Fuel
          */
         public static final Pose2d RED_DRIVER_STATION_LINE = new Pose2d(Inches.of(650.597500 - 19.0), Inches.zero(),
                 Rotation2d.kCW_Pi_2);

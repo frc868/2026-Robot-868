@@ -165,7 +165,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     /**
-     * Creates a command that runs the indexing systems in reverse to eject fuel out
+     * Creates a command that runs the indexing systems in reverse to eject Fuel out
      * the intake
      * 
      * @return the command
