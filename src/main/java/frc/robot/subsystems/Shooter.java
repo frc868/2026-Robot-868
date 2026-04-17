@@ -47,7 +47,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motors */
-        public static final Current CURRENT_LIMIT = Amps.of(40);
+        public static final Current CURRENT_LIMIT = Amps.of(60);
 
         /** The gear ratio between the motor and the flywheel */
         public static final double GEAR_RATIO = 17.0 / 12.0;
@@ -62,7 +62,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final double kA = RobotBase.isReal() ? 0.01 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = RobotBase.isReal() ? 0.75 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 1.25 : 0.18;
         /** The I gain for the flywheel spinning */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
@@ -117,14 +117,28 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                 (a, b, t) -> RadiansPerSecond.of(Utils.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
-            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
-            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(0.0), RPM.of(0.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.0), RPM.of(1950.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(14.2), RPM.of(2050.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(16.1), RPM.of(2250.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(18.1), RPM.of(2450.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(20.5), RPM.of(2775.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(22.6), RPM.of(2875.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(24.7), RPM.of(3000.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(26.7), RPM.of(3200.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(28.5), RPM.of(3350.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(32.0), RPM.of(3675.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(35.5), RPM.of(3950.0));
+
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(36.0), RPM.of(2800.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(37.0), RPM.of(2800.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(39.4), RPM.of(3000.0));
+            PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(50.0), RPM.of(3600.0));
         }
     }
 
-    // public static TunableDouble shooterTestingVelocityRPM = new
-    // TunableDouble("shooterTestingVelocityRPM",
-    // 0.0);
+    /** A tunable used to test velocities without redeploying */
+    public static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM",
+            IDLE_VELOCITY.in(RPM));
 
     /** The left motor that drives the flywheel */
     @Log
@@ -169,8 +183,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     /** Whether the shooter has reached its goal velocity */
     public final Trigger isAtGoal;
-    /** Whether the shooter is at idle velocity */
-    public final Trigger isIdle;
 
     /** Initialize the flywheel */
     public Shooter() {
@@ -220,8 +232,6 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                         this));
 
         isAtGoal = new Trigger(() -> atGoal());
-        isIdle = new Trigger(
-                () -> getVelocity().in(RadiansPerSecond) <= IDLE_VELOCITY.plus(TOLERANCE).in(RadiansPerSecond));
 
         setDefaultCommand(spinAtVelocityCommand(() -> IDLE_VELOCITY));
     }
@@ -241,10 +251,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
     }
 
-    // @Override
-    // public void periodic() {
-    //     shooterTestingVelocityRPM.get();
-    // }
+    @Override
+    public void periodic() {
+        shooterTestingVelocityRPM.get();
+    }
 
     @Log
     @Override
@@ -262,13 +272,13 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         return runEnd(() -> {
             goalVelocity = goalVelocitySupplier.get();
             leftMotor.setControl(velocityRequest.withVelocity(goalVelocity));
-        }, () -> leftMotor.stopMotor());
+        }, () -> leftMotor.stopMotor()).withName("shooter.spinAtVelocity");
     }
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
         return runEnd(() -> setVoltage(Volts.of(speed.get() * 12.0)),
-                () -> leftMotor.stopMotor());
+                () -> leftMotor.stopMotor()).withName("shooter.setOverridenSpeed");
     }
 
     @Override
@@ -294,7 +304,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
      * @return the command
      */
     public Command targetHubCommand(Supplier<Distance> distanceSupplier) {
-        return spinAtVelocityCommand(() -> HUB_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()));
+        return spinAtVelocityCommand(() -> HUB_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()))
+                .withName("shooter.targetHub");
     }
 
     /**
@@ -305,7 +316,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
      * @return the command
      */
     public Command targetPassingCommand(Supplier<Distance> distanceSupplier) {
-        return spinAtVelocityCommand(() -> HUB_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()));
+        return spinAtVelocityCommand(() -> PASSING_DISTANCE_TO_SHOT_SPEED.get(distanceSupplier.get()))
+                .withName("shooter.targetPassing");
     }
 
     /**

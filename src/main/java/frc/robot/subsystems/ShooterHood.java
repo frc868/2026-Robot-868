@@ -32,6 +32,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -61,7 +62,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motor */
-        public static final Current CURRENT_LIMIT = Amps.of(40);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The gear ratio between the motor and the hood */
         public static final double GEAR_RATIO = 49.0 / 4.0;
@@ -69,7 +70,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The G gain for the hood adjusting */
-        public static final double kG = RobotBase.isReal() ? 0.43 : 0.15;
+        public static final double kG = RobotBase.isReal() ? 0.3 : 0.175; // 0.43
         /** The S gain for the hood adjusting */
         public static final double kS = RobotBase.isReal() ? 0.0 : 0.05;
         /** The V gain for the hood adjusting */
@@ -78,14 +79,14 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kA = RobotBase.isReal() ? 0.0 : 0.08;
 
         /** The P gain for the hood adjusting */
-        public static final double kP = RobotBase.isReal() ? 45.0 : 0.08;
+        public static final double kP = RobotBase.isReal() ? 180.0 * 5.0 : 0.08;
         /** The I gain for the hood adjusting */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the hood adjusting */
         public static final double kD = RobotBase.isReal() ? 0.002 : 1.0;
 
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(5.0);
+        public static final Angle TOLERANCE = Degrees.of(0.5);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
         /** The acceleration for motion profiling */
@@ -135,15 +136,14 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
                 (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
         static {
             // Tested
-            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
-            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(0.0));
+            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(45.0));
+            PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(1000.0), Degrees.of(45.0));
         }
     }
 
-    // public static TunableDouble shooterHoodTestingAngleDegrees = new
-    // TunableDouble(
-    // "shooterHoodTestingAngleDegrees",
-    // ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
+    /** A tunable used to test angles without redeploying */
+    public static TunableDouble shooterHoodTestingAngleDegrees = new TunableDouble("shooterHoodTestingAngleDegrees",
+            ShooterHood.Constants.POSITION.ZERO.value.in(Degrees));
 
     /** The motor that drives the hood */
     @Log
@@ -192,6 +192,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     /** Whether the hood has reached its goal position */
     public final Trigger isAtGoal;
+    /** Whether the hood is at stow */
+    public final Trigger isStowed;
 
     /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
@@ -242,6 +244,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
         isAtGoal = new Trigger(() -> atGoal());
 
+        isStowed = new Trigger(() -> getPosition().isNear(POSITION.STOW.value, TOLERANCE));
+
         setDefaultCommand(moveToPositionCommand(() -> POSITION.STOW));
     }
 
@@ -255,10 +259,10 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / (2 * Math.PI) * GEAR_RATIO);
     }
 
-    // @Override
-    // public void periodic() {
-    // shooterHoodTestingAngleDegrees.get();
-    // }
+    @Override
+    public void periodic() {
+        shooterHoodTestingAngleDegrees.get();
+    }
 
     @Log
     @Override
@@ -290,14 +294,14 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("shooterHood.moveToArbitraryPosition");
     }
@@ -310,7 +314,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = getPosition();
         }).andThen(moveToCurrentGoalCommand()).withName("shooterHood.holdCurrentPosition");
     }
@@ -347,7 +351,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
      * @return the command
      */
     public Command targetHubCommand(Supplier<Distance> distanceSupplier) {
-        return moveToArbitraryPositionCommand(() -> HUB_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get()));
+        return Commands.run(() -> {
+            goalPosition = HUB_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get());
+        }).alongWith(moveToCurrentGoalCommand()).withName("shooterHood.targetHub");
     }
 
     /**
@@ -358,7 +364,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
      * @return the command
      */
     public Command targetPassingCommand(Supplier<Distance> distanceSupplier) {
-        return moveToArbitraryPositionCommand(() -> HUB_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get()));
+        return Commands.run(() -> {
+            goalPosition = PASSING_DISTANCE_TO_HOOD_ANGLE.get(distanceSupplier.get());
+        }).alongWith(moveToCurrentGoalCommand()).withName("shooterHood.targetPassing");
     }
 
     /**

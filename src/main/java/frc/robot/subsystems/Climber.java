@@ -32,7 +32,9 @@ import frc.robot.subsystems.Climber.Constants.POSITION;
 /** The T1 climber of the robot */
 @LoggedObject
 public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITION> {
+    /** The unchanging variables of this mechanism */
     public static final class Constants {
+        /** The vertical set positions the climber */
         public static enum POSITION {
             ZERO(Inches.of(0.0)),
             STOW(ZERO.value),
@@ -170,33 +172,33 @@ public class Climber extends SubsystemBase implements BaseLinearMechanism<POSITI
             motor.setControl(positionRequest
                     .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value).in(Meters)
                             / DRUM_CIRCUMFERENCE.in(Meters)));
-        });
+        }).withName("climber.moveToCurrentGoal");
     }
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("climber.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("climber.moveToArbitraryPosition");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPosition.plus(delta.get());
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("climber.moveToPositionDelta");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = getPosition();
         }).andThen(moveToCurrentGoalCommand()).withName("climber.holdCurrentPosition");
     }

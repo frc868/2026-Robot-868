@@ -13,8 +13,10 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
 
+/** Bindings for various controller's inputs to robot commands */
 public class Controls {
     /** The controls on the Virpil the driver will mostly use */
     public static void configureControls(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake,
@@ -45,29 +47,23 @@ public class Controls {
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // TURRET
-        new Trigger(DriverStation::isTeleopEnabled).whileTrue(turret.trackTargetOnTheMoveCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose())));
+        turret.setDefaultCommand(
+                Commands.either(
+                        turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose()),
+                        Commands.idle(turret),
+                        new Trigger(DriverStation::isTeleopEnabled)));
 
         // INTAKE
-        RobotModeTriggers.teleop()
-                .onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+        RobotModeTriggers.teleop().onTrue(
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
-        joystick.dialSoftPress().or(joystick.dialHardPress()).whileTrue(
-                intake.reverseRollersCommand().alongWith(Commands.runOnce(() -> intake.runRollersCommand().cancel())));
         joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand())
                 .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 
-        // HOPPER
-        joystick.bottomHatButton().whileTrue(hopper.reverseRollersCommand());
-
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
-                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand()
-                        .alongWith(drivetrain.teleopDriveCommand(
-                                () -> -joystick.getY() * Constants.SHOOTING_DRIVING_MULTIPLIER,
-                                () -> -joystick.getX() * Constants.SHOOTING_DRIVING_MULTIPLIER,
-                                () -> -joystick.getTwist() * Constants.SHOOTING_DRIVING_MULTIPLIER)));
-        joystick.triggerHardPress().whileTrue(superstructure.feedCommand());
+                .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
+        joystick.triggerHardPress().whileTrue(superstructure.feedWhileReadyCommand());
 
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
                 .whileTrue(superstructure.feedReverseCommand());
@@ -76,7 +72,12 @@ public class Controls {
         // .whileTrue(shooter.spinAtVelocityCommand(() ->
         // RPM.of(Shooter.shooterTestingVelocityRPM.get()))
         // .alongWith(shooterHood.moveToArbitraryPositionCommand(
-        // () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get()))));
+        // () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get())))
+        // .alongWith(turret
+        // .trackTargetOnTheMoveCommand(() ->
+        // shotCalculator.getEffectiveAdaptiveShootingPose())));
+
+        joystick.actuateLever().whileTrue(drivetrain.coastMotorsCommand());
     }
 
     /**

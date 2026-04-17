@@ -130,7 +130,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final boolean STEER_ENCODERS_INVERTED = false;
 
         /** The radius of a swerve module's wheel */
-        public static final Distance WHEEL_RADIUS = Meters.of(0.050115896846539346);
+        public static final Distance WHEEL_RADIUS = Meters.of(0.04999447070868403);
 
         /** The coefficient of friction of the drive wheel on the playing field */
         public static final double WHEEL_COF = 1.3;
@@ -141,16 +141,16 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.50702 : 0.12;
             SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.23941 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.73128 : 2.4;
-            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.088874 : 0.3;
+            SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.26907 : 0.0;
+            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.72881 : 2.4;
+            SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.11579 : 0.3;
 
             SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
             SWERVE_CONSTANTS.STEER_kI = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.STEER_kD = RobotBase.isReal() ? 1.0 : 0.4;
-            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.039983 : 0.0;
-            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.098683 : 0.0;
-            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0075621 : 0.0;
+            SWERVE_CONSTANTS.STEER_kS = RobotBase.isReal() ? 0.097692 : 0.0;
+            SWERVE_CONSTANTS.STEER_kV = RobotBase.isReal() ? 0.09883 : 0.0;
+            SWERVE_CONSTANTS.STEER_kA = RobotBase.isReal() ? 0.0024776 : 0.0;
 
             SWERVE_CONSTANTS.DRIVE_GEARING = 675.0 / 112.0; // SDS MK5n R2 gearing
             SWERVE_CONSTANTS.STEER_GEARING = 287.0 / 11.0; // SDS MK5n
@@ -180,7 +180,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final int ODOMETRY_THREAD_PRIORITY = 1;
 
         /** The P gain for translating the robot as a whole */
-        public static final double XY_kP = 8;
+        public static final double XY_kP = 20;
         /** The I gain for translating the robot as a whole */
         public static final double XY_kI = 0;
         /** The D gain for translating the robot as a whole */
@@ -199,7 +199,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
 
         /** The tolerance in the rotational position of the robot as a whole */
-        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(4.0);
+        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(4.0);
+        /** The tolerance in the rotational velocity of the robot as a whole */
+        public static final LinearVelocity DRIVE_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
+        /** The tolerance in the rotational position of the robot as a whole */
+        public static final Angle ROTATION_POSITION_TOLERANCE = Degrees.of(2.5);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
 
@@ -232,14 +236,14 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 SWERVE_MODULE_LOCATIONS[1], SWERVE_MODULE_LOCATIONS[2], SWERVE_MODULE_LOCATIONS[3]);
 
         /** The mass of the robot as a whole (bumpers, battery, everything) */
-        public static final Mass ROBOT_MASS = Pounds.of(148.0);
+        public static final Mass ROBOT_MASS = Pounds.of(139.0);
         /**
          * The moment of inertia of the robot as a whole (bumpers, battery, everything)
          */
         public static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.0);
 
         /** The time from an output being commanded to it being executed */
-        public static final Time PHASE_DELAY = Seconds.of(0.6);
+        public static final Time PHASE_DELAY = Seconds.of(0.03);
 
         /** The SysId routine run by all drive motors */
         public static final SysIdRoutine.Config DRIVE_SYSID_CONFIG = new SysIdRoutine.Config(Volts.of(1).per(Second),
@@ -338,9 +342,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 ROTATION_VELOCITY_TOLERANCE.in(RadiansPerSecond));
         rotationController.enableContinuousInput(0.0, 2.0 * Math.PI);
 
-        driveController.setTolerance(0.05, 0.05);
+        driveController.setTolerance(DRIVE_POSITION_TOLERANCE.in(Meters), DRIVE_VELOCITY_TOLERANCE.in(MetersPerSecond));
 
-        // pigeon upside down
+        // pigeon upside down (numbers from calibration in Tuner X)
         Pigeon2Configuration pigeonConfig = new Pigeon2Configuration();
         pigeonConfig.MountPose.withMountPoseRoll(179.715);
         pigeonConfig.MountPose.withMountPoseYaw(95.074);
@@ -454,7 +458,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command turnWheelsToAngleCommand(Angle angle) {
-        return Commands.runOnce(() -> {
+        return runOnce(() -> {
             swerve.setStates(new SwerveModuleState[] {
                     new SwerveModuleState(0, new Rotation2d(angle)),
                     new SwerveModuleState(0, new Rotation2d(angle)),
@@ -466,7 +470,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command driveToPoseCommand(Supplier<Pose2d> poseSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             Translation2d currentPosition = swerve.getPrecisePose().getTranslation();
             Translation2d targetPosition = poseSupplier.get().getTranslation();
 
@@ -524,13 +528,27 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         })).withName("drivetrain.driveToPose");
     }
 
+    /**
+     * Creates a command that drives the robot chassis to a specific pose. Will
+     * self-cancel upon reaching the desired pose.
+     * 
+     * @param poseSupplier a supplier of the desired pose
+     * @return the command
+     */
+    public Command driveToPoseUntilAtGoalCommand(Supplier<Pose2d> poseSupplier) {
+        return driveToPoseCommand(poseSupplier)
+                .until(() -> Meters.of(poseSupplier.get().minus(swerve.getPrecisePose()).getTranslation().getNorm())
+                        .isNear(Meters.zero(), DRIVE_POSITION_TOLERANCE))
+                .withName("drivetrain.driveToPoseUntilAtGoal");
+    }
+
     @Override
     public Command followPathCommand(PathPlannerPath path) {
-        return new FollowPathCommand(path, swerve::getPose, swerve::getChassisSpeeds, swerve::driveClosedLoop,
+        return new FollowPathCommand(path, swerve::getPrecisePose, swerve::getChassisSpeeds, swerve::driveClosedLoop,
                 new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
                         new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
                 ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
-                .andThen(() -> swerve.stop()).withName("drivetrain.followPathCommand");
+                .andThen(runOnce(() -> swerve.stop())).withName("drivetrain.followPathCommand");
     }
 
     @Override
@@ -539,14 +557,14 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 new PathPlannerPath(PathPlannerPath.waypointsFromPoses(swerve.getPose(), swerve.getPose().plus(delta)),
                         constraints, new IdealStartingState(0.0, swerve.getRotation()),
                         new GoalEndState(0.0, swerve.getRotation().plus(delta.getRotation())))),
-                Set.of(this));
+                Set.of(this)).withName("drivetrain.driveDelta");
     }
 
     @Override
     public Command setDriveModeCommand(DriveMode driveMode) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             this.driveMode = driveMode;
-        });
+        }).withName("drivetrain.setDriveMode");
     }
 
     @Override
@@ -567,11 +585,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command coastMotorsCommand() {
-        return runOnce(() -> {
+        return runEnd(() -> {
             swerve.stop();
-        }).andThen(() -> {
             swerve.setMotorNeutralModes(NeutralModeValue.Coast);
-        }).finallyDo(() -> {
+        }, () -> {
             swerve.setMotorNeutralModes(NeutralModeValue.Brake);
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("drivetrain.coastMotors");
     }
@@ -596,16 +613,32 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         return swerve.getSysIdSteer().dynamic(direction).withName("drivetrain.sysIdSteerDynamic");
     }
 
+    /**
+     * Get the current field-relative accelerations of the robot
+     * 
+     * @return the accelerations
+     */
     public ChassisAccelerations getFieldRelativeAccelerations() {
         return new ChassisAccelerations(swerve.getFieldRelativeSpeeds(), lastFieldRelativeChassisSpeeds, 0.02);
     }
 
+    /**
+     * Creates a command that has the robot stay on a line described by a pose on
+     * the line and the direction it faces
+     * 
+     * @param poseSupplier              a supplier of the pose on the line
+     * @param rotationTransformSupplier a supplier of the way the robot should face
+     *                                  while on the line
+     * @param xJoystickSupplier         a supplier of joystick x-axis input
+     * @param yJoystickSupplier         a supplier of joystick y-axis input
+     * @return
+     */
     public Command lockToLineCommand(Supplier<Pose2d> poseSupplier, Supplier<Rotation2d> rotationTransformSupplier,
             DoubleSupplier xJoystickSupplier, DoubleSupplier yJoystickSupplier) {
         SlewRateLimiter xSpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
         SlewRateLimiter ySpeedLimiter = new SlewRateLimiter(Controls.JOYSTICK_INPUT_RATE_LIMIT);
 
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             Translation2d currentPos = swerve.getPrecisePose().getTranslation();
             Pose2d closestPoseOnLine = Utils.getClosestPoseOnLine(swerve.getPrecisePose(), poseSupplier.get());
             Translation2d closestPos = closestPoseOnLine.getTranslation();
@@ -679,7 +712,12 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         })).withName("drivetrain.lockToLine");
     }
 
-    // yoinked from 6328 mechanical advantage
+    /**
+     * Gets the pose of the drivetrain adjusted for the robot's phase delay.
+     * Idea credit to 6328 Mechanical Advantage
+     * 
+     * @return the adjusted pose
+     */
     @Log
     public Pose2d getPoseAdjustedForPhaseDelay() {
         return swerve.getPose().exp(new Twist2d(
@@ -688,6 +726,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 swerve.getChassisSpeeds().omegaRadiansPerSecond * PHASE_DELAY.in(Seconds)));
     }
 
+    /**
+     * Creates a command that has the robot rotate to the closest 45 degree angle
+     * 
+     * @return the command
+     */
     public Command snapToNearestDiagonalCommand() {
         return controlledRotateCommand(() -> {
             double currentAngleDegrees = MathUtil.inputModulus(swerve.getRawYaw().in(Degrees), 0.0, 360.0);
@@ -699,8 +742,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 return Degrees.of(135.0);
             } else {
                 return Degrees.of(45.0);
-            }
-        });
+            } // TODO doesn't currently go to nearest
+        }).withName("drivetrain.snapToNearestDiagonal");
     }
 
     /**

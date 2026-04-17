@@ -45,8 +45,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static enum POSITION {
             ZERO(Degrees.of(0.0)),
             STOW(Degrees.of(-45.0)),
-            MIN(Degrees.of(-355.0)),
-            MAX(Degrees.of(255.0));
+            MIN(Degrees.of(-280.0)),
+            MAX(Degrees.of(230.0));
 
             public final Angle value;
 
@@ -83,10 +83,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
         /** How aggressively rotation should compensate for drivetrain velocity */
-        public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV;
+        public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV * 2.5;
 
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(1.5);
+        public static final Angle TOLERANCE = Degrees.of(5.0);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.66);
         /** The acceleration for motion profiling */
@@ -254,14 +254,14 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITION> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get().value;
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("turret.moveToPosition");
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Angle> goalPositionSupplier) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = goalPositionSupplier.get();
 
         }).andThen(moveToCurrentGoalCommand()).until(this::atGoal).withName("turret.moveToArbitraryPosition");
@@ -275,7 +275,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             goalPosition = getPosition();
         }).andThen(moveToCurrentGoalCommand()).withName("turret.holdCurrentPosition");
     }
@@ -330,7 +330,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * Creates a command that makes the turret target a given pose on the field.
+     * Creates a command that has the turret target a given pose on the field
      * 
      * @param targetPoseSupplier the pose to target
      * @return the command
@@ -350,7 +350,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * Creates a command that makes the turret target a given pose on the field.
+     * Creates a command that has the turret target a given pose on the field while
+     * the robot is moving
      * 
      * @param targetPoseSupplier the pose to target
      * @return the command
@@ -427,7 +428,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * Get the absolute pose of the turret on the field (drivetrain pose + turret
-     * offset)
+     * offset) adjusted for phase delay
      * 
      * @return the pose of the turret
      */

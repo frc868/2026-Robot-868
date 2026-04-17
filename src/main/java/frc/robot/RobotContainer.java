@@ -19,6 +19,7 @@ import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
@@ -31,12 +32,12 @@ import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
 
+/** The initialization code for the robot */
 public class RobotContainer {
     @Log(groups = "subsystems")
     Drivetrain drivetrain = new Drivetrain();
     @Log(groups = "subsystems")
     Vision vision = new Vision();
-    @SendableLog
     @Log(groups = "subsystems")
     Turret turret = new Turret(drivetrain);
     @Log(groups = "subsystems")
@@ -45,7 +46,6 @@ public class RobotContainer {
     Shooter shooter = new Shooter();
     @Log(groups = "subsystems")
     Hopper hopper = new Hopper();
-    @SendableLog
     @Log(groups = "subsystems")
     Intake intake = new Intake();
     @Log(groups = "subsystems")
@@ -62,6 +62,10 @@ public class RobotContainer {
     @Log
     MatchTimer matchTimer = new MatchTimer();
 
+    @SendableLog
+    CommandScheduler commandScheduler = CommandScheduler.getInstance();
+
+    /** Intialize the robot */
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
         if (RobotBase.isReal()) { // if real
@@ -84,23 +88,33 @@ public class RobotContainer {
         configureAuto();
     }
 
+    /** Configure the driver controls */
     private void configureBindings() {
         Controls.configureControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
                 turret, shotCalculator, VIRPIL_DRIVER_PORT);
-        // Controls.configureManualControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper,
-        //         superstructure, turret, shotCalculator, XBOX_MANUAL_PORT);
+        // Controls.configureManualControls(climber, drivetrain, feeder, intake,
+        // shooter, shooterHood, hopper,
+        // superstructure, turret, shotCalculator, XBOX_MANUAL_PORT);
         Controls.configureTestingControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper,
                 superstructure, turret, shotCalculator, XBOX_TESTING_PORT);
     }
 
+    /** Register all auto routines with the {@link AutoManager} */
     public void configureAuto() {
         try {
-            AutoManager.getInstance().addRoutine(Autos.wheelRadiusCharacterization(drivetrain));
-            AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Left(drivetrain, superstructure, intake));
-            AutoManager.getInstance().addRoutine(Autos.Two_Swipe_Right(drivetrain, superstructure, intake));
-            AutoManager.getInstance().addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure));
-            AutoManager.getInstance().addRoutine(Autos.LeftSide(drivetrain, superstructure, intake));
-            AutoManager.getInstance().addRoutine(Autos.RightSide(drivetrain, superstructure, intake));
+            AutoManager.getInstance()
+                    .addRoutine(Autos.Depot(drivetrain, superstructure, intake))
+                    // .addRoutine(Autos.Two_Swipe_Left_Trench(drivetrain, superstructure, intake, shooterHood))
+                    // .addRoutine(Autos.Two_Swipe_Right_Trench(drivetrain, superstructure, intake, shooterHood))
+                    .addRoutine(Autos.Neutral_Passing_Right(drivetrain, superstructure, intake, shotCalculator,
+                            shooterHood))
+                    .addRoutine(Autos.One_Swipe_Right(drivetrain, superstructure, intake))
+                    .addRoutine(Autos.One_Swipe_Left_Depot(drivetrain, superstructure, intake))
+                    .addRoutine(Autos.One_Swipe_Left(drivetrain, superstructure, intake))
+                    // .addRoutine(Autos.wheelRadiusCharacterization(drivetrain))
+                    // .addRoutine(Autos.Two_Swipe_Left_Bump(drivetrain, superstructure, intake, shooterHood, turret))
+                    // .addRoutine(Autos.Two_Swipe_Right_Bump(drivetrain, superstructure, intake, shooterHood, turret))
+                    .addRoutine(Autos.Shoot_Preloads(superstructure));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }

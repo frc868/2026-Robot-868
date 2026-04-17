@@ -5,13 +5,13 @@ import static edu.wpi.first.units.Units.Degrees;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import com.techhounds.houndutil.houndlib.Utils;
+import com.techhounds.houndutil.houndlib.commands.ContinuousConditionalCommand;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.hal.AllianceStationID;
+import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
@@ -19,7 +19,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.Constants;
 
 /** The multi-subsystem functions of the robot */
 @LoggedObject
@@ -34,14 +33,24 @@ public class Superstructure extends SubsystemBase {
     private final Climber climber;
     private final ShotCalculator shotCalculator;
 
+    /** Whether the robot is currently aimed and ready to shoot */
     @Log
     public final Trigger isReadyToShoot;
+    /** Whether the current alliance hub is active */
     @Log
     public final Trigger isAllianceHubActive;
+    /** Whether all subsystems have been initialized */
     @Log
     public final Trigger isInitialized;
+    /** Whether the robot should pass or hub score */
     @Log
     public final Trigger isPassing;
+
+    // TODO global states file for above and overrides + disable sotm + disable LUTs
+    // in case pose
+    // fails to allow set pose shooting
+
+    // TODO manual buttons to increase hood angle by a couple degrees globally
 
     /** Initialize the superstructure */
     public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
@@ -57,9 +66,10 @@ public class Superstructure extends SubsystemBase {
         this.turret = turret;
         this.shotCalculator = shotCalculator;
 
-        isReadyToShoot = turret.isAtGoal; // TODO change once shooter control is better
+        // debounce rising edge only so we can immediately shoot but avoid flickering
+        isReadyToShoot = turret.isAtGoal.debounce(0.05, DebounceType.kFalling);
         // lifted directly from WPILib 2026 docs
-        isAllianceHubActive = new Trigger(() -> {
+        isAllianceHubActive = new Trigger(() -> { // TODO needs overrides if we want to use it
             Optional<Alliance> alliance = DriverStation.getAlliance();
             // If we have no alliance, we cannot be enabled, therefore no hub.
             if (alliance.isEmpty()) {
@@ -118,21 +128,15 @@ public class Superstructure extends SubsystemBase {
                 return true;
             }
         });
-        isInitialized = new Trigger(() -> drivetrain.swerve.getInitialized() && turret.getInitialized()
+        isInitialized = new Trigger(() -> drivetrain.getInitialized() && turret.getInitialized()
                 && intake.getInitialized() && shooterHood.getInitialized());
-        isPassing = new Trigger(() -> {
-            if (Utils.shouldFlipValueToRed()) {
-                return shotCalculator.getAdaptiveShootingPose().getX() > Constants.FieldConstants.RED_HUB_POSE.getX();
-            } else {
-                return shotCalculator.getAdaptiveShootingPose().getX() < Constants.FieldConstants.BLUE_HUB_POSE.getX();
-            }
-        });
+        isPassing = new Trigger(() -> shotCalculator.isPassing());
     }
 
-    @Override
-    public void periodic() {
-        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
-    }
+    // @Override
+    // public void simulationPeriodic() {
+    // DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+    // }
 
     /**
      * Creates a command that waits to run the hopper until the feeder has spun
@@ -143,17 +147,35 @@ public class Superstructure extends SubsystemBase {
     public Command feedCommand() {
         return Commands.parallel(
                 feeder.runRollersCommand(),
-                Commands.sequence(
-                        Commands.waitSeconds(0.2),
-                        hopper.runRollersCommand()))
+                Commands.waitSeconds(0.1).andThen(hopper.runRollersCommand()))
                 .withName("superstructure.feedCommand");
     }
 
+    /**
+     * Creates a command that feeds into the shooter only while the robot is ready
+     * to shoot, stopping and resuming as necessary
+     * 
+     * @return the command
+     */
+    public Command feedWhileReadyCommand() {
+        return new ContinuousConditionalCommand(
+                feedCommand(),
+                Commands.idle(),
+                isReadyToShoot).withName("superstructure.feedWhileReady");
+    }
+
+    /**
+     * Creates a command that runs the indexing systems in reverse to eject Fuel out
+     * the intake
+     * 
+     * @return the command
+     */
     public Command feedReverseCommand() {
-        return Commands.sequence(
-            feeder.reverseRollersCommand(),
-            intake.reverseRollersCommand(),
-            hopper.reverseRollersCommand()).withName("superstructure.feedReverse");
+        return Commands.parallel(
+                intake.reverseRollersCommand().asProxy(),
+                hopper.reverseRollersCommand().asProxy())
+                .finallyDo(() -> intake.runRollersCommand().schedule())
+                .withName("superstructure.feedReverse");
     }
 
     /**
@@ -164,18 +186,21 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command prepareShootToArbitraryPoseCommand(Supplier<Pose3d> targetPoseSupplier) {
-        Supplier<Distance> xyDistanceToTargetSupplier = () -> shotCalculator
-                .getXYDistanceToTarget(targetPoseSupplier.get());
-
         return Commands.parallel(
-                turret.trackTargetOnTheMoveCommand(targetPoseSupplier),
+                turret.trackTargetOnTheMoveCommand(targetPoseSupplier).asProxy(),
                 Commands.either(
                         Commands.parallel(
-                                shooterHood.targetPassingCommand(xyDistanceToTargetSupplier),
-                                shooter.targetPassingCommand(xyDistanceToTargetSupplier)),
+                                shooterHood.targetPassingCommand(
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy(),
+                                shooter.targetPassingCommand(
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))
+                                        .asProxy()),
                         Commands.parallel(
-                                shooterHood.targetHubCommand(xyDistanceToTargetSupplier),
-                                shooter.targetHubCommand(xyDistanceToTargetSupplier)),
+                                shooterHood.targetHubCommand(
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get())).asProxy(),
+                                shooter.targetHubCommand(
+                                        () -> shotCalculator.getXYDistanceToTarget(targetPoseSupplier.get()))
+                                        .asProxy()),
                         isPassing))
                 .withName("superstructure.prepareShootToArbitraryPose");
     }
@@ -198,8 +223,7 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command prepareHubScoreOnTheMoveCommand() {
-        return prepareShootToArbitraryPoseCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAllianceHubPose()))
+        return prepareShootToArbitraryPoseCommand(() -> shotCalculator.getEffectiveAllianceHubPose())
                 .withName("superstructure.prepareHubScoreOnTheMove");
     }
 
@@ -221,8 +245,7 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command preparePassingOnTheMoveCommand() {
-        return prepareShootToArbitraryPoseCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getNearestAlliancePassingPose()))
+        return prepareShootToArbitraryPoseCommand(() -> shotCalculator.getEffectiveNearestAlliancePassingPose())
                 .withName("superstructure.preparePassingOnTheMove");
     }
 
@@ -246,9 +269,20 @@ public class Superstructure extends SubsystemBase {
      * @return the command
      */
     public Command prepareAdaptiveShootOnTheMoveCommand() {
-        return prepareShootToArbitraryPoseCommand(
-                () -> shotCalculator.getEffectiveTargetPose(shotCalculator.getAdaptiveShootingPose()))
+        return prepareShootToArbitraryPoseCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose())
                 .withName("superstructure.prepareAdaptiveShootOnTheMove");
+    }
+
+    /**
+     * Creates a command that has the robot score in the hub only while ready to
+     * shoot, stopping and resuming as necessary while moving
+     * 
+     * @return the command
+     */
+    public Command hubScoreOnTheMoveWhileReadyCommand() {
+        return Commands.parallel(
+                prepareHubScoreOnTheMoveCommand(),
+                feedWhileReadyCommand()).withName("superstructure.hubScoreOnTheMoveWhileReady");
     }
 
     /**

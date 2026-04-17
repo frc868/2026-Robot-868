@@ -44,14 +44,15 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Vision extends SubsystemBase implements BaseVision {
     public static final class Constants {
         /**
-         * The transformations from the center of the robot to each camera's sensor center
+         * The transformations from the center of the robot to each camera's sensor
+         * center
          */
         public static final Transform3d[] ROBOT_TO_CAMS = new Transform3d[] {
                 // Back left corner back-facing camera
                 new Transform3d(
                         new Translation3d(
                                 Inches.of(-11.25),
-                                Inches.of(12.75),
+                                Inches.of(13.0),
                                 Inches.of(15.25)),
                         new Rotation3d(
                                 Degrees.of(0.0),
@@ -60,13 +61,13 @@ public class Vision extends SubsystemBase implements BaseVision {
                 // Back left corner left-facing camera
                 new Transform3d(
                         new Translation3d(
-                                Inches.of(-.75),
-                                Inches.of(13.0),
+                                Inches.of(1.5),
+                                Inches.of(14.0),
                                 Inches.of(14.5)),
                         new Rotation3d(
                                 Degrees.of(0.0),
                                 Degrees.of(-20.0),
-                                Degrees.of(45.0))),
+                                Degrees.of(90.0))),
                 // Back right corner back-facing camera
                 new Transform3d(
                         new Translation3d(
@@ -76,7 +77,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                         new Rotation3d(
                                 Degrees.of(0.0),
                                 Degrees.of(-20.0),
-                                Degrees.of(145.0))),
+                                Degrees.of(150.0))),
                 // Back right corner right-facing camera
                 new Transform3d(
                         new Translation3d(
@@ -86,7 +87,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                         new Rotation3d(
                                 Degrees.of(0.0),
                                 Degrees.of(-20.0),
-                                Degrees.of(-45.0)))
+                                Degrees.of(-90.0)))
         };
 
         /** The constants for all cameras */
@@ -162,8 +163,8 @@ public class Vision extends SubsystemBase implements BaseVision {
     private final VisionSystemSim sim = new VisionSystemSim("main");
 
     /** A ThriftyCam on the back left of the robot, facing backwards */
-    // private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("backLeftBack", ROBOT_TO_CAMS[0],
-    //         CAMERA_CONSTANTS, 0.2, 0.1, field);
+    private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("backLeftBack", ROBOT_TO_CAMS[0],
+            CAMERA_CONSTANTS, 0.2, 0.1, field);
 
     /** A ThriftyCam on the back left of the robot, facing left */
     private final AprilTagPhotonCamera camBackLeftLeft = new AprilTagPhotonCamera("backLeftLeft", ROBOT_TO_CAMS[1],
@@ -179,7 +180,10 @@ public class Vision extends SubsystemBase implements BaseVision {
 
     /** An array of all the cameras */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
-            /* camBackLeftBack, */ camBackLeftLeft, camBackRightBack, camBackRightRight
+            camBackLeftBack,
+            camBackLeftLeft,
+            camBackRightBack,
+            camBackRightRight
     };
 
     /** The latest poses */
@@ -214,9 +218,6 @@ public class Vision extends SubsystemBase implements BaseVision {
         sim.update(simPoseSupplier.get());
     }
 
-    /**
-     * Updates the measurement consumer with the latest data from all cameras.
-     */
     @Override
     public void updateVisionEstimates() {
         Pose2d prevEstimatedRobotPose = poseEstimator.getEstimatedPosition();
@@ -321,7 +322,7 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getEstimatedRobotPoses() {
         return new Pose3d[] {
-                // camBackLeftBack.getLoggedEstimatedRobotPose(),
+                camBackLeftBack.getLoggedEstimatedRobotPose(),
                 camBackLeftLeft.getLoggedEstimatedRobotPose(),
                 camBackRightBack.getLoggedEstimatedRobotPose(),
                 camBackRightRight.getLoggedEstimatedRobotPose()
@@ -332,7 +333,7 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getEstimatedPreciseRobotPoses() {
         return new Pose3d[] {
-                // camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
+                camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
                 camBackLeftLeft.getLoggedEstimatedTrigRobotPose(),
                 camBackRightBack.getLoggedEstimatedTrigRobotPose(),
                 camBackRightRight.getLoggedEstimatedTrigRobotPose()
@@ -355,7 +356,7 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Override
     public Pose3d[] getDetectedAprilTags() {
         Pose3d[][] detectedTags = {
-                // camBackLeftBack.getLoggedDetectedAprilTags(),
+                camBackLeftBack.getLoggedDetectedAprilTags(),
                 camBackLeftLeft.getLoggedDetectedAprilTags(),
                 camBackRightBack.getLoggedDetectedAprilTags(),
                 camBackRightRight.getLoggedDetectedAprilTags()

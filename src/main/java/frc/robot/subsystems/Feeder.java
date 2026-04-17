@@ -3,8 +3,6 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.*;
 import static frc.robot.subsystems.Feeder.Constants.*;
 
-import java.util.function.DoubleSupplier;
-
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -32,14 +30,14 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motor */
-        public static final Current CURRENT_LIMIT = Amps.of(60);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
-        /** The voltage to run at to move a fuel forward */
-        public static final Voltage FORWARD_VOLTAGE = Volts.of(8.0);
-        /** The voltage to run at to eject a fuel */
+        /** The voltage to run at to move a Fuel forward */
+        public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
+        /** The voltage to run at to eject a Fuel */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-1.0);
     }
 
@@ -48,7 +46,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     private final TalonFX motor;
 
     /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(false).withUseTimesync(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
     /** A signal containing the applied voltage of the turret */
     private final StatusSignal<Voltage> voltageSignal;
@@ -78,30 +76,18 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     public Command runRollersCommand() {
         return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(FORWARD_VOLTAGE)),
-                () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
+                () -> motor.setControl(voltageRequest.withOutput(Volts.zero()))).withName("feeder.runRollers");
     }
 
     @Override
     public Command reverseRollersCommand() {
         return runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(REVERSE_VOLTAGE)),
-                () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
+                () -> motor.setControl(voltageRequest.withOutput(Volts.zero()))).withName("feeder.reverseRollers");
     }
 
     @Override
     public Command stopRollersCommand() {
-        return run(() -> motor.stopMotor());
-    }
-
-    /**
-     * Run the feeder at a speed
-     * 
-     * @param speed the speed [-1, 1]
-     * @return the command
-     */
-    public Command setOverridenSpeedCommand(DoubleSupplier speed) {
-        return startEnd(
-                () -> motor.setControl(voltageRequest.withOutput(speed.getAsDouble() * 12.0)),
-                () -> motor.setControl(voltageRequest.withOutput(Volts.zero())));
+        return run(() -> motor.stopMotor()).withName("feeder.stopRollers");
     }
 }
