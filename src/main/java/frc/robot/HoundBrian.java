@@ -1,5 +1,8 @@
 package frc.robot;
 
+import com.ctre.phoenix6.signals.ControlModeValue;
+import com.techhounds.houndutil.houndlog.FaultLogger;
+import com.techhounds.houndutil.houndlog.FaultLogger.FaultType;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
@@ -13,7 +16,10 @@ import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.ShooterHood;
 import frc.robot.subsystems.Turret;
 
-/** Bindings for HoundBrian, a custom button board we use to zero our subsystems' positions */
+/**
+ * Bindings for HoundBrian, a custom button board we use to zero our subsystems'
+ * positions
+ */
 @LoggedObject
 public class HoundBrian {
     /** The button assigned to zero the drivetrain's gyro */
@@ -49,8 +55,9 @@ public class HoundBrian {
         new Trigger(shooterHoodButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 shooterHood.resetPositionCommand().ignoringDisable(true));
 
-        // new Trigger(climberButton::get).negate().and(DriverStation::isDisabled).onTrue(
-        //         climber.resetPositionCommand().ignoringDisable(true));
+        // new
+        // Trigger(climberButton::get).negate().and(DriverStation::isDisabled).onTrue(
+        // climber.resetPositionCommand().ignoringDisable(true));
 
         new Trigger(coastSwitch::get).negate().and(DriverStation::isDisabled).whileTrue(
                 Commands.parallel(
@@ -58,7 +65,9 @@ public class HoundBrian {
                         intake.coastMotorsCommand(),
                         turret.coastMotorsCommand(),
                         shooterHood.coastMotorsCommand()
-                        // ,climber.coastMotorsCommand()
-                        ).ignoringDisable(true));
+                // ,climber.coastMotorsCommand()
+                ).ignoringDisable(true));
+
+        FaultLogger.register(() -> !coastSwitch.get(), "HoundBrian", "coast switch is ON", FaultType.INFO);
     }
 }

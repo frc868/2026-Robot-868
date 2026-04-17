@@ -76,6 +76,8 @@ public class Controls {
         // .alongWith(turret
         // .trackTargetOnTheMoveCommand(() ->
         // shotCalculator.getEffectiveAdaptiveShootingPose())));
+
+        joystick.actuateLever().whileTrue(drivetrain.coastMotorsCommand());
     }
 
     /**

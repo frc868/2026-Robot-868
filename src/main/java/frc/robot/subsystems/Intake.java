@@ -125,7 +125,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "rio";
 
             /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(40);
+            public static final Current CURRENT_LIMIT = Amps.of(70);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -165,7 +165,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     /** The controller to set a linear voltage */
     private final VoltageOut linearVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a roller voltage */
-    private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(false).withUseTimesync(true);
+    private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
     /** A signal containing the angle of the intake pinions */
     private final StatusSignal<Angle> positionLinearSignal;
