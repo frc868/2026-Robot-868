@@ -12,13 +12,16 @@ import org.json.simple.parser.ParseException;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndauto.AutoManager;
+import com.techhounds.houndutil.houndlog.LogProfiles;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.SendableLog;
+import com.techhounds.houndutil.houndlog.loggers.LogGroup;
 
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
@@ -68,6 +71,7 @@ public class RobotContainer {
     /** Intialize the robot */
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
+        LoggingManager.getInstance().addGroup(new LogGroup("roboRIO", LogProfiles.logRobotController()));
         if (RobotBase.isReal()) { // if real
             SignalLogger.enableAutoLogging(true);
             DataLogManager.logNetworkTables(true);
@@ -103,6 +107,7 @@ public class RobotContainer {
     public void configureAuto() {
         try {
             AutoManager.getInstance()
+                    .addRoutine(Autos.Ruin_suPURDUEper(drivetrain))
                     .addRoutine(Autos.Depot(drivetrain, superstructure, intake))
                     // .addRoutine(Autos.Two_Swipe_Left_Trench(drivetrain, superstructure, intake, shooterHood))
                     // .addRoutine(Autos.Two_Swipe_Right_Trench(drivetrain, superstructure, intake, shooterHood))

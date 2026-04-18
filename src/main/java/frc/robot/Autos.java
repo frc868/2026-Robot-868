@@ -36,6 +36,14 @@ public class Autos {
                 : original;
     }
 
+    public static AutoRoutine Ruin_suPURDUEper(Drivetrain drivetrain) {
+        Supplier<Pose2d> poseSupplier = () -> Utils.shouldFlipValueToRed()
+                ? new Pose2d(13.630249977111816, 2.5923404693603516, new Rotation2d())
+                : new Pose2d(3.04718017578125, 5.632780075073242, new Rotation2d());
+
+        return new AutoRoutine("Ruin suPURDUEper", drivetrain.driveToPoseCommand(poseSupplier));
+    }
+
     public static AutoRoutine Two_Swipe_Left_Trench(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShooterHood shooterHood) throws IOException, ParseException {
         PathPlannerPath intaking1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 0);
@@ -146,10 +154,10 @@ public class Autos {
                         drivetrain.followPathCommand(intaking1),
                         Commands.waitSeconds(1.0).andThen(Commands.parallel(
                                 intake.moveToPositionCommand(
-                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
                                 superstructure.prepareShootToArbitraryPoseCommand(
                                         () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
-                                superstructure.feedWhileReadyCommand())),
+                                superstructure.feedWhileReadyCommand()))),
                 // drive under trench
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get())),

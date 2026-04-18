@@ -54,7 +54,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
                 MAX(EXTENDED.value),
-                SHUFFLE(Inches.of(6.0));
+                SHUFFLE(Inches.of(5.0));
 
                 public final Distance value;
 
