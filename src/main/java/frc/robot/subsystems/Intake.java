@@ -125,7 +125,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "rio";
 
             /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(70);
+            public static final Current CURRENT_LIMIT = Amps.of(40);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;

@@ -308,8 +308,8 @@ public class Autos {
 
         Pose2d startingPose = toIntake.getStartingHolonomicPose().get();
 
-        Pose2d afterDepot = new Pose2d(Meters.of(0.5194953680038452), Meters.of(6.680494785308838),
-                new Rotation2d(Degrees.of(100)));
+        Pose2d afterDepot = new Pose2d(Meters.of(0.4594953680038452), Meters.of(6.680494785308838),
+                new Rotation2d(Degrees.of(90)));
 
         Command command = Commands.sequence(
                 // go intake and come over bump
@@ -505,8 +505,8 @@ public class Autos {
 
         Pose2d startingPose = toDepot.getStartingHolonomicPose().get();
 
-        Pose2d afterDepot = new Pose2d(Meters.of(0.5194953680038452), Meters.of(6.680494785308838),
-                new Rotation2d(Degrees.of(100)));
+        Pose2d afterDepot = new Pose2d(Meters.of(0.4594953680038452), Meters.of(6.680494785308838),
+                new Rotation2d(Degrees.of(90)));
 
         Command command = Commands.parallel(
                 Commands.sequence(
