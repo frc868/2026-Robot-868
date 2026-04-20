@@ -1,6 +1,5 @@
 package frc.robot;
 
-import com.ctre.phoenix6.signals.ControlModeValue;
 import com.techhounds.houndutil.houndlog.FaultLogger;
 import com.techhounds.houndutil.houndlog.FaultLogger.FaultType;
 import com.techhounds.houndutil.houndlog.annotations.Log;

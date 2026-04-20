@@ -64,9 +64,11 @@ public class Controls {
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress().whileTrue(superstructure.feedWhileReadyCommand());
-
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
                 .whileTrue(superstructure.feedReverseCommand());
+
+        joystick.dialHardPress().or(joystick.dialSoftPress()).whileTrue(
+                superstructure.feedCommand().alongWith(superstructure.prepareAdaptiveShootOnTheMoveCommand()));
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         // .whileTrue(shooter.spinAtVelocityCommand(() ->
@@ -76,8 +78,6 @@ public class Controls {
         // .alongWith(turret
         // .trackTargetOnTheMoveCommand(() ->
         // shotCalculator.getEffectiveAdaptiveShootingPose())));
-
-        joystick.actuateLever().whileTrue(drivetrain.coastMotorsCommand());
     }
 
     /**
@@ -120,8 +120,10 @@ public class Controls {
 
         controller.y().whileTrue(superstructure.moveAllToZeroCommand());
 
-        controller.leftBumper().onTrue(turret.trimAngleCommand(() -> Degrees.of(-0.5)));
-        controller.rightBumper().onTrue(turret.trimAngleCommand(() -> Degrees.of(0.5)));
+        // controller.leftBumper().onTrue(turret.trimAngleCommand(() ->
+        // Degrees.of(-0.5)));
+        // controller.rightBumper().onTrue(turret.trimAngleCommand(() ->
+        // Degrees.of(0.5)));
 
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

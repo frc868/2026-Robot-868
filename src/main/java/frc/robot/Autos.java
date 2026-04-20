@@ -36,6 +36,14 @@ public class Autos {
                 : original;
     }
 
+    public static AutoRoutine Ruin_suPURDUEper(Drivetrain drivetrain) {
+        Supplier<Pose2d> poseSupplier = () -> Utils.shouldFlipValueToRed()
+                ? new Pose2d(13.630249977111816, 2.5923404693603516, new Rotation2d())
+                : new Pose2d(3.04718017578125, 5.632780075073242, new Rotation2d());
+
+        return new AutoRoutine("Ruin suPURDUEper", drivetrain.driveToPoseCommand(poseSupplier));
+    }
+
     public static AutoRoutine Two_Swipe_Left_Trench(Drivetrain drivetrain, Superstructure superstructure, Intake intake,
             ShooterHood shooterHood) throws IOException, ParseException {
         PathPlannerPath intaking1 = PathPlannerPath.fromChoreoTrajectory("Neutral_TwoSwipe_Trench", 0);
@@ -146,10 +154,10 @@ public class Autos {
                         drivetrain.followPathCommand(intaking1),
                         Commands.waitSeconds(1.0).andThen(Commands.parallel(
                                 intake.moveToPositionCommand(
-                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
+                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
                                 superstructure.prepareShootToArbitraryPoseCommand(
                                         () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
-                                superstructure.feedWhileReadyCommand())),
+                                superstructure.feedWhileReadyCommand()))),
                 // drive under trench
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get())),
@@ -283,8 +291,8 @@ public class Autos {
                 drivetrain.followPathCommand(overBump),
                 // shoot
                 Commands.parallel(
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(intake.shuffleCommand().asProxy())
-                                .withTimeout(10),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(Commands.waitSeconds(3.0).andThen(intake.shuffleCommand().asProxy()))
+                                .withTimeout(12.75),
                         drivetrain.driveToPoseUntilAtGoalCommand(
                                 () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))),
                 drivetrain.followPathCommand(toNeutral));
@@ -300,8 +308,8 @@ public class Autos {
 
         Pose2d startingPose = toIntake.getStartingHolonomicPose().get();
 
-        Pose2d afterDepot = new Pose2d(Meters.of(0.5194953680038452), Meters.of(6.680494785308838),
-                new Rotation2d(Degrees.of(100)));
+        Pose2d afterDepot = new Pose2d(Meters.of(0.4594953680038452), Meters.of(6.680494785308838),
+                new Rotation2d(Degrees.of(90)));
 
         Command command = Commands.sequence(
                 // go intake and come over bump
@@ -346,8 +354,8 @@ public class Autos {
                 drivetrain.followPathCommand(overBump),
                 // shoot
                 Commands.parallel(
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(intake.shuffleCommand().asProxy())
-                                .withTimeout(10),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(Commands.waitSeconds(3.0).andThen(intake.shuffleCommand().asProxy()))
+                                .withTimeout(12.75),
                         drivetrain.driveToPoseUntilAtGoalCommand(
                                 () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))),
                 drivetrain.followPathCommand(toNeutral));
@@ -497,8 +505,8 @@ public class Autos {
 
         Pose2d startingPose = toDepot.getStartingHolonomicPose().get();
 
-        Pose2d afterDepot = new Pose2d(Meters.of(0.5194953680038452), Meters.of(6.680494785308838),
-                new Rotation2d(Degrees.of(100)));
+        Pose2d afterDepot = new Pose2d(Meters.of(0.4594953680038452), Meters.of(6.680494785308838),
+                new Rotation2d(Degrees.of(90)));
 
         Command command = Commands.parallel(
                 Commands.sequence(
@@ -508,8 +516,7 @@ public class Autos {
                                         .asProxy()),
                         drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot)),
                         Commands.waitSeconds(5.0)
-                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.SHUFFLE)
-                                        .asProxy())),
+                                .andThen(Commands.none())),
                 Commands.waitSeconds(3.0).andThen(superstructure.hubScoreOnTheMoveWhileReadyCommand()));
 
         return new AutoRoutine("Depot", command, List.of(toDepot), startingPose);

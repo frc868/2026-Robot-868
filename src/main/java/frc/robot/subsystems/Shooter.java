@@ -62,11 +62,11 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final double kA = RobotBase.isReal() ? 0.01 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = RobotBase.isReal() ? 1.25 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 2.5 : 0.18; // 1.25
         /** The I gain for the flywheel spinning */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
-        public static final double kD = RobotBase.isReal() ? 0.01 : 0.0025;
+        public static final double kD = RobotBase.isReal() ? 0.07 : 0.0025;
 
         /** The acceptable velocity from the goal velocity */
         public static final AngularVelocity TOLERANCE = RPM.of(500.0);
