@@ -589,7 +589,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command coastMotorsCommand() {
-        return runEnd(() -> {
+        return startEnd(() -> {
             swerve.stop();
             swerve.setMotorNeutralModes(NeutralModeValue.Coast);
         }, () -> {

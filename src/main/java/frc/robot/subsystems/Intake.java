@@ -132,6 +132,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
             /** The voltage used to index a Fuel into the robot */
             public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
+            /** The voltage used to index a Fuel into the robot */
+            public static final Voltage FORWARD_SLOW_VOLTAGE = Volts.of(4.0);
             /** The voltage used to eject a Fuel from the robot */
             public static final Voltage REVERSE_VOLTAGE = Volts.of(-8.0);
         }
@@ -197,10 +199,12 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     /** Whether the intake is at stow */
     @Log
-    public final Trigger isStowed;
+    public final Trigger isMovingToStow;
     /** Whether the intake has reached its set goal */
     @Log
     public final Trigger isAtGoal;
+    @Log
+    public final Trigger isExtended;
 
     /** Whether the subsystem has been zeroed. Always true in sim */
     private boolean initialized = RobotBase.isSimulation();
@@ -279,14 +283,17 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         SignalManager.register(ROLLER.CAN_BUS, voltageRollerSignal);
 
-        isStowed = new Trigger(
+        isMovingToStow = new Trigger(
                 () -> goalPosition.isNear(LINEAR.POSITION.STOW.value, LINEAR.TOLERANCE));
 
         isAtGoal = new Trigger(() -> atGoal());
 
-        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
-                .whileTrue(runRollersCommand());
+        isExtended = new Trigger(() -> getPosition().isNear(LINEAR.POSITION.EXTENDED.value, LINEAR.TOLERANCE));
+
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()));
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
+
+        isExtended.whileTrue(runRollersCommand()).whileFalse(runRollersSlowCommand());
     }
 
     /** Update simulation specific stuff */
@@ -390,14 +397,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command coastMotorsCommand() {
-        return runEnd(() -> {
+        return startEnd(() -> {
             leftLinearMotor.stopMotor();
             rightLinearMotor.stopMotor();
             leftLinearMotor.setNeutralMode(NeutralModeValue.Coast);
             rightLinearMotor.setNeutralMode(NeutralModeValue.Coast);
         }, () -> {
-            leftLinearMotor.setNeutralMode(NeutralModeValue.Coast);
-            rightLinearMotor.setNeutralMode(NeutralModeValue.Coast);
+            leftLinearMotor.setNeutralMode(NeutralModeValue.Brake);
+            rightLinearMotor.setNeutralMode(NeutralModeValue.Brake);
 
             goalPosition = getPosition();
         }).withInterruptBehavior(InterruptionBehavior.kCancelIncoming).withName("intake.coastMotors");
@@ -413,7 +420,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         return Commands.either(
                 moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).withTimeout(0.5),
                 moveToPositionCommand(() -> LINEAR.POSITION.STOW).withTimeout(0.5),
-                isStowed).withName("intake.toggleExtension");
+                isMovingToStow).withName("intake.toggleExtension");
     }
 
     /**
@@ -487,6 +494,12 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         return Commands.runEnd(
                 () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
                 () -> leftRollerMotor.stopMotor()).withName("intake.runRollers");
+    }
+
+    public Command runRollersSlowCommand() {
+        return Commands.runEnd(
+                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_SLOW_VOLTAGE)),
+                () -> leftRollerMotor.stopMotor()).withName("intake.runRollersSlow");
     }
 
     @Override

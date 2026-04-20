@@ -19,7 +19,7 @@ import frc.robot.subsystems.*;
 /** Bindings for various controller's inputs to robot commands */
 public class Controls {
     /** The controls on the Virpil the driver will mostly use */
-    public static void configureControls(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake,
+    public static void configureControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
         CommandVirpilAlphaPrime joystick = new CommandVirpilAlphaPrime(port);
@@ -84,7 +84,7 @@ public class Controls {
      * The controls the driver can use on an Xbox controller should automated
      * features stop working
      */
-    public static void configureManualControls(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake,
+    public static void configureManualControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
         CommandXboxController controller = new CommandXboxController(port);
@@ -103,7 +103,7 @@ public class Controls {
     }
 
     /** Controls on an Xbox controller used only for testing */
-    public static void configureTestingControls(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake,
+    public static void configureTestingControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
         CommandXboxController controller = new CommandXboxController(port);

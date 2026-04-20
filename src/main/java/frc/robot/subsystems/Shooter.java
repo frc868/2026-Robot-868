@@ -283,7 +283,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     @Override
     public Command coastMotorsCommand() {
-        return runEnd(() -> {
+        return startEnd(() -> {
             leftMotor.stopMotor();
             leftMotor.setNeutralMode(NeutralModeValue.Coast);
             rightMotor.stopMotor();

@@ -21,9 +21,7 @@ import com.techhounds.houndutil.houndlog.loggers.LogGroup;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Hopper;
@@ -54,14 +52,12 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
     @Log(groups = "subsystems")
-    Climber climber = null;
-    @Log(groups = "subsystems")
     ShotCalculator shotCalculator = new ShotCalculator(drivetrain, shooter, turret);
     @Log(groups = "subsystems")
-    Superstructure superstructure = new Superstructure(climber, drivetrain, feeder, intake, shooter, shooterHood,
+    Superstructure superstructure = new Superstructure(drivetrain, feeder, intake, shooter, shooterHood,
             hopper, turret, shotCalculator);
     @Log
-    HoundBrian houndbrian = new HoundBrian(climber, drivetrain, intake, turret, shooterHood);
+    HoundBrian houndbrian = new HoundBrian(drivetrain, intake, turret, shooterHood);
     @Log
     MatchTimer matchTimer = new MatchTimer();
 
@@ -94,12 +90,12 @@ public class RobotContainer {
 
     /** Configure the driver controls */
     private void configureBindings() {
-        Controls.configureControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
+        Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
                 turret, shotCalculator, VIRPIL_DRIVER_PORT);
         // Controls.configureManualControls(climber, drivetrain, feeder, intake,
         // shooter, shooterHood, hopper,
         // superstructure, turret, shotCalculator, XBOX_MANUAL_PORT);
-        Controls.configureTestingControls(climber, drivetrain, feeder, intake, shooter, shooterHood, hopper,
+        Controls.configureTestingControls(drivetrain, feeder, intake, shooter, shooterHood, hopper,
                 superstructure, turret, shotCalculator, XBOX_TESTING_PORT);
     }
 

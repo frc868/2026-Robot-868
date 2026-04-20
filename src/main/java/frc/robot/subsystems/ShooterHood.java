@@ -333,7 +333,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command coastMotorsCommand() {
-        return runEnd(() -> {
+        return startEnd(() -> {
             motor.stopMotor();
             motor.setNeutralMode(NeutralModeValue.Coast);
         }, () -> {
