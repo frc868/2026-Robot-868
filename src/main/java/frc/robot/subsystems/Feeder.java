@@ -36,7 +36,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
         /** The voltage to run at to move a Fuel forward */
-        public static final Voltage FORWARD_VOLTAGE = Volts.of(12.0);
+        public static final Voltage FORWARD_VOLTAGE = Volts.of(10.0);
         /** The voltage to run at to eject a Fuel */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-1.0);
     }

@@ -55,6 +55,10 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 /**
  * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve
@@ -130,7 +134,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final boolean STEER_ENCODERS_INVERTED = false;
 
         /** The radius of a swerve module's wheel */
-        public static final Distance WHEEL_RADIUS = Meters.of(0.04999447070868403);
+        public static final Distance WHEEL_RADIUS = Meters.of(0.049418825935407446);
 
         /** The coefficient of friction of the drive wheel on the playing field */
         public static final double WHEEL_COF = 1.3;

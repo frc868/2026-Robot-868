@@ -291,8 +291,8 @@ public class Autos {
                 drivetrain.followPathCommand(overBump),
                 // shoot
                 Commands.parallel(
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(intake.shuffleCommand().asProxy())
-                                .withTimeout(10),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(Commands.waitSeconds(3.0).andThen(intake.shuffleCommand().asProxy()))
+                                .withTimeout(12.75),
                         drivetrain.driveToPoseUntilAtGoalCommand(
                                 () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))),
                 drivetrain.followPathCommand(toNeutral));
@@ -354,8 +354,8 @@ public class Autos {
                 drivetrain.followPathCommand(overBump),
                 // shoot
                 Commands.parallel(
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(intake.shuffleCommand().asProxy())
-                                .withTimeout(10),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(Commands.waitSeconds(3.0).andThen(intake.shuffleCommand().asProxy()))
+                                .withTimeout(12.75),
                         drivetrain.driveToPoseUntilAtGoalCommand(
                                 () -> rotateBluePoseIfNecessary(toNeutral.getStartingHolonomicPose().get()))),
                 drivetrain.followPathCommand(toNeutral));
@@ -516,8 +516,7 @@ public class Autos {
                                         .asProxy()),
                         drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot)),
                         Commands.waitSeconds(5.0)
-                                .andThen(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.SHUFFLE)
-                                        .asProxy())),
+                                .andThen(Commands.none())),
                 Commands.waitSeconds(3.0).andThen(superstructure.hubScoreOnTheMoveWhileReadyCommand()));
 
         return new AutoRoutine("Depot", command, List.of(toDepot), startingPose);
