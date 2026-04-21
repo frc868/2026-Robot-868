@@ -127,7 +127,7 @@ public class Superstructure extends SubsystemBase {
             }
         });
         isInitialized = new Trigger(() -> drivetrain.getInitialized() && turret.getInitialized()
-                && intake.getInitialized() && shooterHood.getInitialized());
+                /*&& intake.getInitialized()*/ && shooterHood.getInitialized());
         isPassing = new Trigger(() -> shotCalculator.isPassing());
     }
 
@@ -170,9 +170,9 @@ public class Superstructure extends SubsystemBase {
      */
     public Command feedReverseCommand() {
         return Commands.parallel(
-                intake.reverseRollersCommand().asProxy(),
+                // intake.reverseRollersCommand().asProxy(),
                 hopper.reverseRollersCommand().asProxy())
-                .finallyDo(() -> intake.runRollersCommand().schedule())
+                // .finallyDo(() -> intake.runRollersCommand().schedule())
                 .withName("superstructure.feedReverse");
     }
 
@@ -290,7 +290,7 @@ public class Superstructure extends SubsystemBase {
      */
     public Command moveAllToZeroCommand() {
         return Commands.parallel(
-                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.ZERO),
+                // intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.ZERO),
                 shooterHood.moveToPositionCommand(() -> ShooterHood.Constants.POSITION.ZERO),
                 turret.moveToPositionCommand(() -> Turret.Constants.POSITION.ZERO),
                 drivetrain.controlledRotateCommand(() -> Degrees.zero())).withName("superstructure.moveAllToZero");
