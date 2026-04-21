@@ -103,19 +103,21 @@ public class RobotContainer {
     public void configureAuto() {
         try {
             AutoManager.getInstance()
-                    .addRoutine(Autos.Ruin_suPURDUEper(drivetrain))
                     .addRoutine(Autos.Depot(drivetrain, superstructure, intake))
-                    // .addRoutine(Autos.Two_Swipe_Left_Trench(drivetrain, superstructure, intake, shooterHood))
-                    // .addRoutine(Autos.Two_Swipe_Right_Trench(drivetrain, superstructure, intake, shooterHood))
+                    .addRoutine(Autos.Two_Swipe_Left_Trench(drivetrain, superstructure, intake, shooterHood))
+                    .addRoutine(Autos.Two_Swipe_Right_Trench(drivetrain, superstructure, intake, shooterHood))
                     .addRoutine(Autos.Neutral_Passing_Right(drivetrain, superstructure, intake, shotCalculator,
                             shooterHood))
                     .addRoutine(Autos.One_Swipe_Right(drivetrain, superstructure, intake))
                     .addRoutine(Autos.One_Swipe_Left_Depot(drivetrain, superstructure, intake))
                     .addRoutine(Autos.One_Swipe_Left(drivetrain, superstructure, intake))
-                    .addRoutine(Autos.wheelRadiusCharacterization(drivetrain))
-                    // .addRoutine(Autos.Two_Swipe_Left_Bump(drivetrain, superstructure, intake, shooterHood, turret))
-                    // .addRoutine(Autos.Two_Swipe_Right_Bump(drivetrain, superstructure, intake, shooterHood, turret))
-                    .addRoutine(Autos.Shoot_Preloads(superstructure));
+                    // .addRoutine(Autos.wheelRadiusCharacterization(drivetrain))
+                    .addRoutine(Autos.Two_Swipe_Left_Bump(drivetrain, superstructure, intake, shooterHood, turret))
+                    .addRoutine(Autos.Two_Swipe_Right_Bump(drivetrain, superstructure, intake, shooterHood, turret))
+                    .addRoutine(Autos.Shoot_Preloads(superstructure))
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }
