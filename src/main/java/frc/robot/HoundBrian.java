@@ -59,6 +59,6 @@ public class HoundBrian {
         // shooterHood.coastMotorsCommand()
         // ).ignoringDisable(true));
 
-        FaultLogger.register(() -> !coastSwitch.get(), "HoundBrian", "coast switch is ON", FaultType.INFO);
+        // FaultLogger.register(() -> !coastSwitch.get(), "HoundBrian", "coast switch is ON", FaultType.INFO);
     }
 }

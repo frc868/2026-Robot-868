@@ -110,17 +110,17 @@ public class Vision extends SubsystemBase implements BaseVision {
          * The standard deviations (x, y, theta) for vision measurements with only one
          * AprilTag
          */
-        public static final Matrix<N3, N1> MULTI_TAG_STD_DEVS = VecBuilder.fill(0.2, 0.2, Double.MAX_VALUE);
+        public static final Matrix<N3, N1> MULTI_TAG_STD_DEVS = VecBuilder.fill(0.15, 0.15, Double.MAX_VALUE);
         /**
          * The standard deviations (x, y, theta) for vision measurements with multiple
          * AprilTags during teleop
          */
-        public static final Matrix<N3, N1> MULTI_TAG_TELEOP_STD_DEVS = VecBuilder.fill(0.2, 0.2, Double.MAX_VALUE);
+        public static final Matrix<N3, N1> MULTI_TAG_TELEOP_STD_DEVS = VecBuilder.fill(0.15, 0.15, Double.MAX_VALUE);
         /**
          * The standard deviations (x, y, theta) for trig vision measurements with only
          * one AprilTag
          */
-        public static final Matrix<N3, N1> SINGLE_TAG_PRECISE_STD_DEVS = VecBuilder.fill(0.2, 0.2, Double.MAX_VALUE);
+        public static final Matrix<N3, N1> SINGLE_TAG_PRECISE_STD_DEVS = VecBuilder.fill(0.15, 0.15, Double.MAX_VALUE);
 
         /** The layout of the AprilTags on the field */
         public static final AprilTagFieldLayout field = AprilTagFieldLayout

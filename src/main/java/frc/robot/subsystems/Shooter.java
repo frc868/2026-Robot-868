@@ -47,7 +47,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motors */
-        public static final Current CURRENT_LIMIT = Amps.of(60);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The gear ratio between the motor and the flywheel */
         public static final double GEAR_RATIO = 17.0 / 12.0;

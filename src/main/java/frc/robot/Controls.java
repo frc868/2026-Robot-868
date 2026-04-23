@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.*;
 
 /** Bindings for various controller's inputs to robot commands */
@@ -45,6 +46,8 @@ public class Controls {
                 () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
 
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
+
+        joystick.actuateLever().whileTrue(drivetrain.driveToPoseCommand(() -> FieldConstants.LEFT_RED_PASSING_POSE.toPose2d()));
 
         // TURRET
         turret.setDefaultCommand(
@@ -108,15 +111,15 @@ public class Controls {
             ShotCalculator shotCalculator, int port) {
         CommandXboxController controller = new CommandXboxController(port);
 
-        // controller.b().onTrue(intake.resetPositionCommand().ignoringDisable(true)
-        //         .alongWith(turret.resetPositionCommand().ignoringDisable(true))
-        //         .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
-        //         .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)));
+        controller.b().onTrue(/*intake.resetPositionCommand().ignoringDisable(true)
+                .alongWith(*/turret.resetPositionCommand().ignoringDisable(true)/*)*/
+                .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
+                .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)));
 
-        controller.back()
-                .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
-                        // .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
-                        .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
+        // controller.back()
+        //         .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
+        //                 // .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
+        //                 .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
 
         controller.y().whileTrue(superstructure.moveAllToZeroCommand());
 
