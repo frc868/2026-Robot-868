@@ -146,7 +146,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.26907 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.72881 : 2.4;
+            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.62881 : 2.4;
             SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.11579 : 0.3;
 
             SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
@@ -165,7 +165,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
             SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(15.75);
-            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(15.0);
+            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(8.5);
             SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200 * Math.PI);
             SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI);
 
@@ -203,7 +203,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
 
         /** The tolerance in the rotational position of the robot as a whole */
-        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(4.0);
+        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(RobotBase.isReal() ? 8.0 : 10.0);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final LinearVelocity DRIVE_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
         /** The tolerance in the rotational position of the robot as a whole */
@@ -212,7 +212,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
 
         /** The P gain to use when translating along a trajectory */
-        public static final double PATH_FOLLOWING_TRANSLATION_kP = RobotBase.isReal() ? 8.5 : 3.0;
+        public static final double PATH_FOLLOWING_TRANSLATION_kP = RobotBase.isReal() ? 4.5 : 3.0;
         /** The P gain to use when rotating along a trajectory */
         public static final double PATH_FOLLOWING_ROTATION_kP = RobotBase.isReal() ? 8.0 : 2.5;
 
@@ -542,9 +542,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     public Command driveToPoseUntilAtGoalCommand(Supplier<Pose2d> poseSupplier) {
         return driveToPoseCommand(poseSupplier)
                 .until(() -> Meters.of(poseSupplier.get().minus(swerve.getPrecisePose()).getTranslation().getNorm())
-                        .isNear(Meters.zero(), DRIVE_POSITION_TOLERANCE)
-                        && swerve.getRotation().getMeasure().isNear(poseSupplier.get().getRotation().getMeasure(),
-                                ROTATION_POSITION_TOLERANCE))
+                        .isNear(Meters.zero(), DRIVE_POSITION_TOLERANCE))
                 .withName("drivetrain.driveToPoseUntilAtGoal");
     }
 

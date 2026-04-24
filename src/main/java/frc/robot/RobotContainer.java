@@ -48,7 +48,7 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Hopper hopper = new Hopper();
     @Log(groups = "subsystems")
-    Intake intake = null;
+    Intake intake = new Intake();
     @Log(groups = "subsystems")
     Feeder feeder = new Feeder();
     @Log(groups = "subsystems")
@@ -103,6 +103,7 @@ public class RobotContainer {
     public void configureAuto() {
         try {
             AutoManager.getInstance()
+                    .addRoutine(Autos.Test(drivetrain))
                     // .addRoutine(Autos.Depot(drivetrain, superstructure, intake))
                     // .addRoutine(Autos.Two_Swipe_Left_Trench(drivetrain, superstructure, intake, shooterHood))
                     // .addRoutine(Autos.Two_Swipe_Right_Trench(drivetrain, superstructure, intake, shooterHood))
@@ -112,7 +113,7 @@ public class RobotContainer {
                     // .addRoutine(Autos.One_Swipe_Left_Depot(drivetrain, superstructure, intake))
                     // .addRoutine(Autos.One_Swipe_Left(drivetrain, superstructure, intake))
                     // // .addRoutine(Autos.wheelRadiusCharacterization(drivetrain))
-                    // .addRoutine(Autos.Two_Swipe_Left_Bump(drivetrain, superstructure, intake, shooterHood, turret))
+                    .addRoutine(Autos.Two_Swipe_Left_Bump(drivetrain, superstructure, intake, shooterHood, turret))
                     // .addRoutine(Autos.Two_Swipe_Right_Bump(drivetrain, superstructure, intake, shooterHood, turret))
                     // .addRoutine(Autos.Shoot_Preloads(superstructure))
                     .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake))

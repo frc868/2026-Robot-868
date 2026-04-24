@@ -293,7 +293,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()));
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
 
-        isExtended.whileTrue(runRollersCommand()).whileFalse(runRollersSlowCommand());
+        // isExtended.whileTrue(runRollersCommand()).whileFalse(runRollersSlowCommand());
     }
 
     /** Update simulation specific stuff */
@@ -342,14 +342,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        return run(() -> {
+        return /*run(() -> {
             leftLinearMotor.setControl(positionRequest.withPosition(
                     Utils.applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
                             / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
             rightLinearMotor.setControl(positionRequest.withPosition(
                     Utils.applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
                             / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
-        }).withName("intake.moveToCurrentGoal");
+        })*/idle().withName("intake.moveToCurrentGoal");
     }
 
     @Override

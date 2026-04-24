@@ -57,17 +57,17 @@ public class Controls {
                         new Trigger(DriverStation::isTeleopEnabled)));
 
         // INTAKE
-        // RobotModeTriggers.teleop().onTrue(
-        //         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
-        // joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
-        // joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand())
-        //         .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+        RobotModeTriggers.teleop().onTrue(
+                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+        joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
+        joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand())
+                .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
 
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress().whileTrue(superstructure.feedWhileReadyCommand());
-        joystick.pinkieButton()/*.onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))*/
+        joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
                 .whileTrue(superstructure.feedReverseCommand());
 
         joystick.dialHardPress().or(joystick.dialSoftPress()).whileTrue(
@@ -111,8 +111,8 @@ public class Controls {
             ShotCalculator shotCalculator, int port) {
         CommandXboxController controller = new CommandXboxController(port);
 
-        controller.b().onTrue(/*intake.resetPositionCommand().ignoringDisable(true)
-                .alongWith(*/turret.resetPositionCommand().ignoringDisable(true)/*)*/
+        controller.b().onTrue(intake.resetPositionCommand().ignoringDisable(true)
+                .alongWith(turret.resetPositionCommand().ignoringDisable(true))
                 .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
                 .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)));
 
