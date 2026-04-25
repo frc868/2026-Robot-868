@@ -114,7 +114,7 @@ public class RobotContainer {
                     // .addRoutine(Autos.One_Swipe_Left(drivetrain, superstructure, intake))
                     // // .addRoutine(Autos.wheelRadiusCharacterization(drivetrain))
                     .addRoutine(Autos.Two_Swipe_Left_Bump(drivetrain, superstructure, intake, shooterHood, turret))
-                    // .addRoutine(Autos.Two_Swipe_Right_Bump(drivetrain, superstructure, intake, shooterHood, turret))
+                    .addRoutine(Autos.Two_Swipe_Right_Bump(drivetrain, superstructure, intake, shooterHood, turret))
                     // .addRoutine(Autos.Shoot_Preloads(superstructure))
                     .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake))
                     .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood))
