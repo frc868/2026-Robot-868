@@ -360,18 +360,16 @@ public class Autos {
                 // go intake and come over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntake),
-                        Commands.waitSeconds(1.0).andThen(intake.moveToPositionCommand(
+                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
                                 () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(overBump.getStartingHolonomicPose().get())),
                 drivetrain.followPathCommand(overBump),
                 // shoot
-                Commands.parallel(
-                        Commands.sequence(
-                                drivetrain.driveToPoseUntilAtGoalCommand(
-                                        () -> rotateBluePoseIfNecessary(shooting.getStartingHolonomicPose().get())),
-                                drivetrain.followPathCommand(shooting)),
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand()));
+                drivetrain.driveToPoseUntilAtGoalCommand(
+                        () -> rotateBluePoseIfNecessary(shooting.getStartingHolonomicPose().get())),
+                drivetrain.followPathCommand(shooting),
+                superstructure.hubScoreOnTheMoveWhileReadyCommand());
 
         return new AutoRoutine("One Swipe Left OOTW", command, List.of(toIntake, overBump, shooting), startingPose);
     }
@@ -381,7 +379,6 @@ public class Autos {
         PathPlannerPath toIntake = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe_OOTW", 0).mirrorPath();
         PathPlannerPath overBump = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe_OOTW", 1).mirrorPath();
         PathPlannerPath shooting = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe_OOTW", 2).mirrorPath();
-        
 
         Pose2d startingPose = toIntake.getStartingHolonomicPose().get();
 
@@ -396,11 +393,10 @@ public class Autos {
                         () -> rotateBluePoseIfNecessary(overBump.getStartingHolonomicPose().get())),
                 drivetrain.followPathCommand(overBump),
                 // shoot
-                        Commands.sequence(
-                                drivetrain.driveToPoseUntilAtGoalCommand(
-                                        () -> rotateBluePoseIfNecessary(shooting.getStartingHolonomicPose().get())),
-                                drivetrain.followPathCommand(shooting),
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand()));
+                drivetrain.driveToPoseUntilAtGoalCommand(
+                        () -> rotateBluePoseIfNecessary(shooting.getStartingHolonomicPose().get())),
+                drivetrain.followPathCommand(shooting),
+                superstructure.hubScoreOnTheMoveWhileReadyCommand());
 
         return new AutoRoutine("One Swipe Right OOTW", command, List.of(toIntake, overBump, shooting), startingPose);
     }
