@@ -30,7 +30,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motor */
-        public static final Current CURRENT_LIMIT = Amps.of(80);
+        public static final Current CURRENT_LIMIT = Amps.of(100);
 
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -46,7 +46,7 @@ public class Feeder extends SubsystemBase implements BaseIntake {
     private final TalonFX motor;
 
     /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(false).withUseTimesync(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
 
     /** A signal containing the applied voltage of the turret */
     private final StatusSignal<Voltage> voltageSignal;

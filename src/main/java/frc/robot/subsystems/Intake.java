@@ -39,6 +39,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Intake.Constants.LINEAR;
+import frc.robot.subsystems.Intake.Constants.ROLLER;
 
 /** The linearly extending intake of the robot */
 @LoggedObject
@@ -49,7 +51,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         public static final class LINEAR {
             /** The HORIZONTAL set positions the intake */
             public static enum POSITION {
-                EXTENDED(Inches.of(11.88)),
+                EXTENDED(Inches.of(11.98)),
                 ZERO(Inches.of(0.0)),
                 STOW(Inches.of(3.2)),
                 MIN(ZERO.value),
@@ -71,7 +73,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(80);
+            public static final Current CURRENT_LIMIT = Amps.of(40);
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -83,36 +85,36 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The S gain for the intake extension */
             public static final double kS = RobotBase.isReal() ? 0.20 : 0.22;
             /** The V gain for the intake extension */
-            public static final double kV = RobotBase.isReal() ? 0.15 : 1.25;
+            public static final double kV = RobotBase.isReal() ? 0.167 : 1.25;
             /** The G gain for the intake extension */
-            public static final double kG = RobotBase.isReal() ? 0.03 : 0.05;
+            public static final double kG = RobotBase.isReal() ? 0.031 : 0.05;
             /** The A gain for the intake extension */
-            public static final double kA = RobotBase.isReal() ? 0.02 : 0.1;
+            public static final double kA = RobotBase.isReal() ? 0.022 : 0.1;
 
             /** The P gain for the intake extension */
-            public static final double kP = RobotBase.isReal() ? 8.0 : 22.0; // 8.0
+            public static final double kP = RobotBase.isReal() ? 8.0 : 22.0;
             /** The I gain for the intake extension */
-            public static final double kI = RobotBase.isReal() ? 0.0 : 0.0; // 0.0
+            public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
             /** The D gain for the intake extension */
-            public static final double kD = RobotBase.isReal() ? 0.2 : 0.6; // 0.2
+            public static final double kD = RobotBase.isReal() ? 0.2 : 0.6;
 
             /** The acceptable linear distance from the goal position */
             public static final Distance TOLERANCE = Inches.of(1.0);
             /** The linear cruise velocity for motion profiling */
-            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(5.0); // was 2.5
+            public static final LinearVelocity MAX_VELOCITY = FeetPerSecond.of(5.0);
             /** The linear acceleration for motion profiling */
             public static final LinearAcceleration MAX_ACCELERATION = FeetPerSecondPerSecond.of(5.0);
 
             /** The diameter of the pinion gear where the teeth mesh ('pitch diameter') */
-            public static final Distance PINION_PITCH_DIAMETER = Inches.of(.9);
+            public static final Distance PINION_PITCH_DIAMETER = Inches.of(1.0);
             /** The circumference of the pinion gear where the teeth mesh */
             public static final Distance PINION_PITCH_CIRCUMFERENCE = PINION_PITCH_DIAMETER.times(Math.PI);
             /** The angle of the rack relative to horizontal */
-            public static final Angle RACK_ANGLE = Degrees.of(11.47);
+            public static final Angle RACK_ANGLE = Degrees.of(11.90886837);
             /** The combined mass of the moving parts */
             public static final Mass MASS = Pounds.of(10.599);
             /** A representation of the linear motors' gearbox */
-            public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44(2);
+            public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX44Foc(2);
         }
 
         /** The variables for the rollers for Fuel intaking */
@@ -125,7 +127,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "rio";
 
             /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(40);
+            public static final Current CURRENT_LIMIT = Amps.of(70);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -290,7 +292,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         isExtended = new Trigger(() -> getPosition().isNear(LINEAR.POSITION.EXTENDED.value, LINEAR.TOLERANCE));
 
-        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()));
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition())).whileTrue(runRollersCommand());
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
 
         // isExtended.whileTrue(runRollersCommand()).whileFalse(runRollersSlowCommand());
@@ -342,14 +344,14 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        return /*run(() -> {
+        return run(() -> {
             leftLinearMotor.setControl(positionRequest.withPosition(
                     Utils.applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
                             / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
             rightLinearMotor.setControl(positionRequest.withPosition(
                     Utils.applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
                             / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
-        })*/idle().withName("intake.moveToCurrentGoal");
+        }).withName("intake.moveToCurrentGoal");
     }
 
     @Override

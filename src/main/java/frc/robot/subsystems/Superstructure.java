@@ -170,9 +170,9 @@ public class Superstructure extends SubsystemBase {
      */
     public Command feedReverseCommand() {
         return Commands.parallel(
-                // intake.reverseRollersCommand().asProxy(),
+                intake.reverseRollersCommand().asProxy(),
                 hopper.reverseRollersCommand().asProxy())
-                // .finallyDo(() -> intake.runRollersCommand().schedule())
+                .finallyDo(() -> intake.runRollersCommand().schedule())
                 .withName("superstructure.feedReverse");
     }
 
