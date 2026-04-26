@@ -60,8 +60,7 @@ public class Controls {
         RobotModeTriggers.teleop().onTrue(
                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
-        joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand())
-                .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+        joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand());
 
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())

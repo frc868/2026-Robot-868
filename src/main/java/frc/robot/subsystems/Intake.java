@@ -39,8 +39,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Intake.Constants.LINEAR;
-import frc.robot.subsystems.Intake.Constants.ROLLER;
 
 /** The linearly extending intake of the robot */
 @LoggedObject
@@ -435,6 +433,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 moveToPositionCommand(() -> LINEAR.POSITION.SHUFFLE).withTimeout(2.0).asProxy(),
                 Commands.waitSeconds(0.2),
                 moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).withTimeout(2.0).asProxy())
+                .finallyDo(() -> moveToPositionCommand(() -> LINEAR.POSITION.EXTENDED).schedule())
                 .withName("intake.shuffle");
     }
 

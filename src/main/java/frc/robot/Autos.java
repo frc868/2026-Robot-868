@@ -139,19 +139,18 @@ public class Autos {
                 // drive out, extend intake, begin intaking Fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
-                        Commands.waitSeconds(0.5).andThen(Commands.parallel(
-                                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
-                                turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy()))),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
+                        turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy()),
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(overBump1.getStartingHolonomicPose().get())),
                 // slowly move back to trench while scoring
                 drivetrain.followPathCommand(overBump1),
                 Commands.deadline(
-                        Commands.sequence(
-                                drivetrain.followPathCommand(scoring1),
-                                drivetrain.driveToPoseUntilAtGoalCommand(
-                                        () -> rotateBluePoseIfNecessary(intaking2.getStartingHolonomicPose().get()))),
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                        drivetrain.followPathCommand(scoring1),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand(),
+                        intake.shuffleCommand()),
+                drivetrain.driveToPoseUntilAtGoalCommand(
+                        () -> rotateBluePoseIfNecessary(intaking2.getStartingHolonomicPose().get())),
                 // intake before coming back over bump
                 Commands.waitUntil(shooterHood.isStowed),
                 drivetrain.followPathCommand(intaking2),
@@ -159,7 +158,7 @@ public class Autos {
                         () -> rotateBluePoseIfNecessary(overBump2.getStartingHolonomicPose().get())),
                 drivetrain.followPathCommand(overBump2),
                 // score in place
-                superstructure.hubScoreOnTheMoveWhileReadyCommand());
+                superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(intake.shuffleCommand()));
 
         return new AutoRoutine("Two Swipe Left Bump", command,
                 List.of(intaking1, overBump1, scoring1, intaking2, overBump2), startingPose);
@@ -191,19 +190,18 @@ public class Autos {
                 // drive out, extend intake, begin intaking Fuel, and come back over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
-                        Commands.waitSeconds(0.5).andThen(Commands.parallel(
-                                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
-                                turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy()))),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
+                        turret.moveToPositionCommand(() -> Turret.Constants.POSITION.MIN).asProxy()),
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(overBump1.getStartingHolonomicPose().get())),
                 // slowly move back to trench while scoring
                 drivetrain.followPathCommand(overBump1),
                 Commands.deadline(
-                        Commands.sequence(
-                                drivetrain.followPathCommand(scoring1),
-                                drivetrain.driveToPoseUntilAtGoalCommand(
-                                        () -> rotateBluePoseIfNecessary(intaking2.getStartingHolonomicPose().get()))),
-                        superstructure.hubScoreOnTheMoveWhileReadyCommand()),
+                        drivetrain.followPathCommand(scoring1),
+                        superstructure.hubScoreOnTheMoveWhileReadyCommand(),
+                        intake.shuffleCommand()),
+                drivetrain.driveToPoseUntilAtGoalCommand(
+                        () -> rotateBluePoseIfNecessary(intaking2.getStartingHolonomicPose().get())),
                 // intake before coming back over bump
                 Commands.waitUntil(shooterHood.isStowed),
                 drivetrain.followPathCommand(intaking2),
@@ -211,7 +209,7 @@ public class Autos {
                         () -> rotateBluePoseIfNecessary(overBump2.getStartingHolonomicPose().get())),
                 drivetrain.followPathCommand(overBump2),
                 // score in place
-                superstructure.hubScoreOnTheMoveWhileReadyCommand());
+                superstructure.hubScoreOnTheMoveWhileReadyCommand().alongWith(intake.shuffleCommand()));
 
         return new AutoRoutine("Two Swipe Right Bump", command,
                 List.of(intaking1, overBump1, scoring1, intaking2, overBump2), startingPose);
@@ -327,8 +325,8 @@ public class Autos {
                 // go intake and come over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntake),
-                        Commands.waitSeconds(1.0).andThen(intake.moveToPositionCommand(
-                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                        intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(overBump.getStartingHolonomicPose().get())),
                 drivetrain.followPathCommand(overBump),
@@ -360,8 +358,8 @@ public class Autos {
                 // go intake and come over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntake),
-                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
-                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                        intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(overBump.getStartingHolonomicPose().get())),
                 drivetrain.followPathCommand(overBump),
@@ -387,8 +385,8 @@ public class Autos {
                 // go intake and come over bump
                 Commands.deadline(
                         drivetrain.followPathCommand(toIntake),
-                        Commands.waitSeconds(0.5).andThen(intake.moveToPositionCommand(
-                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy())),
+                        intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy()),
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(overBump.getStartingHolonomicPose().get())),
                 drivetrain.followPathCommand(overBump),
@@ -469,12 +467,11 @@ public class Autos {
                 // begin intaking and passing Fuel
                 Commands.deadline(
                         drivetrain.followPathCommand(intaking1),
-                        Commands.waitSeconds(1.0).andThen(Commands.parallel(
-                                intake.moveToPositionCommand(
-                                        () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
-                                superstructure.prepareShootToArbitraryPoseCommand(
-                                        () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
-                                superstructure.feedWhileReadyCommand()))),
+                        intake.moveToPositionCommand(
+                                () -> Intake.Constants.LINEAR.POSITION.EXTENDED).asProxy(),
+                        superstructure.prepareShootToArbitraryPoseCommand(
+                                () -> shotCalculator.getEffectiveTargetPose(passingPoseSupplier.get(), true)),
+                        superstructure.feedWhileReadyCommand()),
                 // drive under trench
                 drivetrain.driveToPoseUntilAtGoalCommand(
                         () -> rotateBluePoseIfNecessary(underTrench.getStartingHolonomicPose().get())),
@@ -560,16 +557,5 @@ public class Autos {
                         Commands.waitUntil(superstructure.isReadyToShoot),
                         superstructure.feedCommand()));
         return new AutoRoutine("Shoot Preloads", command);
-    }
-
-    public static AutoRoutine Test(Drivetrain drivetrain) throws IOException, ParseException {
-        PathPlannerPath shooting = PathPlannerPath.fromChoreoTrajectory("Neutral_OneSwipe_OOTW", 2);
-        Pose2d startingPose = shooting.getStartingHolonomicPose().get();
-
-        return new AutoRoutine("Test", Commands.sequence(
-                drivetrain.driveToPoseUntilAtGoalCommand(
-                        () -> rotateBluePoseIfNecessary(shooting.getStartingHolonomicPose().get())).withTimeout(2.0),
-                Commands.waitSeconds(0.2),
-                drivetrain.followPathCommand(shooting)), List.of(shooting), startingPose);
     }
 }

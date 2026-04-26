@@ -52,7 +52,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                 new Transform3d(
                         new Translation3d(
                                 Inches.of(-11.25),
-                                Inches.of(13.0),
+                                Inches.of(12.75),
                                 Inches.of(15.25)),
                         new Rotation3d(
                                 Degrees.of(0.0),
