@@ -55,6 +55,10 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
+import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 /**
  * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve
@@ -130,7 +134,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final boolean STEER_ENCODERS_INVERTED = false;
 
         /** The radius of a swerve module's wheel */
-        public static final Distance WHEEL_RADIUS = Meters.of(0.04999447070868403);
+        public static final Distance WHEEL_RADIUS = Meters.of(0.049418825935407446);
 
         /** The coefficient of friction of the drive wheel on the playing field */
         public static final double WHEEL_COF = 1.3;
@@ -138,11 +142,11 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         /** Constants for all the swerve modules */
         public static final SwerveConstants SWERVE_CONSTANTS = new SwerveConstants();
         static {
-            SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 0.50702 : 0.12;
+            SWERVE_CONSTANTS.DRIVE_kP = RobotBase.isReal() ? 1.70702 : 0.12;
             SWERVE_CONSTANTS.DRIVE_kI = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.DRIVE_kD = RobotBase.isReal() ? 0.0 : 0.0;
             SWERVE_CONSTANTS.DRIVE_kS = RobotBase.isReal() ? 0.26907 : 0.0;
-            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.72881 : 2.4;
+            SWERVE_CONSTANTS.DRIVE_kV = RobotBase.isReal() ? 0.62881 : 2.4;
             SWERVE_CONSTANTS.DRIVE_kA = RobotBase.isReal() ? 0.11579 : 0.3;
 
             SWERVE_CONSTANTS.STEER_kP = RobotBase.isReal() ? 100.0 : 1000.0;
@@ -160,10 +164,10 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.DRIVE_ENCODER_ROTATIONS_TO_METERS = SWERVE_CONSTANTS.WHEEL_CIRCUMFERENCE.in(Meters)
                     / SWERVE_CONSTANTS.DRIVE_GEARING;
 
-            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(16.8); // TODO test
-            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(1.0); // TODO test
-            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200 * Math.PI); // TODO test
-            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI); // TODO test
+            SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY = FeetPerSecond.of(15.75);
+            SWERVE_CONSTANTS.MAX_DRIVING_ACCELERATION = FeetPerSecondPerSecond.of(8.5);
+            SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200 * Math.PI);
+            SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI);
 
             SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
             SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
@@ -180,18 +184,18 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final int ODOMETRY_THREAD_PRIORITY = 1;
 
         /** The P gain for translating the robot as a whole */
-        public static final double XY_kP = 20;
+        public static final double XY_kP = 8.0;
         /** The I gain for translating the robot as a whole */
-        public static final double XY_kI = 0;
+        public static final double XY_kI = 0.0;
         /** The D gain for translating the robot as a whole */
         public static final double XY_kD = 0.05;
 
         /** The P gain for rotating the robot as a whole */
-        public static final double THETA_kP = 8;
+        public static final double THETA_kP = 8.0;
         /** The I gain for rotating the robot as a whole */
-        public static final double THETA_kI = 0;
+        public static final double THETA_kI = 0.0;
         /** The D gain for rotating the robot as a whole */
-        public static final double THETA_kD = 0.5;
+        public static final double THETA_kD = 0.1;
 
         /** The maximum velocity of the robot robot as a whole */
         public static final AngularVelocity THETA_MAX_VELOCITY = RadiansPerSecond.of(10.0);
@@ -199,7 +203,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
 
         /** The tolerance in the rotational position of the robot as a whole */
-        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(4.0);
+        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(RobotBase.isReal() ? 4.0 : 10.0);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final LinearVelocity DRIVE_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
         /** The tolerance in the rotational position of the robot as a whole */
@@ -208,9 +212,9 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularVelocity ROTATION_VELOCITY_TOLERANCE = DegreesPerSecond.of(0.5);
 
         /** The P gain to use when translating along a trajectory */
-        public static final double PATH_FOLLOWING_TRANSLATION_kP = RobotBase.isReal() ? 8.5 : 3.0;
+        public static final double PATH_FOLLOWING_TRANSLATION_kP = RobotBase.isReal() ? 3.0 : 3.0;
         /** The P gain to use when rotating along a trajectory */
-        public static final double PATH_FOLLOWING_ROTATION_kP = RobotBase.isReal() ? 8.0 : 2.5;
+        public static final double PATH_FOLLOWING_ROTATION_kP = RobotBase.isReal() ? 3.0 : 2.5;
 
         /** Used for driving to a specific pose */
         public static final double XY_FF_MIN_RANGE = 0.1;
@@ -585,7 +589,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
     @Override
     public Command coastMotorsCommand() {
-        return runEnd(() -> {
+        return startEnd(() -> {
             swerve.stop();
             swerve.setMotorNeutralModes(NeutralModeValue.Coast);
         }, () -> {

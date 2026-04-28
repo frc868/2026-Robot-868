@@ -83,10 +83,10 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
         /** How aggressively rotation should compensate for drivetrain velocity */
-        public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV * 2.5;
+        public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV * 1.5;
 
         /** The acceptable distance from the goal position */
-        public static final Angle TOLERANCE = Degrees.of(5.0);
+        public static final Angle TOLERANCE = Degrees.of(7.5);
         /** The cruise velocity for motion profiling */
         public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.66);
         /** The acceleration for motion profiling */
@@ -295,7 +295,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command coastMotorsCommand() {
-        return runEnd(() -> {
+        return startEnd(() -> {
             motor.stopMotor();
             motor.setNeutralMode(NeutralModeValue.Coast);
         }, () -> {

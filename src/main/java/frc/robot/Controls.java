@@ -14,12 +14,13 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.subsystems.*;
 
 /** Bindings for various controller's inputs to robot commands */
 public class Controls {
     /** The controls on the Virpil the driver will mostly use */
-    public static void configureControls(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake,
+    public static void configureControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
         CommandVirpilAlphaPrime joystick = new CommandVirpilAlphaPrime(port);
@@ -36,8 +37,8 @@ public class Controls {
         joystick.stickButton().onTrue(drivetrain.resetGyroCommand());
 
         // drive to alliance HP
-        joystick.centerTopHatRight().whileTrue(drivetrain.driveToPoseCommand(
-                () -> Utils.shouldFlipValueToRed() ? INTAKE_FROM_RED_HP : INTAKE_FROM_BLUE_HP));
+        // joystick.centerTopHatRight().whileTrue(drivetrain.driveToPoseCommand(
+        //         () -> Utils.shouldFlipValueToRed() ? INTAKE_FROM_RED_HP : INTAKE_FROM_BLUE_HP));
         // lock to alliance DS line
         joystick.centerTopHatLeft().whileTrue(drivetrain.lockToLineCommand(
                 () -> Utils.shouldFlipValueToRed() ? RED_DRIVER_STATION_LINE
@@ -45,6 +46,8 @@ public class Controls {
                 () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
 
         joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
+
+        joystick.actuateLever().whileTrue(drivetrain.driveToPoseCommand(() -> FieldConstants.LEFT_RED_PASSING_POSE.toPose2d()));
 
         // TURRET
         turret.setDefaultCommand(
@@ -57,16 +60,17 @@ public class Controls {
         RobotModeTriggers.teleop().onTrue(
                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
-        joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand())
-                .onFalse(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
+        joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand());
 
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
         joystick.triggerHardPress().whileTrue(superstructure.feedWhileReadyCommand());
-
         joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
                 .whileTrue(superstructure.feedReverseCommand());
+
+        joystick.dialHardPress().or(joystick.dialSoftPress()).whileTrue(
+                superstructure.feedCommand().alongWith(superstructure.prepareAdaptiveShootOnTheMoveCommand()));
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
         // .whileTrue(shooter.spinAtVelocityCommand(() ->
@@ -76,15 +80,13 @@ public class Controls {
         // .alongWith(turret
         // .trackTargetOnTheMoveCommand(() ->
         // shotCalculator.getEffectiveAdaptiveShootingPose())));
-
-        joystick.actuateLever().whileTrue(drivetrain.coastMotorsCommand());
     }
 
     /**
      * The controls the driver can use on an Xbox controller should automated
      * features stop working
      */
-    public static void configureManualControls(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake,
+    public static void configureManualControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
         CommandXboxController controller = new CommandXboxController(port);
@@ -103,7 +105,7 @@ public class Controls {
     }
 
     /** Controls on an Xbox controller used only for testing */
-    public static void configureTestingControls(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake,
+    public static void configureTestingControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
         CommandXboxController controller = new CommandXboxController(port);
@@ -113,15 +115,17 @@ public class Controls {
                 .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
                 .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)));
 
-        controller.back()
-                .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
-                        .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
-                        .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
+        // controller.back()
+        //         .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
+        //                 // .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
+        //                 .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
 
         controller.y().whileTrue(superstructure.moveAllToZeroCommand());
 
-        controller.leftBumper().onTrue(turret.trimAngleCommand(() -> Degrees.of(-0.5)));
-        controller.rightBumper().onTrue(turret.trimAngleCommand(() -> Degrees.of(0.5)));
+        // controller.leftBumper().onTrue(turret.trimAngleCommand(() ->
+        // Degrees.of(-0.5)));
+        // controller.rightBumper().onTrue(turret.trimAngleCommand(() ->
+        // Degrees.of(0.5)));
 
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

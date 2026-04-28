@@ -88,9 +88,9 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
         /** The acceptable distance from the goal position */
         public static final Angle TOLERANCE = Degrees.of(0.5);
         /** The cruise velocity for motion profiling */
-        public static final AngularVelocity MAX_VELOCITY = RadiansPerSecond.of(6);
-        /** The acceleration for motion profiling */
-        public static final AngularAcceleration MAX_ACCELERATION = RadiansPerSecondPerSecond.of(12);
+        public static final AngularVelocity MAX_VELOCITY = DegreesPerSecond.of(360);
+        /** The acceleration for motion profiling */ 
+        public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(1080);
 
         /** The distance of the end of the hood from the pivot */
         public static final Distance ARM_LENGTH = Meters.of(.2);
@@ -333,7 +333,7 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command coastMotorsCommand() {
-        return runEnd(() -> {
+        return startEnd(() -> {
             motor.stopMotor();
             motor.setNeutralMode(NeutralModeValue.Coast);
         }, () -> {

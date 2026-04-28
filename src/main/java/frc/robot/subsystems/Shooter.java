@@ -47,7 +47,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motors */
-        public static final Current CURRENT_LIMIT = Amps.of(60);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The gear ratio between the motor and the flywheel */
         public static final double GEAR_RATIO = 17.0 / 12.0;
@@ -62,7 +62,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final double kA = RobotBase.isReal() ? 0.01 : 0.004;
 
         /** The P gain for the flywheel spinning */
-        public static final double kP = RobotBase.isReal() ? 1.25 : 0.18;
+        public static final double kP = RobotBase.isReal() ? 0.75 : 0.18;
         /** The I gain for the flywheel spinning */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
         /** The D gain for the flywheel spinning */
@@ -283,7 +283,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     @Override
     public Command coastMotorsCommand() {
-        return runEnd(() -> {
+        return startEnd(() -> {
             leftMotor.stopMotor();
             leftMotor.setNeutralMode(NeutralModeValue.Coast);
             rightMotor.stopMotor();

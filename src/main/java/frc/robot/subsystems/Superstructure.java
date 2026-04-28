@@ -30,7 +30,6 @@ public class Superstructure extends SubsystemBase {
     private final ShooterHood shooterHood;
     private final Hopper hopper;
     private final Turret turret;
-    private final Climber climber;
     private final ShotCalculator shotCalculator;
 
     /** Whether the robot is currently aimed and ready to shoot */
@@ -53,10 +52,9 @@ public class Superstructure extends SubsystemBase {
     // TODO manual buttons to increase hood angle by a couple degrees globally
 
     /** Initialize the superstructure */
-    public Superstructure(Climber climber, Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
+    public Superstructure(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
             ShooterHood shooterHood, Hopper hopper, Turret turret, ShotCalculator shotCalculator) {
 
-        this.climber = climber;
         this.drivetrain = drivetrain;
         this.feeder = feeder;
         this.intake = intake;
