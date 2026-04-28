@@ -124,7 +124,7 @@ public class Vision extends SubsystemBase implements BaseVision {
 
         /** The layout of the AprilTags on the field */
         public static final AprilTagFieldLayout field = AprilTagFieldLayout
-                .loadField(AprilTagFields.k2026RebuiltAndymark);
+                .loadField(AprilTagFields.k2026RebuiltWelded);
     }
 
     /**

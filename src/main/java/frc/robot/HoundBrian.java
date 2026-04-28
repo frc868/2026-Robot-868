@@ -41,8 +41,8 @@ public class HoundBrian {
         new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 drivetrain.resetGyroCommand().ignoringDisable(true));
 
-        // new Trigger(intakeButton::get).negate().and(DriverStation::isDisabled).onTrue(
-        //         intake.resetPositionCommand().ignoringDisable(true));
+        new Trigger(intakeButton::get).negate().and(DriverStation::isDisabled).onTrue(
+                intake.resetPositionCommand().ignoringDisable(true));
 
         new Trigger(turretButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 turret.resetPositionCommand().ignoringDisable(true));
