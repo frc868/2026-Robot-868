@@ -290,7 +290,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         isExtended = new Trigger(() -> getPosition().isNear(LINEAR.POSITION.EXTENDED.value, LINEAR.TOLERANCE));
 
-        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition())).whileTrue(runRollersCommand());
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
+                .whileTrue(runRollersCommand());
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
 
         // isExtended.whileTrue(runRollersCommand()).whileFalse(runRollersSlowCommand());
@@ -500,7 +501,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     public Command runRollersSlowCommand() {
         return Commands.runEnd(
                 () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_SLOW_VOLTAGE)),
-                () -> leftRollerMotor.stopMotor()).withName("intake.runRollersSlow");
+                () -> leftRollerMotor.stopMotor())
+                .beforeStarting(() -> runRollersCommand().cancel())
+                .finallyDo(() -> runRollersCommand().schedule())
+                .withName("intake.runRollersSlow");
     }
 
     @Override

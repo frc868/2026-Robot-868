@@ -17,6 +17,7 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /** The rolling hopper floor of the robot */
@@ -39,6 +40,8 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         public static final Voltage INTAKING_VOLTAGE = Volts.of(0.0);
         /** The voltage the hopper will run at when feeding the shooter */
         public static final Voltage FEEDING_VOLTAGE = Volts.of(12.0);
+        /** The voltage the hopper will run at when agitating the fuel */
+        public static final Voltage AGITATE_VOLTAGE = Volts.of(8.0);
         /** The voltage the hopper will run at when reversing */
         public static final Voltage REVERSE_VOLTAGE = Volts.of(-9.0);
     }
@@ -73,7 +76,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
 
         SignalManager.register(CAN_BUS, voltageSignal);
 
-        setDefaultCommand(runRollersSlowCommand());
+        // setDefaultCommand(runRollersSlowCommand());
     }
 
     @Override
@@ -105,5 +108,14 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     @Override
     public Command stopRollersCommand() {
         return run(() -> motor.stopMotor()).withName("hopper.stopRollers");
+    }
+
+    public Command runRollersWithAgitationCommand() {
+        return Commands.sequence(
+            runRollersCommand().asProxy(),
+            Commands.waitSeconds(0.2),
+            runEnd(
+                () -> motor.setControl(voltageRequest.withOutput(AGITATE_VOLTAGE)),
+                () -> motor.stopMotor()).asProxy()).withName("hopper.runRollersWithAgitation");
     }
 }
