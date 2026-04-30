@@ -203,7 +203,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
 
         /** The tolerance in the rotational position of the robot as a whole */
-        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(RobotBase.isReal() ? 4.0 : 10.0);
+        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(RobotBase.isReal() ? 8.0 : 10.0);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final LinearVelocity DRIVE_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
         /** The tolerance in the rotational position of the robot as a whole */
