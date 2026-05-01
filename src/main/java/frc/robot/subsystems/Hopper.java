@@ -31,7 +31,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         public static final String CAN_BUS = "canivore";
 
         /** The current limit of the motors */
-        public static final Current CURRENT_LIMIT = Amps.of(60);
+        public static final Current CURRENT_LIMIT = Amps.of(80);
 
         /** The direction the motor should spin with positive voltage */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -51,7 +51,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     private final TalonFX motor;
 
     /** The controller to set a voltage */
-    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(false).withUseTimesync(true);
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
 
     /** A signal containing the applied voltage of the motor */
     private final StatusSignal<Voltage> voltageSignal;
@@ -64,11 +64,14 @@ public class Hopper extends SubsystemBase implements BaseIntake {
         if (RobotBase.isReal()) {
             motorConfig.CurrentLimits
                     .withStatorCurrentLimit(CURRENT_LIMIT)
-                    .withStatorCurrentLimitEnable(true);
+                    .withStatorCurrentLimitEnable(true)
+                    .withSupplyCurrentLimit(Amps.of(40.0))
+                    .withSupplyCurrentLimitEnable(true);
         }
         motorConfig.MotorOutput
                 .withInverted(INVERSION)
                 .withNeutralMode(NeutralModeValue.Coast);
+
 
         motor.getConfigurator().apply(motorConfig);
 
@@ -113,7 +116,7 @@ public class Hopper extends SubsystemBase implements BaseIntake {
     public Command runRollersWithAgitationCommand() {
         return Commands.sequence(
             runRollersCommand().asProxy(),
-            Commands.waitSeconds(0.2),
+            Commands.waitSeconds(1.0),
             runEnd(
                 () -> motor.setControl(voltageRequest.withOutput(AGITATE_VOLTAGE)),
                 () -> motor.stopMotor()).asProxy()).withName("hopper.runRollersWithAgitation");

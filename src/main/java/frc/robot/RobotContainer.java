@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Seconds;
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.Constants.Controls.*;
 
 import java.io.IOException;
@@ -18,11 +20,11 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 import com.techhounds.houndutil.houndlog.loggers.BooleanLogItem;
 import com.techhounds.houndutil.houndlog.loggers.LogGroup;
-import com.techhounds.houndutil.houndlog.loggers.LogItem;
 
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Feeder;
@@ -67,6 +69,7 @@ public class RobotContainer {
     CommandScheduler commandScheduler = CommandScheduler.getInstance();
 
     /** Intialize the robot */
+
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
         LoggingManager.getInstance().addGroup(new LogGroup("roboRIO", LogProfiles.logRobotController()));
@@ -89,6 +92,8 @@ public class RobotContainer {
 
         configureBindings();
         configureAuto();
+
+        RobotController.setBrownoutVoltage(Volts.of(6.0));
     }
 
     /** Configure the driver controls */
@@ -118,9 +123,30 @@ public class RobotContainer {
                     .addRoutine(Autos.Two_Swipe_Left_Bump(drivetrain, superstructure, intake, shooterHood, turret))
                     .addRoutine(Autos.Two_Swipe_Right_Bump(drivetrain, superstructure, intake, shooterHood, turret))
                     .addRoutine(Autos.Shoot_Preloads(superstructure))
-                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake))
-                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood))
-                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood));
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(1.0)))
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(1.5)))
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(2.0)))
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(2.5)))
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(3.0)))
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(4.0)))
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(5.0)))
+                    .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(6.0)))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(1.0)))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(1.5)))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(2.0)))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(2.5)))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(3.0)))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(4.0)))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(5.0)))
+                    .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(6.0)))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(1.0)))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(1.5)))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(2.0)))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(2.5)))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(3.0)))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(4.0)))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(5.0)))
+                    .addRoutine(Autos.One_Swipe_Right_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(6.0)));
         } catch (IOException | ParseException e) {
             throw new RuntimeException("Could not create trajectories.");
         }

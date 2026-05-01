@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.Follower;
@@ -37,8 +38,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Intake.Constants.LINEAR;
+import frc.robot.subsystems.Intake.Constants.ROLLER;
 
 /** The linearly extending intake of the robot */
 @LoggedObject
@@ -124,8 +128,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The CAN bus of the roller motors */
             public static final String CAN_BUS = "rio";
 
-            /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(80);
+            /** The current limit of the roller motors during teleop */
+            public static final Current CURRENT_LIMIT_TELEOP = Amps.of(40);
+            /** The current limit of the roller motors during auto */
+            public static final Current CURRENT_LIMIT_AUTO = Amps.of(80);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -266,13 +272,15 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         if (RobotBase.isReal()) {
             rollerMotorsConfig.CurrentLimits
-                    .withStatorCurrentLimit(ROLLER.CURRENT_LIMIT)
-                    .withStatorCurrentLimitEnable(true);
+                    .withStatorCurrentLimit(ROLLER.CURRENT_LIMIT_TELEOP)
+                    .withStatorCurrentLimitEnable(true)
+                    .withSupplyCurrentLimit(Amps.of(30.0))
+                    .withSupplyCurrentLimitEnable(true);
         }
 
         rollerMotorsConfig.MotorOutput
                 .withInverted(ROLLER.INVERSION)
-                .withNeutralMode(NeutralModeValue.Brake);
+                .withNeutralMode(NeutralModeValue.  Coast);
 
         leftRollerMotor.getConfigurator().apply(rollerMotorsConfig);
         rightRollerMotor.getConfigurator().apply(rollerMotorsConfig);
@@ -294,7 +302,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                 .whileTrue(runRollersCommand());
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
 
-        // isExtended.whileTrue(runRollersCommand()).whileFalse(runRollersSlowCommand());
+        RobotModeTriggers.autonomous().onTrue(setRollerCurrentCommand(ROLLER.CURRENT_LIMIT_AUTO));
+        RobotModeTriggers.teleop().onTrue(setRollerCurrentCommand(ROLLER.CURRENT_LIMIT_TELEOP));
     }
 
     /** Update simulation specific stuff */
@@ -499,9 +508,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     }
 
     public Command runRollersSlowCommand() {
-        return Commands.runEnd(
-                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_SLOW_VOLTAGE)),
-                () -> leftRollerMotor.stopMotor())
+        return stopRollersCommand().asProxy()
                 .beforeStarting(() -> runRollersCommand().cancel())
                 .finallyDo(() -> runRollersCommand().schedule())
                 .withName("intake.runRollersSlow");
@@ -517,5 +524,12 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Override
     public Command stopRollersCommand() {
         return Commands.run(() -> leftRollerMotor.stopMotor()).withName("intake.stopRollers");
+    }
+
+    public Command setRollerCurrentCommand(Current newCurrent) {
+        return Commands.runOnce(() -> {
+            leftRollerMotor.getConfigurator().apply(new CurrentLimitsConfigs().withStatorCurrentLimit(newCurrent));
+            rightRollerMotor.getConfigurator().apply(new CurrentLimitsConfigs().withStatorCurrentLimit(newCurrent));
+        }).withName("intake.setRollerCurrent");
     }
 }
