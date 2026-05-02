@@ -169,7 +169,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200 * Math.PI);
             SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI);
 
-            SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(45.0);
+            SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(60.0);
             SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
 
             SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR = DCMotor.getKrakenX60(1);

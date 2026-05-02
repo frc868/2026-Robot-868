@@ -17,6 +17,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.Utils;
+import com.techhounds.houndutil.houndlib.commands.ContinuousConditionalCommand;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -41,8 +42,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.subsystems.Intake.Constants.LINEAR;
-import frc.robot.subsystems.Intake.Constants.ROLLER;
 
 /** The linearly extending intake of the robot */
 @LoggedObject
@@ -75,7 +74,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(40);
+            public static final Current CURRENT_LIMIT = Amps.of(50);
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -502,9 +501,18 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command runRollersCommand() {
-        return Commands.runEnd(
-                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
-                () -> leftRollerMotor.stopMotor()).withName("intake.runRollers");
+        // return Commands.runEnd(
+        //         () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
+        //         () -> leftRollerMotor.stopMotor()).withName("intake.runRollers");
+        return new ContinuousConditionalCommand(
+                Commands.runEnd(
+                        () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
+                        () -> leftRollerMotor.stopMotor()),
+                Commands.runEnd(
+                        () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(8.0)),
+                        () -> leftRollerMotor.stopMotor()),
+                DriverStation::isTeleop
+        );
     }
 
     public Command runRollersSlowCommand() {
