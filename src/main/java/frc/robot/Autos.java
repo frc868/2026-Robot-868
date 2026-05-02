@@ -465,16 +465,13 @@ public class Autos {
         Pose2d afterDepot = new Pose2d(Meters.of(0.4594953680038452), Meters.of(6.680494785308838),
                 new Rotation2d(Degrees.of(90)));
 
-        Command command = Commands.parallel(
-                Commands.sequence(
-                        Commands.deadline(
-                                drivetrain.followPathCommand(toDepot),
-                                intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
-                                        .asProxy()),
-                        drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot)),
-                        Commands.waitSeconds(5.0)
-                                .andThen(Commands.none())),
-                Commands.waitSeconds(3.0).andThen(superstructure.hubScoreOnTheMoveWhileReadyCommand()));
+        Command command = Commands.sequence(
+                Commands.deadline(
+                        drivetrain.followPathCommand(toDepot),
+                        intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
+                                .asProxy()),
+                drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot)).withTimeout(2.0),
+                superstructure.hubScoreOnTheMoveWhileReadyCommand());
 
         return new AutoRoutine("Depot", command, List.of(toDepot), startingPose);
     }
