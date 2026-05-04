@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
 import com.ctre.phoenix6.controls.Follower;
@@ -16,6 +17,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.Utils;
+import com.techhounds.houndutil.houndlib.commands.ContinuousConditionalCommand;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlib.subsystems.BaseLinearMechanism;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -37,6 +39,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -71,7 +74,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             public static final String CAN_BUS = "canivore";
 
             /** The current limit of the linear motors */
-            public static final Current CURRENT_LIMIT = Amps.of(40);
+            public static final Current CURRENT_LIMIT = Amps.of(50);
 
             /** The gear ratio between the linear motors and the pinion */
             public static final double GEAR_RATIO = 48.0 / 11.0;
@@ -124,8 +127,10 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             /** The CAN bus of the roller motors */
             public static final String CAN_BUS = "rio";
 
-            /** The current limit of the roller motors */
-            public static final Current CURRENT_LIMIT = Amps.of(80);
+            /** The current limit of the roller motors during teleop */
+            public static final Current CURRENT_LIMIT_TELEOP = Amps.of(40);
+            /** The current limit of the roller motors during auto */
+            public static final Current CURRENT_LIMIT_AUTO = Amps.of(80);
 
             /** The direction the roller motors should spin with positive voltage */
             public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
@@ -266,13 +271,15 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         if (RobotBase.isReal()) {
             rollerMotorsConfig.CurrentLimits
-                    .withStatorCurrentLimit(ROLLER.CURRENT_LIMIT)
-                    .withStatorCurrentLimitEnable(true);
+                    .withStatorCurrentLimit(ROLLER.CURRENT_LIMIT_TELEOP)
+                    .withStatorCurrentLimitEnable(true)
+                    .withSupplyCurrentLimit(Amps.of(30.0))
+                    .withSupplyCurrentLimitEnable(true);
         }
 
         rollerMotorsConfig.MotorOutput
                 .withInverted(ROLLER.INVERSION)
-                .withNeutralMode(NeutralModeValue.Brake);
+                .withNeutralMode(NeutralModeValue.  Coast);
 
         leftRollerMotor.getConfigurator().apply(rollerMotorsConfig);
         rightRollerMotor.getConfigurator().apply(rollerMotorsConfig);
@@ -290,10 +297,12 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         isExtended = new Trigger(() -> getPosition().isNear(LINEAR.POSITION.EXTENDED.value, LINEAR.TOLERANCE));
 
-        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition())).whileTrue(runRollersCommand());
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
+                .whileTrue(runRollersCommand());
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
 
-        // isExtended.whileTrue(runRollersCommand()).whileFalse(runRollersSlowCommand());
+        RobotModeTriggers.autonomous().onTrue(setRollerCurrentCommand(ROLLER.CURRENT_LIMIT_AUTO));
+        RobotModeTriggers.teleop().onTrue(setRollerCurrentCommand(ROLLER.CURRENT_LIMIT_TELEOP));
     }
 
     /** Update simulation specific stuff */
@@ -492,15 +501,25 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command runRollersCommand() {
-        return Commands.runEnd(
-                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
-                () -> leftRollerMotor.stopMotor()).withName("intake.runRollers");
+        // return Commands.runEnd(
+        //         () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
+        //         () -> leftRollerMotor.stopMotor()).withName("intake.runRollers");
+        return new ContinuousConditionalCommand(
+                Commands.runEnd(
+                        () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_VOLTAGE)),
+                        () -> leftRollerMotor.stopMotor()),
+                Commands.runEnd(
+                        () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(8.0)),
+                        () -> leftRollerMotor.stopMotor()),
+                DriverStation::isTeleop
+        );
     }
 
     public Command runRollersSlowCommand() {
-        return Commands.runEnd(
-                () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_SLOW_VOLTAGE)),
-                () -> leftRollerMotor.stopMotor()).withName("intake.runRollersSlow");
+        return stopRollersCommand().asProxy()
+                .beforeStarting(() -> runRollersCommand().cancel())
+                .finallyDo(() -> runRollersCommand().schedule())
+                .withName("intake.runRollersSlow");
     }
 
     @Override
@@ -513,5 +532,12 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     @Override
     public Command stopRollersCommand() {
         return Commands.run(() -> leftRollerMotor.stopMotor()).withName("intake.stopRollers");
+    }
+
+    public Command setRollerCurrentCommand(Current newCurrent) {
+        return Commands.runOnce(() -> {
+            leftRollerMotor.getConfigurator().apply(new CurrentLimitsConfigs().withStatorCurrentLimit(newCurrent));
+            rightRollerMotor.getConfigurator().apply(new CurrentLimitsConfigs().withStatorCurrentLimit(newCurrent));
+        }).withName("intake.setRollerCurrent");
     }
 }

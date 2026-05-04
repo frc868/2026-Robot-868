@@ -77,7 +77,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(2);
 
         /** The speed for the shooter to idle at when not in use */
-        public static final AngularVelocity IDLE_VELOCITY = RPM.of(600.0);
+        public static final AngularVelocity IDLE_VELOCITY = RPM.of(1600.0);
 
         /** The look up table for the flywheel speed at a given distance from the hub */
         public static final InterpolatingTreeMap<Distance, AngularVelocity> HUB_DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(

@@ -83,7 +83,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
         /** How aggressively rotation should compensate for drivetrain velocity */
-        public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV * 1.5;
+        public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV * 4.0;
 
         /** The acceptable distance from the goal position */
         public static final Angle TOLERANCE = Degrees.of(7.5);
