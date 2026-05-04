@@ -470,7 +470,7 @@ public class Autos {
                         drivetrain.followPathCommand(toDepot),
                         intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED)
                                 .asProxy()),
-                drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot)).withTimeout(2.0),
+                drivetrain.driveToPoseUntilAtGoalCommand(() -> rotateBluePoseIfNecessary(afterDepot)),
                 superstructure.hubScoreOnTheMoveWhileReadyCommand());
 
         return new AutoRoutine("Depot", command, List.of(toDepot), startingPose);

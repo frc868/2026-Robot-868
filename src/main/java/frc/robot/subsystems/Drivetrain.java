@@ -543,7 +543,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         return driveToPoseCommand(poseSupplier)
                 .until(() -> Meters.of(poseSupplier.get().minus(swerve.getPrecisePose()).getTranslation().getNorm())
                         .isNear(Meters.zero(), DRIVE_POSITION_TOLERANCE))
-                .withName("drivetrain.driveToPoseUntilAtGoal");
+                .andThen(runOnce(() -> swerve.stop())).withName("drivetrain.driveToPoseUntilAtGoal");
     }
 
     @Override
