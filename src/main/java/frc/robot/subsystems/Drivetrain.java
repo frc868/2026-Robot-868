@@ -169,7 +169,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             SWERVE_CONSTANTS.MAX_STEER_VELOCITY = RadiansPerSecond.of(200 * Math.PI);
             SWERVE_CONSTANTS.MAX_STEER_ACCELERATION = RadiansPerSecondPerSecond.of(2000 * Math.PI);
 
-            SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(85.0);
+            SWERVE_CONSTANTS.DRIVE_CURRENT_LIMIT = Amps.of(60.0);
             SWERVE_CONSTANTS.STEER_CURRENT_LIMIT = Amps.of(30.0);
 
             SWERVE_CONSTANTS.DRIVE_GEARBOX_REPR = DCMotor.getKrakenX60(1);
@@ -203,7 +203,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         public static final AngularAcceleration THETA_MAX_ACCELERATION = RadiansPerSecondPerSecond.of(15.0);
 
         /** The tolerance in the rotational position of the robot as a whole */
-        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(RobotBase.isReal() ? 4.0 : 10.0);
+        public static final Distance DRIVE_POSITION_TOLERANCE = Inches.of(RobotBase.isReal() ? 8.0 : 10.0);
         /** The tolerance in the rotational velocity of the robot as a whole */
         public static final LinearVelocity DRIVE_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
         /** The tolerance in the rotational position of the robot as a whole */
