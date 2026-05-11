@@ -69,7 +69,6 @@ public class RobotContainer {
     CommandScheduler commandScheduler = CommandScheduler.getInstance();
 
     /** Intialize the robot */
-
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
         LoggingManager.getInstance().addGroup(new LogGroup("roboRIO", LogProfiles.logRobotController()));
@@ -131,14 +130,6 @@ public class RobotContainer {
                     .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(4.0)))
                     .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(5.0)))
                     .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(6.0)))
-                    // .addRoutine(Autos.One_Swipe_Left_Depot_OOTW_Neutral(drivetrain, superstructure, intake, Seconds.of(1.0)))
-                    // .addRoutine(Autos.One_Swipe_Left_Depot_OOTW_Neutral(drivetrain, superstructure, intake, Seconds.of(1.5)))
-                    // .addRoutine(Autos.One_Swipe_Left_Depot_OOTW_Neutral(drivetrain, superstructure, intake, Seconds.of(2.0)))
-                    // .addRoutine(Autos.One_Swipe_Left_Depot_OOTW_Neutral(drivetrain, superstructure, intake, Seconds.of(2.5)))
-                    // .addRoutine(Autos.One_Swipe_Left_Depot_OOTW_Neutral(drivetrain, superstructure, intake, Seconds.of(3.0)))
-                    // .addRoutine(Autos.One_Swipe_Left_Depot_OOTW_Neutral(drivetrain, superstructure, intake, Seconds.of(4.0)))
-                    // .addRoutine(Autos.One_Swipe_Left_Depot_OOTW_Neutral(drivetrain, superstructure, intake, Seconds.of(5.0)))
-                    // .addRoutine(Autos.One_Swipe_Left_Depot_OOTW_Neutral(drivetrain, superstructure, intake, Seconds.of(6.0)))
                     .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(1.0)))
                     .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(1.5)))
                     .addRoutine(Autos.One_Swipe_Left_OOTW(drivetrain, superstructure, intake, shooterHood, Seconds.of(2.0)))

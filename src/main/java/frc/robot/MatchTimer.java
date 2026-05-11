@@ -1,8 +1,11 @@
 package frc.robot;
 
-import com.techhounds.houndutil.houndlib.robots.HoundRobot;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
+
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 import static frc.robot.MatchTimer.Constants.*;
 
@@ -22,12 +25,21 @@ public class MatchTimer {
         }
     }
 
+    Timer timer = new Timer();
+
+    /** Initialize the match timer */
     public MatchTimer() {
-    };
+        RobotModeTriggers.autonomous().onTrue(Commands.runOnce(() -> {
+            timer.reset();
+            timer.start();
+        }));
+        RobotModeTriggers.disabled().onTrue(Commands.runOnce(timer::stop).ignoringDisable(true));
+        RobotModeTriggers.teleop().onTrue(Commands.runOnce(timer::start));
+    }
 
     @Log
     public MatchPhase getPhase() {
-        double t = HoundRobot.matchTimer.get();
+        double t = timer.get();
 
         if (t == 0)
             return MatchPhase.GOOD_LUCK;
@@ -50,7 +62,7 @@ public class MatchTimer {
     }
 
     public double getTimeToNextPhase() {
-        double t = HoundRobot.matchTimer.get();
+        double t = timer.get();
 
         if (t < 20)
             return 20 - t;

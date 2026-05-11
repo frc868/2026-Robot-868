@@ -383,6 +383,13 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     }
 
     @Override
+    public void resetGyro() {
+        pigeon.setYaw(Degrees.of(0.0));
+
+        initialized = true;
+    }
+
+    @Override
     public Command teleopDriveCommand(DoubleSupplier xSpeedSupplier, DoubleSupplier ySpeedSupplier,
             DoubleSupplier thetaSpeedSupplier) {
 
@@ -434,7 +441,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 rotationController.reset(swerve.getRotation().getRadians());
             }
             isControlledRotationEnabled = true;
-            if (Utils.shouldFlipValueToRed())
+            if (Utils.isRobotRedAlliance())
                 rotationController.setGoal(angle.get().in(Radians) + Math.PI);
             else
                 rotationController.setGoal(angle.get().in(Radians));
@@ -507,7 +514,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
 
             driveToPoseScalar = driveController.getSetpoint().velocity * ffScaler + driveController.calculate(
                     driveToPoseDistance, 0.0);
-            if (Utils.shouldFlipValueToRed()) {
+            if (Utils.isRobotRedAlliance()) {
                 driveToPoseScalar *= -1;
             }
             if (driveController.atGoal())
@@ -529,7 +536,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                             driveVelocity.getY(),
                             thetaVelocity),
                     DriveMode.FIELD_ORIENTED);
-        })).withName("drivetrain.driveToPose");
+        })).finallyDo(swerve::stop).withName("drivetrain.driveToPose");
     }
 
     /**
@@ -543,7 +550,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         return driveToPoseCommand(poseSupplier)
                 .until(() -> Meters.of(poseSupplier.get().minus(swerve.getPrecisePose()).getTranslation().getNorm())
                         .isNear(Meters.zero(), DRIVE_POSITION_TOLERANCE))
-                .andThen(runOnce(() -> swerve.stop())).withName("drivetrain.driveToPoseUntilAtGoal");
+                .finallyDo(swerve::stop).withName("drivetrain.driveToPoseUntilAtGoal");
     }
 
     @Override
@@ -551,8 +558,8 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
         return new FollowPathCommand(path, swerve::getPrecisePose, swerve::getChassisSpeeds, swerve::driveClosedLoop,
                 new PPHolonomicDriveController(new PIDConstants(PATH_FOLLOWING_TRANSLATION_kP),
                         new PIDConstants(PATH_FOLLOWING_ROTATION_kP)),
-                ROBOT_CONFIG, () -> Utils.shouldFlipValueToRed(), this)
-                .andThen(runOnce(() -> swerve.stop())).withName("drivetrain.followPathCommand");
+                ROBOT_CONFIG, () -> Utils.isRobotRedAlliance(), this)
+                .finallyDo(swerve::stop).withName("drivetrain.followPathCommand");
     }
 
     @Override
@@ -561,7 +568,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
                 new PathPlannerPath(PathPlannerPath.waypointsFromPoses(swerve.getPose(), swerve.getPose().plus(delta)),
                         constraints, new IdealStartingState(0.0, swerve.getRotation()),
                         new GoalEndState(0.0, swerve.getRotation().plus(delta.getRotation())))),
-                Set.of(this)).withName("drivetrain.driveDelta");
+                Set.of(this)).finallyDo(swerve::stop).withName("drivetrain.driveDelta");
     }
 
     @Override
@@ -574,9 +581,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
     @Override
     public Command resetGyroCommand() {
         return runOnce(() -> {
-            swerve.resetGyro();
-
-            initialized = true;
+            resetGyro();
         });
     }
 
@@ -681,7 +686,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             xJoystick = Math.copySign(Math.pow(xJoystick, Controls.JOYSTICK_CURVE_EXP), xJoystick);
             xJoystick = xSpeedLimiter.calculate(xJoystick);
             xJoystick *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-            if (Utils.shouldFlipValueToRed()) {
+            if (Utils.isRobotRedAlliance()) {
                 xJoystick *= -1;
             }
 
@@ -690,7 +695,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             yJoystick = Math.copySign(Math.pow(yJoystick, Controls.JOYSTICK_CURVE_EXP), yJoystick);
             yJoystick = ySpeedLimiter.calculate(yJoystick);
             yJoystick *= SWERVE_CONSTANTS.MAX_DRIVING_VELOCITY.in(MetersPerSecond);
-            if (Utils.shouldFlipValueToRed()) {
+            if (Utils.isRobotRedAlliance()) {
                 yJoystick *= -1;
             }
 
@@ -704,7 +709,7 @@ public class Drivetrain extends SubsystemBase implements BaseSwerveDrive {
             double xSpeed = xJoystickSpeedRelStage * cosTheta - ySpeedRelStage * sinTheta;
             double ySpeed = xJoystickSpeedRelStage * sinTheta + ySpeedRelStage * cosTheta;
 
-            if (Utils.shouldFlipValueToRed()) {
+            if (Utils.isRobotRedAlliance()) {
                 xSpeed *= -1;
                 ySpeed *= -1;
             }

@@ -270,6 +270,10 @@ public class Vision extends SubsystemBase implements BaseVision {
     @Log
     @Override
     public Pose3d[] getCameraPoses() {
+        if (poseEstimator == null) {
+            return new Pose3d[0];
+        }
+
         List<Pose3d> poses = new ArrayList<>();
         Pose2d robotPose = poseEstimator.getEstimatedPosition();
         for (Transform3d transform : ROBOT_TO_CAMS) {
@@ -376,16 +380,5 @@ public class Vision extends SubsystemBase implements BaseVision {
         }
 
         return result;
-    }
-
-    // only for checking if poses are right in AdvantageScope
-    @Log
-    public Pose3d[] getCameraPosesAgain() {
-        return new Pose3d[] {
-                new Pose3d().transformBy(ROBOT_TO_CAMS[0]),
-                new Pose3d().transformBy(ROBOT_TO_CAMS[1]),
-                new Pose3d().transformBy(ROBOT_TO_CAMS[2]),
-                new Pose3d().transformBy(ROBOT_TO_CAMS[3])
-        };
     }
 }

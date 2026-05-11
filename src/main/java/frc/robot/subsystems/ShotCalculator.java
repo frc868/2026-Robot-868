@@ -7,6 +7,7 @@ import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.units.measure.*;
@@ -27,8 +28,8 @@ public class ShotCalculator extends SubsystemBase {
 
         /** The look up table for the time to reach the hub at a given distance */
         public static final InterpolatingTreeMap<Distance, Time> HUB_DISTANCE_TO_TIME_OF_FLIGHT = new InterpolatingTreeMap<>(
-                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
-                (a, b, t) -> Seconds.of(Utils.interpolate(a.in(Seconds), b.in(Seconds), t)));
+                (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Seconds.of(MathUtil.interpolate(a.in(Seconds), b.in(Seconds), t)));
         static {
             // tested
             HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(6.2), Seconds.of(0.968));
@@ -44,8 +45,8 @@ public class ShotCalculator extends SubsystemBase {
          * The look up table for the time to reach a passing pose at a given distance
          */
         public static final InterpolatingTreeMap<Distance, Time> PASSING_DISTANCE_TO_TIME_OF_FLIGHT = new InterpolatingTreeMap<>(
-                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
-                (a, b, t) -> Seconds.of(Utils.interpolate(a.in(Seconds), b.in(Seconds), t)));
+                (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Seconds.of(MathUtil.interpolate(a.in(Seconds), b.in(Seconds), t)));
         static {
             // tested
             PASSING_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(12.5), Seconds.of(1.16));
@@ -77,7 +78,7 @@ public class ShotCalculator extends SubsystemBase {
      * @return true if yes, false otherwise
      */
     public boolean isPassing() {
-        if (Utils.shouldFlipValueToRed()) {
+        if (Utils.isRobotRedAlliance()) {
             return turret.getAbsolutePoseInPlace().getX() < FieldConstants.RED_HUB_POSE.getX();
         } else {
             return turret.getAbsolutePoseInPlace().getX() > FieldConstants.BLUE_HUB_POSE.getX();
@@ -128,7 +129,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getAllianceHubPose() {
-        return Utils.shouldFlipValueToRed() ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
+        return Utils.isRobotRedAlliance() ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
     }
 
     /**
@@ -149,7 +150,7 @@ public class ShotCalculator extends SubsystemBase {
      */
     @Log
     public Pose3d getNearestAlliancePassingPose() {
-        if (Utils.shouldFlipValueToRed()) {
+        if (Utils.isRobotRedAlliance()) {
             if (turret.getAbsolutePoseInPlace().getY() > FieldConstants.FIELD_Y_CENTER.in(Meters)) {
                 return FieldConstants.RIGHT_RED_PASSING_POSE;
             } else {

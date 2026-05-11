@@ -101,8 +101,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
 
         /** The look up table for the hood angle at a given distance from the hub */
         public static final InterpolatingTreeMap<Distance, Angle> HUB_DISTANCE_TO_HOOD_ANGLE = new InterpolatingTreeMap<>(
-                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
-                (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
+                (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Radians.of(MathUtil.interpolate(a.in(Radians), b.in(Radians), t)));
         static {
             // Tested
             HUB_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(5.0), POSITION.STOW.value);
@@ -132,8 +132,8 @@ public class ShooterHood extends SubsystemBase implements BasePivot<POSITION> {
          * passing location
          */
         public static final InterpolatingTreeMap<Distance, Angle> PASSING_DISTANCE_TO_HOOD_ANGLE = new InterpolatingTreeMap<>(
-                (a, b, query) -> Utils.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
-                (a, b, t) -> Radians.of(Utils.interpolate(a.in(Radians), b.in(Radians), t)));
+                (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
+                (a, b, t) -> Radians.of(MathUtil.interpolate(a.in(Radians), b.in(Radians), t)));
         static {
             // Tested
             PASSING_DISTANCE_TO_HOOD_ANGLE.put(Feet.of(0.0), Degrees.of(45.0));

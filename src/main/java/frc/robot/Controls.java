@@ -37,10 +37,10 @@ public class Controls {
 
         // drive to alliance HP
         // joystick.centerTopHatRight().whileTrue(drivetrain.driveToPoseCommand(
-        //         () -> Utils.shouldFlipValueToRed() ? INTAKE_FROM_RED_HP : INTAKE_FROM_BLUE_HP));
+        //         () -> Utils.isRobotRedAlliance() ? INTAKE_FROM_RED_HP : INTAKE_FROM_BLUE_HP));
         // lock to alliance DS line
         joystick.centerTopHatLeft().whileTrue(drivetrain.lockToLineCommand(
-                () -> Utils.shouldFlipValueToRed() ? RED_DRIVER_STATION_LINE
+                () -> Utils.isRobotRedAlliance() ? RED_DRIVER_STATION_LINE
                         : BLUE_DRIVER_STATION_LINE,
                 () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
 
