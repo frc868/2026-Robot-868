@@ -16,9 +16,9 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.subsystems.*;
 
-/** Bindings for various controller's inputs to robot commands */
+/** Bindings for various controller's inputs to robot commands. */
 public class Controls {
-    /** The controls on the Virpil the driver will mostly use */
+    /** The controls on the Virpil the driver will mostly use. */
     public static void configureControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
@@ -58,7 +58,7 @@ public class Controls {
                 intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED));
         joystick.blackLeftThumbButton().onTrue(intake.toggleExtensionCommand());
         joystick.blackRightThumbButton().whileTrue(intake.shuffleCommand());
-        joystick.flipTriggerNeutral().whileTrue(intake.runRollersSlowCommand());
+        joystick.flipTriggerNeutral().whileTrue(intake.stopRollersCommand());
 
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
@@ -102,7 +102,7 @@ public class Controls {
                                 .resetPoseEstimator(Pose2d.kZero))));
     }
 
-    /** Controls on an Xbox controller used only for testing */
+    /** Controls on an Xbox controller used only for testing. */
     public static void configureTestingControls(Drivetrain drivetrain, Feeder feeder, Intake intake,
             Shooter shooter, ShooterHood shooterHood, Hopper hopper, Superstructure superstructure, Turret turret,
             ShotCalculator shotCalculator, int port) {
@@ -122,10 +122,6 @@ public class Controls {
 
         controller.y().whileTrue(superstructure.moveAllToZeroCommand());
 
-        // controller.leftBumper().onTrue(turret.trimAngleCommand(() ->
-        // Degrees.of(-0.5)));
-        // controller.rightBumper().onTrue(turret.trimAngleCommand(() ->
-        // Degrees.of(0.5)));
 
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

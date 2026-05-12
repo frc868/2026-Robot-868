@@ -5,6 +5,7 @@ import static frc.robot.subsystems.Shooter.Constants.*;
 
 import java.util.function.Supplier;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -14,6 +15,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.HoundConstants;
 import com.techhounds.houndutil.houndlib.subsystems.BaseFlywheel;
 import com.techhounds.houndutil.houndlog.SignalManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
@@ -33,55 +35,58 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
-/** The flywheel shooter of the robot */
+/** The flywheel shooter of the robot. */
 @LoggedObject
 public class Shooter extends SubsystemBase implements BaseFlywheel {
-    /** The unchanging variables of this mechanism */
+    /** The unchanging variables of this mechanism. */
     public static final class Constants {
-        /** The CAN ID of the left motor */
+        /** The CAN ID of the left motor. */
         public static final int CAN_ID_LEFT = 15;
-        /** The CAN ID of the right motor */
+        /** The CAN ID of the right motor. */
         public static final int CAN_ID_RIGHT = 17;
-        /** THe CAN bus the motors are on */
+        /** THe CAN bus the motors are on. */
         public static final String CAN_BUS = "canivore";
 
-        /** The current limit of the motors */
+        /** The current limit of the motors. */
         public static final Current CURRENT_LIMIT = Amps.of(80);
 
-        /** The gear ratio between the motor and the flywheel */
+        /** The gear ratio between the motor and the flywheel. */
         public static final double GEAR_RATIO = 17.0 / 12.0;
-        /** The direction the motor should spin with positive voltage */
+        /** The direction the motor should spin with positive voltage. */
         public static final InvertedValue INVERSION = InvertedValue.CounterClockwise_Positive;
 
-        /** The S gain for the flywheel spinning */
+        /** The S gain for the flywheel spinning. */
         public static final double kS = RobotBase.isReal() ? 0.15 : 0.02;
-        /** The V gain for the flywheel spinning */
+        /** The V gain for the flywheel spinning. */
         public static final double kV = RobotBase.isReal() ? 0.18 : 0.115;
-        /** The A gain for the flywheel spinning */
+        /** The A gain for the flywheel spinning. */
         public static final double kA = RobotBase.isReal() ? 0.01 : 0.004;
 
-        /** The P gain for the flywheel spinning */
+        /** The P gain for the flywheel spinning. */
         public static final double kP = RobotBase.isReal() ? 0.75 : 0.18;
-        /** The I gain for the flywheel spinning */
+        /** The I gain for the flywheel spinning. */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
-        /** The D gain for the flywheel spinning */
+        /** The D gain for the flywheel spinning. */
         public static final double kD = RobotBase.isReal() ? 0.01 : 0.0025;
 
-        /** The acceptable velocity from the goal velocity */
+        /** The acceptable velocity from the goal velocity. */
         public static final AngularVelocity TOLERANCE = RPM.of(500.0);
 
-        /** The moment of inertia of the flywheel */
+        /** The moment of inertia of the flywheel. */
         public static final MomentOfInertia MOMENT_OF_INERTIA = KilogramSquareMeters.of(0.0008);
-        /** A representation of the motor's gearbox */
+        /** A representation of the motor's gearbox. */
         public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(2);
 
-        /** The speed for the shooter to idle at when not in use */
+        /** The speed for the shooter to idle at when not in use. */
         public static final AngularVelocity IDLE_VELOCITY = RPM.of(1600.0);
 
-        /** The look up table for the flywheel speed at a given distance from the hub */
+        /**
+         * The look up table for the flywheel speed at a given distance from the hub.
+         */
         public static final InterpolatingTreeMap<Distance, AngularVelocity> HUB_DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
                 (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
-                (a, b, t) -> RadiansPerSecond.of(MathUtil.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
+                (a, b, t) -> RadiansPerSecond
+                        .of(MathUtil.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
             HUB_DISTANCE_TO_SHOT_SPEED.put(Feet.of(5.0), RPM.of(2000.0));
@@ -113,7 +118,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
          */
         public static final InterpolatingTreeMap<Distance, AngularVelocity> PASSING_DISTANCE_TO_SHOT_SPEED = new InterpolatingTreeMap<>(
                 (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
-                (a, b, t) -> RadiansPerSecond.of(MathUtil.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
+                (a, b, t) -> RadiansPerSecond
+                        .of(MathUtil.interpolate(a.in(RadiansPerSecond), b.in(RadiansPerSecond), t)));
         static {
             // Tested
             PASSING_DISTANCE_TO_SHOT_SPEED.put(Feet.of(12.0), RPM.of(1950.0));
@@ -135,44 +141,44 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         }
     }
 
-    /** A tunable used to test velocities without redeploying */
+    /** A tunable used to test velocities without redeploying. */
     public static TunableDouble shooterTestingVelocityRPM = new TunableDouble("shooterTestingVelocityRPM",
             IDLE_VELOCITY.in(RPM));
 
-    /** The left motor that drives the flywheel */
+    /** The left motor that drives the flywheel. */
     @Log
     private TalonFX leftMotor;
-    /** The right motor that drives the flywheel */
+    /** The right motor that drives the flywheel. */
     @Log
     private TalonFX rightMotor;
 
-    /** The velocity for the flywheel to target */
+    /** The velocity for the flywheel to target. */
     @Log
     public AngularVelocity goalVelocity = IDLE_VELOCITY;
 
-    /** The controller to request a velocity */
+    /** The controller to request a velocity. */
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(goalVelocity)
             .withEnableFOC(true).withUseTimesync(true);
-    /** The controller to set a voltage */
+    /** The controller to set a voltage. */
     private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
 
-    /** A signal containing the velocity of the flywheel */
+    /** A signal containing the velocity of the flywheel. */
     private final StatusSignal<AngularVelocity> velocitySignal;
-    /** A signal containing the acceleration of the flywheel */
+    /** A signal containing the acceleration of the flywheel. */
     private final StatusSignal<AngularAcceleration> accelerationSignal;
-    /** A signal containing the applied voltage of the flywheel */
+    /** A signal containing the applied voltage of the flywheel. */
     private final StatusSignal<Voltage> voltageSignal;
 
-    /** The System Identification (SysId) routine of the flywheel */
+    /** The System Identification (SysId) routine of the flywheel. */
     private final SysIdRoutine sysIdRoutine;
-    /** The mutable voltage used when running a SysId routine */
+    /** The mutable voltage used when running a SysId routine. */
     private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
-    /** The mutable position used when running a SysId routine */
+    /** The mutable position used when running a SysId routine. */
     private final MutAngle sysIdPositionMeasure = Rotations.mutable(0);
-    /** The mutable velocity used when running a SysId routine */
+    /** The mutable velocity used when running a SysId routine. */
     private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
-    /** The simulation representation of the flywheel */
+    /** The simulation representation of the flywheel. */
     private FlywheelSim sim = new FlywheelSim(
             LinearSystemId.createFlywheelSystem(
                     MOTOR_GEARBOX_REPR,
@@ -180,10 +186,10 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
                     GEAR_RATIO),
             MOTOR_GEARBOX_REPR);
 
-    /** Whether the shooter has reached its goal velocity */
+    /** Whether the shooter has reached its goal velocity. */
     public final Trigger isAtGoal;
 
-    /** Initialize the flywheel */
+    /** Initialize the flywheel. */
     public Shooter() {
         leftMotor = new TalonFX(CAN_ID_LEFT, CAN_BUS);
         rightMotor = new TalonFX(CAN_ID_RIGHT, CAN_BUS);
@@ -215,7 +221,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         SignalManager.register(CAN_BUS, velocitySignal, accelerationSignal, voltageSignal);
 
         sysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10), null),
+                new SysIdRoutine.Config(Volts.of(1).per(Second), Volts.of(7), Seconds.of(10),
+                        (state) -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {
@@ -235,24 +242,19 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         setDefaultCommand(spinAtVelocityCommand(() -> IDLE_VELOCITY));
     }
 
-    /** Update simulation specific stuff */
+    /** Update simulation specific stuff. */
     @Override
     public void simulationPeriodic() {
         // set the input (the voltage of the motor)
         sim.setInputVoltage(leftMotor.getMotorVoltage().getValueAsDouble());
         // update the sim
-        sim.update(0.020);
+        sim.update(HoundConstants.LOOP_TIME.in(Seconds));
 
         leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
         rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
 
         leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
         rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
-    }
-
-    @Override
-    public void periodic() {
-        shooterTestingVelocityRPM.get();
     }
 
     @Log
@@ -297,7 +299,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     /**
      * Creates a command that has the flywheel spin up to target the hub from a
-     * given distance
+     * given distance.
      * 
      * @param distanceSupplier a supplier of the distance
      * @return the command
@@ -309,7 +311,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     /**
      * Creates a command that has the flywheel spin up to target passing from a
-     * given distance
+     * given distance.
      * 
      * @param distanceSupplier a supplier of the distance
      * @return the command
@@ -321,7 +323,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     /**
      * A command to run the WPILib System Identification routine quasistatically in
-     * the desired direction
+     * the desired direction.
      * 
      * @param direction the desired direction
      * @return the command
@@ -332,7 +334,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
 
     /**
      * A command to run the WPILib System Identification routine dynamically in the
-     * desired direction
+     * desired direction.
      * 
      * @param direction the desired direction
      * @return the command
@@ -342,7 +344,7 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     }
 
     /**
-     * A method to return whether the shooter is at its target velocity
+     * Get whether the shooter is at its target velocity.
      * 
      * @return true if yes, false otherwise
      */

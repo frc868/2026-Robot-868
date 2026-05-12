@@ -37,7 +37,7 @@ import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vision;
 
-/** The initialization code for the robot */
+/** The initialization code for the robot. */
 public class RobotContainer {
     @Log(groups = "subsystems")
     Drivetrain drivetrain = new Drivetrain();
@@ -68,7 +68,7 @@ public class RobotContainer {
     @SendableLog
     CommandScheduler commandScheduler = CommandScheduler.getInstance();
 
-    /** Intialize the robot */
+    /** Intialize the robot. */
     public RobotContainer() {
         LoggingManager.getInstance().registerObject(this);
         LoggingManager.getInstance().addGroup(new LogGroup("roboRIO", LogProfiles.logRobotController()));
@@ -82,6 +82,8 @@ public class RobotContainer {
             DriverStation.silenceJoystickConnectionWarning(true);
         }
 
+        RobotController.setBrownoutVoltage(Volts.of(6.0));
+
         vision.setSimPoseSupplier(drivetrain.swerve::getSimPose);
         vision.setPoseEstimator(drivetrain.swerve.getPoseEstimator());
         vision.setChassisSpeedsSupplier(drivetrain.swerve::getChassisSpeeds);
@@ -91,11 +93,9 @@ public class RobotContainer {
 
         configureBindings();
         configureAuto();
-
-        RobotController.setBrownoutVoltage(Volts.of(6.0));
     }
 
-    /** Configure the driver controls */
+    /** Configure the driver controls. */
     private void configureBindings() {
         Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
                 turret, shotCalculator, VIRPIL_DRIVER_PORT);
@@ -106,22 +106,20 @@ public class RobotContainer {
                 superstructure, turret, shotCalculator, XBOX_TESTING_PORT);
     }
 
-    /** Register all auto routines with the {@link AutoManager} */
+    /** Register all auto routines with the {@link AutoManager}. */
     public void configureAuto() {
         try {
             AutoManager.getInstance()
                     .addRoutine(Autos.Depot(drivetrain, superstructure, intake))
-                    // .addRoutine(Autos.Two_Swipe_Left_Trench(drivetrain, superstructure, intake, shooterHood))
-                    // .addRoutine(Autos.Two_Swipe_Right_Trench(drivetrain, superstructure, intake, shooterHood))
-                    // .addRoutine(Autos.Neutral_Passing_Right(drivetrain, superstructure, intake, shotCalculator,
-                    //         shooterHood))
-                    // .addRoutine(Autos.One_Swipe_Right(drivetrain, superstructure, intake))
+                    .addRoutine(Autos.Neutral_Passing_Right(drivetrain, superstructure, intake, shotCalculator,
+                            shooterHood))
+                    .addRoutine(Autos.One_Swipe_Right(drivetrain, superstructure, intake))
                     .addRoutine(Autos.One_Swipe_Left_Depot(drivetrain, superstructure, intake))
-                    // .addRoutine(Autos.One_Swipe_Left(drivetrain, superstructure, intake))
+                    .addRoutine(Autos.One_Swipe_Left(drivetrain, superstructure, intake))
                     // .addRoutine(Autos.wheelRadiusCharacterization(drivetrain))
                     .addRoutine(Autos.Two_Swipe_Left_Bump(drivetrain, superstructure, intake, shooterHood, turret))
                     .addRoutine(Autos.Two_Swipe_Right_Bump(drivetrain, superstructure, intake, shooterHood, turret))
-                    .addRoutine(Autos.Shoot_Preloads(superstructure))
+                    .addRoutine(Autos.Shoot_Preloads(drivetrain, superstructure))
                     .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(1.0)))
                     .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(1.5)))
                     .addRoutine(Autos.One_Swipe_Left_Depot_OOTW(drivetrain, superstructure, intake, Seconds.of(2.0)))

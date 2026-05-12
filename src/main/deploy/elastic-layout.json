@@ -51,7 +51,7 @@
                 "height": 128.0,
                 "type": "Boolean Box",
                 "properties": {
-                  "topic": "/HoundLog/subsystems/superstructure/isAllianceHubActive",
+                  "topic": "/HoundLog/matchTimer/isAllianceHubActive",
                   "period": 0.06,
                   "data_type": "boolean",
                   "true_color": 4283215696,
@@ -339,7 +339,7 @@
                 }
               },
               {
-                "title": "Distance (Meters)",
+                "title": "Hub Distance (Meters)",
                 "x": 128.0,
                 "y": 384.0,
                 "width": 128.0,

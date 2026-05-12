@@ -2,7 +2,6 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.Degrees;
 
-import java.util.Optional;
 import java.util.function.Supplier;
 
 import com.techhounds.houndutil.houndlib.commands.ContinuousConditionalCommand;
@@ -12,15 +11,13 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-/** The multi-subsystem functions of the robot */
+/** The multi-subsystem functions of the robot. */
 @LoggedObject
 public class Superstructure extends SubsystemBase {
     private final Drivetrain drivetrain;
@@ -32,16 +29,13 @@ public class Superstructure extends SubsystemBase {
     private final Turret turret;
     private final ShotCalculator shotCalculator;
 
-    /** Whether the robot is currently aimed and ready to shoot */
+    /** Whether the robot is currently aimed and ready to shoot. */
     @Log
     public final Trigger isReadyToShoot;
-    /** Whether the current alliance hub is active */
-    @Log
-    public final Trigger isAllianceHubActive;
-    /** Whether all subsystems have been initialized */
+    /** Whether all subsystems have been initialized. */
     @Log
     public final Trigger isInitialized;
-    /** Whether the robot should pass or hub score */
+    /** Whether the robot should pass or hub score. */
     @Log
     public final Trigger isPassing;
 
@@ -49,9 +43,7 @@ public class Superstructure extends SubsystemBase {
     // in case pose
     // fails to allow set pose shooting
 
-    // TODO manual buttons to increase hood angle by a couple degrees globally
-
-    /** Initialize the superstructure */
+    /** Initialize the superstructure. */
     public Superstructure(Drivetrain drivetrain, Feeder feeder, Intake intake, Shooter shooter,
             ShooterHood shooterHood, Hopper hopper, Turret turret, ShotCalculator shotCalculator) {
 
@@ -66,66 +58,6 @@ public class Superstructure extends SubsystemBase {
 
         // debounce rising edge only so we can immediately shoot but avoid flickering
         isReadyToShoot = turret.isAtGoal.debounce(0.05, DebounceType.kFalling);
-        // lifted directly from WPILib 2026 docs
-        isAllianceHubActive = new Trigger(() -> { // TODO needs overrides if we want to use it
-            Optional<Alliance> alliance = DriverStation.getAlliance();
-            // If we have no alliance, we cannot be enabled, therefore no hub.
-            if (alliance.isEmpty()) {
-                return false;
-            }
-            // Hub is always enabled in autonomous.
-            if (DriverStation.isAutonomousEnabled()) {
-                return true;
-            }
-            // At this point, if we're not teleop enabled, there is no hub.
-            if (!DriverStation.isTeleopEnabled()) {
-                return false;
-            }
-
-            // We're teleop enabled, compute.
-            double matchTime = DriverStation.getMatchTime();
-            String gameData = DriverStation.getGameSpecificMessage();
-            // If we have no game data, we cannot compute, assume hub is active, as its
-            // likely early in teleop.
-            if (gameData.isEmpty()) {
-                return true;
-            }
-            boolean redInactiveFirst = false;
-            switch (gameData.charAt(0)) {
-                case 'R' -> redInactiveFirst = true;
-                case 'B' -> redInactiveFirst = false;
-                default -> {
-                    // If we have invalid game data, assume hub is active.
-                    return true;
-                }
-            }
-
-            // Shift was is active for blue if red won auto, or red if blue won auto.
-            boolean shift1Active = switch (alliance.get()) {
-                case Red -> !redInactiveFirst;
-                case Blue -> redInactiveFirst;
-            };
-
-            if (matchTime > 130) {
-                // Transition shift, hub is active.
-                return true;
-            } else if (matchTime > 105) {
-                // Shift 1
-                return shift1Active;
-            } else if (matchTime > 80) {
-                // Shift 2
-                return !shift1Active;
-            } else if (matchTime > 55) {
-                // Shift 3
-                return shift1Active;
-            } else if (matchTime > 30) {
-                // Shift 4
-                return !shift1Active;
-            } else {
-                // End game, hub always active.
-                return true;
-            }
-        });
         isInitialized = new Trigger(() -> drivetrain.getInitialized() && turret.getInitialized()
                 && intake.getInitialized() && shooterHood.getInitialized());
         isPassing = new Trigger(() -> shotCalculator.isPassing());
@@ -138,7 +70,7 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that waits to run the hopper until the feeder has spun
-     * up
+     * up.
      * 
      * @return the command
      */
@@ -151,7 +83,7 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that feeds into the shooter only while the robot is ready
-     * to shoot, stopping and resuming as necessary
+     * to shoot, stopping and resuming as necessary.
      * 
      * @return the command
      */
@@ -164,7 +96,7 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that runs the indexing systems in reverse to eject Fuel out
-     * the intake
+     * the intake.
      * 
      * @return the command
      */
@@ -172,7 +104,6 @@ public class Superstructure extends SubsystemBase {
         return Commands.parallel(
                 intake.reverseRollersCommand().asProxy(),
                 hopper.reverseRollersCommand().asProxy())
-                .finallyDo(() -> intake.runRollersCommand().schedule())
                 .withName("superstructure.feedReverse");
     }
 
@@ -205,7 +136,7 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
-     * shoot to the alliance hub while stationary
+     * shoot to the alliance hub while stationary.
      * 
      * @return the command
      */
@@ -216,7 +147,7 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
-     * shoot to the alliance hub while moving
+     * shoot to the alliance hub while moving.
      * 
      * @return the command
      */
@@ -227,7 +158,7 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
-     * shoot to the nearest alliance passing pose while stationary
+     * shoot to the nearest alliance passing pose while stationary.
      * 
      * @return the command
      */
@@ -238,7 +169,7 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
-     * shoot to the nearest alliance passing pose while moving
+     * shoot to the nearest alliance passing pose while moving.
      * 
      * @return the command
      */
@@ -250,7 +181,7 @@ public class Superstructure extends SubsystemBase {
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
      * shoot to either the alliance hub or the nearest passing pose depending on
-     * robot pose while stationary
+     * robot pose while stationary.
      * 
      * @return the command
      */
@@ -262,7 +193,7 @@ public class Superstructure extends SubsystemBase {
     /**
      * Creates a command that has the turret, shooter hood, and shooter prepare to
      * shoot to either the alliance hub or the nearest passing pose depending on
-     * robot pose while moving
+     * robot pose while moving.
      * 
      * @return the command
      */
@@ -273,7 +204,7 @@ public class Superstructure extends SubsystemBase {
 
     /**
      * Creates a command that has the robot score in the hub only while ready to
-     * shoot, stopping and resuming as necessary while moving
+     * shoot, stopping and resuming as necessary while moving.
      * 
      * @return the command
      */
@@ -284,7 +215,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     /**
-     * Creates a command that moves everything to zero. Useful before powering off
+     * Creates a command that moves everything to zero. Useful before powering off.
      * 
      * @return the command
      */

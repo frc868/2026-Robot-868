@@ -39,13 +39,13 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-/** The robot's vision subsystem for x, y positioning */
+/** The robot's vision subsystem for x, y positioning. */
 @LoggedObject
 public class Vision extends SubsystemBase implements BaseVision {
     public static final class Constants {
         /**
          * The transformations from the center of the robot to each camera's sensor
-         * center
+         * center.
          */
         public static final Transform3d[] ROBOT_TO_CAMS = new Transform3d[] {
                 // Back left corner back-facing camera
@@ -90,7 +90,7 @@ public class Vision extends SubsystemBase implements BaseVision {
                                 Degrees.of(-90.0)))
         };
 
-        /** The constants for all cameras */
+        /** The constants for all cameras. */
         public static final PhotonCameraConstants CAMERA_CONSTANTS = new PhotonCameraConstants();
         static {
             CAMERA_CONSTANTS.WIDTH = 1600;
@@ -103,39 +103,39 @@ public class Vision extends SubsystemBase implements BaseVision {
 
         /**
          * The standard deviations (x, y, theta) for vision measurements with multiple
-         * AprilTags
+         * AprilTags.
          */
         public static final Matrix<N3, N1> SINGLE_TAG_STD_DEVS = VecBuilder.fill(0.5, 0.5, Double.MAX_VALUE);
         /**
          * The standard deviations (x, y, theta) for vision measurements with only one
-         * AprilTag
+         * AprilTag.
          */
         public static final Matrix<N3, N1> MULTI_TAG_STD_DEVS = VecBuilder.fill(0.15, 0.15, Double.MAX_VALUE);
         /**
          * The standard deviations (x, y, theta) for vision measurements with multiple
-         * AprilTags during teleop
+         * AprilTags during teleop.
          */
         public static final Matrix<N3, N1> MULTI_TAG_TELEOP_STD_DEVS = VecBuilder.fill(0.15, 0.15, Double.MAX_VALUE);
         /**
          * The standard deviations (x, y, theta) for trig vision measurements with only
-         * one AprilTag
+         * one AprilTag.
          */
         public static final Matrix<N3, N1> SINGLE_TAG_PRECISE_STD_DEVS = VecBuilder.fill(0.15, 0.15, Double.MAX_VALUE);
 
-        /** The layout of the AprilTags on the field */
+        /** The layout of the AprilTags on the field. */
         public static final AprilTagFieldLayout field = AprilTagFieldLayout
                 .loadField(AprilTagFields.k2026RebuiltWelded);
     }
 
     /**
      * The consumer for vision measurements, taking in the pose, the timestamp, and
-     * the standard deviations
+     * the standard deviations.
      */
     private TriConsumer<Pose2d, Double, Matrix<N3, N1>> visionMeasurementConsumer = null;
 
     /**
      * The consumer for trig vision measurements, taking in the pose, the timestamp,
-     * and the standard deviations
+     * and the standard deviations.
      */
     private TriConsumer<Pose2d, Double, Matrix<N3, N1>> preciseVisionMeasurementConsumer = null;
 
@@ -146,39 +146,39 @@ public class Vision extends SubsystemBase implements BaseVision {
     private SwerveDrivePoseEstimator poseEstimator = null;
 
     /**
-     * Pose supplier for a ground source of truth pose via odometry, for simulation
+     * Pose supplier for a ground source of truth pose via odometry, for simulation.
      */
     private Supplier<Pose2d> simPoseSupplier = null;
 
-    /** Supplier for drivetrain heading, used to provide rotation information */
+    /** Supplier for drivetrain heading, used to provide rotation information. */
     private Supplier<Rotation2d> headingSupplier = null;
 
     /**
      * Supplier for drivetrain chassis speeds, used to disable pose estimation when
-     * moving too quickly
+     * moving too quickly.
      */
     private Supplier<ChassisSpeeds> chassisSpeedsSupplier = null;
 
-    /** A simulation of this vision subsystem */
+    /** A simulation of this vision subsystem. */
     private final VisionSystemSim sim = new VisionSystemSim("main");
 
-    /** A ThriftyCam on the back left of the robot, facing backwards */
+    /** A ThriftyCam on the back left of the robot, facing backwards. */
     private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("backLeftBack", ROBOT_TO_CAMS[0],
             CAMERA_CONSTANTS, 0.2, 0.1, field);
 
-    /** A ThriftyCam on the back left of the robot, facing left */
+    /** A ThriftyCam on the back left of the robot, facing left. */
     private final AprilTagPhotonCamera camBackLeftLeft = new AprilTagPhotonCamera("backLeftLeft", ROBOT_TO_CAMS[1],
             CAMERA_CONSTANTS, 0.2, 0.1, field);
 
-    /** A ThriftyCam on the back right of the robot, facing backwards */
+    /** A ThriftyCam on the back right of the robot, facing backwards. */
     private final AprilTagPhotonCamera camBackRightBack = new AprilTagPhotonCamera("backRightBack", ROBOT_TO_CAMS[2],
             CAMERA_CONSTANTS, 0.2, 0.1, field);
 
-    /** A ThriftyCam on the back right of the robot, facing right */
+    /** A ThriftyCam on the back right of the robot, facing right. */
     private final AprilTagPhotonCamera camBackRightRight = new AprilTagPhotonCamera("backRightRight", ROBOT_TO_CAMS[3],
             CAMERA_CONSTANTS, 0.2, 0.1, field);
 
-    /** An array of all the cameras */
+    /** An array of all the cameras. */
     private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
             camBackLeftBack,
             camBackLeftLeft,
@@ -186,12 +186,12 @@ public class Vision extends SubsystemBase implements BaseVision {
             camBackRightRight
     };
 
-    /** The latest poses */
+    /** The latest poses. */
     private final Pose3d[] latestUsedPoses = new Pose3d[cameras.length];
-    /** The latest trig poses */
+    /** The latest trig poses. */
     private final Pose3d[] latestUsedTrigPoses = new Pose3d[cameras.length];
 
-    /** Intialize vision */
+    /** Intialize vision. */
     public Vision() {
         for (int i = 0; i < cameras.length; i++) {
             latestUsedPoses[i] = Pose3d.kZero;
@@ -206,13 +206,13 @@ public class Vision extends SubsystemBase implements BaseVision {
         }
     }
 
-    /** Periodically update vision estimates */
+    /** Periodically update vision estimates. */
     @Override
     public void periodic() {
         updateVisionEstimates();
     }
 
-    /** Periodically update the sim */
+    /** Periodically update the sim. */
     @Override
     public void simulationPeriodic() {
         sim.update(simPoseSupplier.get());

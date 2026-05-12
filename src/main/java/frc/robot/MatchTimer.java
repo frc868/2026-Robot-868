@@ -1,33 +1,28 @@
 package frc.robot;
 
+import java.util.Optional;
+
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import static frc.robot.MatchTimer.Constants.*;
-
+/** A utility to provide match phase and time data to the driver. */
 @LoggedObject
 public class MatchTimer {
-    public static final class Constants {
-        public static enum MatchPhase {
-            GOOD_LUCK,
-            AUTO,
-            TRANSITION,
-            SHIFT1,
-            SHIFT2,
-            SHIFT3,
-            SHIFT4,
-            ENDGAME,
-            GREAT_DRIVING
-        }
-    }
+    /** The timer for this utility. */
+    private Timer timer = new Timer();
 
-    Timer timer = new Timer();
+    /** Whether the current alliance hub is active. */
+    @Log
+    public final Trigger isAllianceHubActive;
 
-    /** Initialize the match timer */
+    /** Initialize the match timer. */
     public MatchTimer() {
         RobotModeTriggers.autonomous().onTrue(Commands.runOnce(() -> {
             timer.reset();
@@ -35,30 +30,91 @@ public class MatchTimer {
         }));
         RobotModeTriggers.disabled().onTrue(Commands.runOnce(timer::stop).ignoringDisable(true));
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(timer::start));
+
+        // lifted directly from WPILib 2026 docs
+        isAllianceHubActive = new Trigger(() -> {
+            Optional<Alliance> alliance = DriverStation.getAlliance();
+            // If we have no alliance, we cannot be enabled, therefore no hub.
+            if (alliance.isEmpty()) {
+                return false;
+            }
+            // Hub is always enabled in autonomous.
+            if (DriverStation.isAutonomousEnabled()) {
+                return true;
+            }
+            // At this point, if we're not teleop enabled, there is no hub.
+            if (!DriverStation.isTeleopEnabled()) {
+                return false;
+            }
+
+            // We're teleop enabled, compute.
+            double matchTime = DriverStation.getMatchTime();
+            String gameData = DriverStation.getGameSpecificMessage();
+            // If we have no game data, we cannot compute, assume hub is active, as its
+            // likely early in teleop.
+            if (gameData.isEmpty()) {
+                return true;
+            }
+            boolean redInactiveFirst = false;
+            switch (gameData.charAt(0)) {
+                case 'R' -> redInactiveFirst = true;
+                case 'B' -> redInactiveFirst = false;
+                default -> {
+                    // If we have invalid game data, assume hub is active.
+                    return true;
+                }
+            }
+
+            // Shift was is active for blue if red won auto, or red if blue won auto.
+            boolean shift1Active = switch (alliance.get()) {
+                case Red -> !redInactiveFirst;
+                case Blue -> redInactiveFirst;
+            };
+
+            if (matchTime > 130) {
+                // Transition shift, hub is active.
+                return true;
+            } else if (matchTime > 105) {
+                // Shift 1
+                return shift1Active;
+            } else if (matchTime > 80) {
+                // Shift 2
+                return !shift1Active;
+            } else if (matchTime > 55) {
+                // Shift 3
+                return shift1Active;
+            } else if (matchTime > 30) {
+                // Shift 4
+                return !shift1Active;
+            } else {
+                // End game, hub always active.
+                return true;
+            }
+        });
     }
 
     @Log
-    public MatchPhase getPhase() {
+    public String getPhase() {
         double t = timer.get();
 
         if (t == 0)
-            return MatchPhase.GOOD_LUCK;
+            return "GOOD LUCK";
         if (t < 20)
-            return MatchPhase.AUTO;
+            return "Auto";
         if (t < 30)
-            return MatchPhase.TRANSITION;
+            return "Transition";
         if (t < 55)
-            return MatchPhase.SHIFT1;
+            return "Shift 1";
         if (t < 80)
-            return MatchPhase.SHIFT2;
+            return "Shift 2";
         if (t < 105)
-            return MatchPhase.SHIFT3;
+            return "Shift 3";
         if (t < 130)
-            return MatchPhase.SHIFT4;
+            return "Shift 4";
         if (t < 160)
-            return MatchPhase.ENDGAME;
+            return "Endgame";
 
-        return MatchPhase.GREAT_DRIVING;
+        return "GREAT DRIVING!";
     }
 
     public double getTimeToNextPhase() {

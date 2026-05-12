@@ -14,19 +14,19 @@ import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.FieldConstants;
 
-/** A utility to calculate different places the robot should shoot to */
+/** A utility to calculate different places the robot should shoot to. */
 @LoggedObject
 public class ShotCalculator extends SubsystemBase {
-    /** The unchanging variables of this utility */
+    /** The unchanging variables of this utility. */
     public static final class Constants {
         /**
-         * How many iterations the {@link ShootOnTheFlyCalculator} should run through
+         * How many iterations the {@link ShootOnTheFlyCalculator} should run through.
          */
         public static final int MAX_ITERATIONS = 5;
-        /** The time tolerance for the {@link ShootOnTheFlyCalculator} */
+        /** The time tolerance for the {@link ShootOnTheFlyCalculator}. */
         public static final Time TIME_TOLERANCE = Seconds.of(0.01);
 
-        /** The look up table for the time to reach the hub at a given distance */
+        /** The look up table for the time to reach the hub at a given distance. */
         public static final InterpolatingTreeMap<Distance, Time> HUB_DISTANCE_TO_TIME_OF_FLIGHT = new InterpolatingTreeMap<>(
                 (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
                 (a, b, t) -> Seconds.of(MathUtil.interpolate(a.in(Seconds), b.in(Seconds), t)));
@@ -42,7 +42,7 @@ public class ShotCalculator extends SubsystemBase {
             HUB_DISTANCE_TO_TIME_OF_FLIGHT.put(Feet.of(18.3), Seconds.of(1.392));
         }
         /**
-         * The look up table for the time to reach a passing pose at a given distance
+         * The look up table for the time to reach a passing pose at a given distance.
          */
         public static final InterpolatingTreeMap<Distance, Time> PASSING_DISTANCE_TO_TIME_OF_FLIGHT = new InterpolatingTreeMap<>(
                 (a, b, query) -> MathUtil.inverseInterpolate(a.in(Meters), b.in(Meters), query.in(Meters)),
@@ -65,7 +65,7 @@ public class ShotCalculator extends SubsystemBase {
     private Drivetrain drivetrain;
     private Shooter shooter;
 
-    /** Initialize the shot calculator */
+    /** Initialize the shot calculator. */
     public ShotCalculator(Drivetrain drivetrain, Shooter shooter, Turret turret) {
         this.turret = turret;
         this.drivetrain = drivetrain;
@@ -73,7 +73,7 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
-     * Gets whether the robot should be passing
+     * Gets whether the robot should be passing.
      * 
      * @return true if yes, false otherwise
      */
@@ -86,7 +86,7 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
-     * Get the shortest distance to any pose
+     * Get the shortest distance to any pose.
      * 
      * @param targetPose the pose to target
      * @return the distance
@@ -98,7 +98,7 @@ public class ShotCalculator extends SubsystemBase {
 
     /**
      * Get the effective position of any target considering robot velocities,
-     * accelerations, and time of flight for either a passing shot or a hub shot
+     * accelerations, and time of flight for either a passing shot or a hub shot.
      * 
      * @param targetPose the static pose to aim for
      * @param passing    whether the pose is for passing
@@ -119,11 +119,12 @@ public class ShotCalculator extends SubsystemBase {
                     }
                 },
                 Constants.MAX_ITERATIONS,
-                Constants.TIME_TOLERANCE.in(Seconds)).effectiveTargetPose();
+                Constants.TIME_TOLERANCE.in(Seconds))
+                .effectiveTargetPose();
     }
 
     /**
-     * Get the pose of the current alliance's hub
+     * Get the pose of the current alliance's hub.
      * 
      * @return the pose
      */
@@ -134,7 +135,7 @@ public class ShotCalculator extends SubsystemBase {
 
     /**
      * Get the effective pose of the alliance hub considering robot velocities,
-     * accelerations, and time of flight
+     * accelerations, and time of flight.
      * 
      * @return the effective pose
      */
@@ -144,7 +145,7 @@ public class ShotCalculator extends SubsystemBase {
     }
 
     /**
-     * Get the nearest passing pose on the current alliance's side
+     * Get the nearest passing pose on the current alliance's side.
      * 
      * @return the pose
      */
@@ -167,7 +168,7 @@ public class ShotCalculator extends SubsystemBase {
 
     /**
      * Get the effective pose of the nearest alliance passing pose considering robot
-     * velocities, accelerations, and time of flight
+     * velocities, accelerations, and time of flight.
      * 
      * @return the effective pose
      */
@@ -178,7 +179,7 @@ public class ShotCalculator extends SubsystemBase {
 
     /**
      * Get the adaptive pose for shooting. Either nearest passing pose if in the
-     * neutral zone or the alliance hub pose if on the alliance side
+     * neutral zone or the alliance hub pose if on the alliance side.
      * 
      * @return the pose
      */
@@ -195,7 +196,7 @@ public class ShotCalculator extends SubsystemBase {
      * Get the effective pose of the adaptive pose for shooting (either nearest
      * passing pose if in the neutral zone or the alliance hub pose if on the
      * alliance side) considering robot velocities, accelerations, and time of
-     * flight
+     * flight.
      * 
      * @return the pose
      */

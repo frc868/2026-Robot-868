@@ -9,10 +9,12 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DynamicMotionMagicVoltage;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.techhounds.houndutil.HoundConstants;
 import com.techhounds.houndutil.houndlib.Utils;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.SignalManager;
@@ -35,13 +37,14 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.subsystems.Turret.Constants.POSITION;
 
-/** The rotating turret of the robot */
+/** The rotating turret of the robot. */
 @LoggedObject
 public class Turret extends SubsystemBase implements BasePivot<POSITION> {
-    /** The unchanging variables of this mechanism */
+    /** The unchanging variables of this mechanism. */
     public static final class Constants {
-        /** The set positions the turret */
+        /** The set positions the turret. */
         public static enum POSITION {
             ZERO(Degrees.of(0.0)),
             STOW(Degrees.of(-45.0)),
@@ -55,89 +58,92 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
             }
         }
 
-        /** The CAN ID of the motor */
+        /** The CAN ID of the motor. */
         public static final int CAN_ID = 23;
-        /** The CAN bus the motor is on */
+        /** The CAN bus the motor is on. */
         public static final String CAN_BUS = "canivore";
 
-        /** The current limit of the motor */
+        /** The current limit of the motor. */
         public static final Current CURRENT_LIMIT = Amps.of(80);
 
-        /** The gear ratio between the motor and the turret */
+        /** The gear ratio between the motor and the turret. */
         public static final double GEAR_RATIO = 54.0 / 1.0;
-        /** The direction the motor should spin with positive voltage */
+        /** The direction the motor should spin with positive voltage. */
         public static final InvertedValue INVERSION = InvertedValue.Clockwise_Positive;
 
-        /** The S gain for the turret rotation */
+        /** The S gain for the turret rotation. */
         public static final double kS = RobotBase.isReal() ? 0.25 : 0.0;
-        /** The V gain for the turret rotation */
+        /** The V gain for the turret rotation. */
         public static final double kV = RobotBase.isReal() ? 0.09 : 0.12;
-        /** The A gain for the turret rotation */
+        /** The A gain for the turret rotation. */
         public static final double kA = RobotBase.isReal() ? 0.012 : 0.015;
 
-        /** The P gain for the turret rotation */
+        /** The P gain for the turret rotation. */
         public static final double kP = RobotBase.isReal() ? 120.0 : 65.0;
-        /** The I gain for the turret rotation */
+        /** The I gain for the turret rotation. */
         public static final double kI = RobotBase.isReal() ? 0.0 : 0.0;
-        /** The D gain for the turret rotation */
+        /** The D gain for the turret rotation. */
         public static final double kD = RobotBase.isReal() ? 0.1 : 2.5;
 
-        /** How aggressively rotation should compensate for drivetrain velocity */
+        /** How aggressively rotation should compensate for drivetrain velocity. */
         public static final double kAngularVelocityCompensation = GEAR_RATIO * -kV * 4.0;
 
-        /** The acceptable distance from the goal position */
+        /** The acceptable distance from the goal position. */
         public static final Angle TOLERANCE = Degrees.of(7.5);
-        /** The cruise velocity for motion profiling */
+        /** The cruise velocity for motion profiling. */
         public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2.66);
-        /** The acceleration for motion profiling */
+        /** The acceleration for motion profiling. */
         public static final AngularAcceleration MAX_ACCELERATION = DegreesPerSecondPerSecond.of(Double.MAX_VALUE);
 
         /**
          * The distance from the edge of center of rotation to the furthest point on the
-         * shooter
+         * shooter.
          */
         public static final Distance ARM_LENGTH = Meters.of(0.15);
         /**
-         * The combined mass of the moving parts, including the shooter and shooter hood
+         * The combined mass of the moving parts, including the shooter and shooter
+         * hood.
          */
         public static final Mass MASS = Pounds.of(8.107);
-        /** A representation of the motor's gearbox */
+        /** A representation of the motor's gearbox. */
         public static final DCMotor MOTOR_GEARBOX_REPR = DCMotor.getKrakenX60Foc(1);
     }
 
-    /** The motor that drives the turret */
+    /** The motor that drives the turret. */
     @Log
     private final TalonFX motor;
 
-    /** A signal containing the angle of the turret */
+    /** A signal containing the angle of the turret. */
     private final StatusSignal<Angle> positionSignal;
-    /** A signal containing the velocity of the turret */
+    /** A signal containing the velocity of the turret. */
     private final StatusSignal<AngularVelocity> velocitySignal;
-    /** A signal containing the acceleration of the turret */
+    /** A signal containing the acceleration of the turret. */
     private final StatusSignal<AngularAcceleration> accelerationSignal;
-    /** A signal containing the applied voltage of the turret */
+    /** A signal containing the applied voltage of the turret. */
     private final StatusSignal<Voltage> voltageSignal;
 
-    /** The System Identification (SysId) routine of the turret */
+    /** The System Identification (SysId) routine of the turret. */
     private final SysIdRoutine sysIdRoutine;
-    /** The mutable voltage used when running a SysId routine */
+    /** The mutable voltage used when running a SysId routine. */
     private final MutVoltage sysIdAppliedVoltageMeasure = Volts.mutable(0);
-    /** The mutable position used when running a SysId routine */
+    /** The mutable position used when running a SysId routine. */
     private final MutAngle sysIdPositionMeasure = Rotations.mutable(0);
-    /** The mutable velocity used when running a SysId routine */
+    /** The mutable velocity used when running a SysId routine. */
     private final MutAngularVelocity sysIdVelocityMeasure = RotationsPerSecond.mutable(0);
 
-    /** The position for the turret to target */
+    /** The position for the turret to target. */
     @Log
     private Angle goalPosition = POSITION.ZERO.value;
 
-    /** The controller to request a position */
+    /** The controller to request a position. */
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,
             MAX_ACCELERATION).withEnableFOC(true).withUseTimesync(true);
-    /** The controller to set a voltage */
+    /** The controller to set a voltage. */
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    /** The controller to request neutral output */
+    private final NeutralOut stopRequest = new NeutralOut();
 
-    /** The simulation representation of the turret */
+    /** The simulation representation of the turret. */
     private final SingleJointedArmSim sim = new SingleJointedArmSim(
             MOTOR_GEARBOX_REPR,
             GEAR_RATIO,
@@ -150,13 +156,13 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     private final Drivetrain drivetrain;
 
-    /** Whether the turret has reached its goal position */
+    /** Whether the turret has reached its goal position. */
     public final Trigger isAtGoal;
 
-    /** Whether the subsystem has been zeroed. Always true in sim */
+    /** Whether the subsystem has been zeroed. Always true in sim. */
     private boolean initialized = RobotBase.isSimulation();
 
-    /** Initialize the turret */
+    /** Initialize the turret. */
     public Turret(Drivetrain drivetrain) {
         motor = new TalonFX(CAN_ID, CAN_BUS);
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
@@ -204,11 +210,11 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         setDefaultCommand(moveToCurrentGoalCommand());
     }
 
-    /** Update simulation specific stuff */
+    /** Update simulation specific stuff. */
     @Override
     public void simulationPeriodic() {
         sim.setInputVoltage(motor.getSimState().getMotorVoltage());
-        sim.update(0.020);
+        sim.update(HoundConstants.LOOP_TIME.in(Seconds));
 
         motor.getSimState().setRawRotorPosition(sim.getAngleRads() / (2 * Math.PI) * GEAR_RATIO);
         motor.getSimState().setRotorVelocity(sim.getVelocityRadPerSec() / (2 * Math.PI) * GEAR_RATIO);
@@ -228,27 +234,28 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         initialized = true;
     }
 
-    // only for testing
-    public Command trimAngleCommand(Supplier<Angle> trim) {
-        return Commands.runOnce(() -> {
-            motor.setPosition(getPosition().plus(trim.get()));
-        });
-    }
-
     @Override
     public void setVoltage(Voltage voltage) {
-        motor.setControl(
-                voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
-                        getPosition(), POSITION.MIN.value, POSITION.MAX.value)));
+        if (initialized) {
+            motor.setControl(
+                    voltageRequest.withOutput(Utils.applySoftStops(Volts.of(MathUtil.clamp(voltage.in(Volts), -12, 12)),
+                            getPosition(), POSITION.MIN.value, POSITION.MAX.value)));
+        } else {
+            motor.setControl(stopRequest);
+        }
     }
 
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            motor.setControl(positionRequest
-                    .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value))
-                    .withFeedForward(RadiansPerSecond.of(drivetrain.swerve.getChassisSpeeds().omegaRadiansPerSecond)
-                            .in(RotationsPerSecond) * kAngularVelocityCompensation));
+            if (initialized) {
+                motor.setControl(positionRequest
+                        .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value))
+                        .withFeedForward(RadiansPerSecond.of(drivetrain.swerve.getChassisSpeeds().omegaRadiansPerSecond)
+                                .in(RotationsPerSecond) * kAngularVelocityCompensation));
+            } else {
+                motor.setControl(stopRequest);
+            }
         }).withName("turret.moveToCurrentGoal");
     }
 
@@ -306,7 +313,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * Determines the shortest path to a given angle by wrapping when shorter
+     * Determines the shortest path to a given angle by wrapping when shorter.
      * 
      * @param currentAngle the current angle of the turret
      * @param goalAngle    the target angle of the turret
@@ -330,7 +337,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * Creates a command that has the turret target a given pose on the field
+     * Creates a command that has the turret target a given pose on the field.
      * 
      * @param targetPoseSupplier the pose to target
      * @return the command
@@ -351,7 +358,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * Creates a command that has the turret target a given pose on the field while
-     * the robot is moving
+     * the robot is moving.
      * 
      * @param targetPoseSupplier the pose to target
      * @return the command
@@ -372,7 +379,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * A command to run the WPILib System Identification routine quasistatically in
-     * the desired direction
+     * the desired direction.
      * 
      * @param direction the desired direction
      * @return the command
@@ -383,7 +390,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * A command to run the WPILib System Identification routine dynamically in the
-     * desired direction
+     * desired direction.
      * 
      * @param direction the desired direction
      * @return the command
@@ -393,7 +400,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * A method to return whether the turret is at its target position
+     * Get whether the turret is at its target position.
      * 
      * @return true if yes, false otherwise
      */
@@ -403,7 +410,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * Get the pose of the turret
+     * Get the pose of the turret.
      * 
      * @return the pose
      */
@@ -415,7 +422,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * Get the absolute pose of the turret on the field (drivetrain pose + turret
-     * pose)
+     * pose).
      * 
      * @return the pose of the turret
      */
@@ -428,7 +435,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     /**
      * Get the absolute pose of the turret on the field (drivetrain pose + turret
-     * offset) adjusted for phase delay
+     * offset) adjusted for phase delay.
      * 
      * @return the pose of the turret
      */
@@ -440,7 +447,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     }
 
     /**
-     * A method to return whether the turret has been zeroed
+     * Get whether the turret has been zeroed.
      * 
      * @return true if yes, false otherwise
      */

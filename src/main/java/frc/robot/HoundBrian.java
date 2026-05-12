@@ -20,23 +20,23 @@ import frc.robot.subsystems.Turret;
  */
 @LoggedObject
 public class HoundBrian {
-    /** The button assigned to zero the drivetrain's gyro */
+    /** The button assigned to zero the drivetrain's gyro. */
     @Log
     private final DigitalInput drivetrainButton = new DigitalInput(0);
-    /** The button assigned to zero the intake's linear extension */
+    /** The button assigned to zero the intake's linear extension. */
     @Log
     private final DigitalInput intakeButton = new DigitalInput(1);
-    /** The button assigned to zero the turret's rotation */
+    /** The button assigned to zero the turret's rotation. */
     @Log
     private final DigitalInput turretButton = new DigitalInput(2);
-    /** The button assigned to zero the hood's angle */
+    /** The button assigned to zero the hood's angle. */
     @Log
     private final DigitalInput shooterHoodButton = new DigitalInput(3);
-    /** A switch used to coast all motors when flipped */
+    /** A switch used to coast all motors when flipped. */
     @Log
     private final DigitalInput coastSwitch = new DigitalInput(6);
 
-    /** Intitialize the HoundBrian */
+    /** Intitialize the HoundBrian. */
     public HoundBrian(Drivetrain drivetrain, Intake intake, Turret turret, ShooterHood shooterHood) {
         new Trigger(drivetrainButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 drivetrain.resetGyroCommand().ignoringDisable(true));
@@ -50,15 +50,13 @@ public class HoundBrian {
         new Trigger(shooterHoodButton::get).negate().and(DriverStation::isDisabled).onTrue(
                 shooterHood.resetPositionCommand().ignoringDisable(true));
 
-        // new
-        // Trigger(coastSwitch::get).negate().and(DriverStation::isDisabled).whileTrue(
-        // Commands.parallel(
-        // drivetrain.coastMotorsCommand(),
-        // // intake.coastMotorsCommand(),
-        // turret.coastMotorsCommand(),
-        // shooterHood.coastMotorsCommand()
-        // ).ignoringDisable(true));
+        new Trigger(coastSwitch::get).negate().and(DriverStation::isDisabled).whileTrue(
+                Commands.parallel(
+                        drivetrain.coastMotorsCommand(),
+                        // intake.coastMotorsCommand(),
+                        turret.coastMotorsCommand(),
+                        shooterHood.coastMotorsCommand()).ignoringDisable(true));
 
-        // FaultLogger.register(() -> !coastSwitch.get(), "HoundBrian", "coast switch is ON", FaultType.INFO);
+        FaultLogger.register(() -> !coastSwitch.get(), "HoundBrian", "coast switch is ON", FaultType.INFO);
     }
 }
