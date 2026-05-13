@@ -7,7 +7,7 @@
       "height": 811,
       "state": {
         "sidebar": {
-          "width": 272,
+          "width": 291,
           "expanded": [
             "/HoundLog",
             "/HoundLog/subsystems/turret/components",
@@ -23,31 +23,21 @@
             "/HoundLog/subsystems/shooterHood/position",
             "/HoundLog/subsystems/spindex/motor",
             "/HoundLog/subsystems/feeder/motor",
-            "/HoundLog/subsystems",
             "/NT",
-            "/NT/HoundLog",
-            "/NT/HoundLog/subsystems/intake/leftRollerMotor",
             "/NT/HoundLog/subsystems/shotCalculator/xYDistanceToAllianceHubPose",
-            "/NT/HoundLog/subsystems/intake/rightRollerMotor",
             "/HoundLog/subsystems/turret/position",
             "/HoundLog/subsystems/intake/goalPosition",
-            "/NT/HoundLog/subsystems",
             "/NT/HoundLog/subsystems/shooter/leftMotor",
             "/HoundLog/subsystems/hopper/motor",
-            "/HoundLog/houndbrian",
             "/HoundLog/subsystems/intake/position",
             "/HoundLog/subsystems/drivetrain/swerve",
             "/HoundLog/subsystems/drivetrain/swerve/control",
-            "/HoundLog/subsystems/superstructure",
-            "/HoundLog/subsystems/shooterHood",
-            "/HoundLog/subsystems/turret",
-            "/HoundLog/subsystems/shooter",
-            "/HoundLog/subsystems/hopper",
-            "/HoundLog/subsystems/feeder"
+            "/HoundLog/subsystems",
+            "/NT/HoundLog"
           ]
         },
         "tabs": {
-          "selected": 3,
+          "selected": 4,
           "tabs": [
             {
               "type": 0,
@@ -210,6 +200,23 @@
                     "logType": "Pose3d",
                     "visible": true,
                     "options": {}
+                  },
+                  {
+                    "type": "vision",
+                    "logKey": "NT:/HoundLog/subsystems/vision/detectedAprilTags",
+                    "logType": "Pose3d[]",
+                    "visible": true,
+                    "options": {
+                      "color": "#00ff00",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "axes",
+                    "logKey": "NT:/HoundLog/subsystems/vision/cameraPoses",
+                    "logType": "Pose3d[]",
+                    "visible": false,
+                    "options": {}
                   }
                 ],
                 "game": "FRC:2026 Field"
@@ -219,14 +226,14 @@
                 "cameraIndex": -2,
                 "orbitFov": 50,
                 "cameraPosition": [
-                  -0.9929092534658002,
-                  0.6390910763071358,
-                  0.7227211277680177
+                  -0.9230867826089597,
+                  0.9373797974790297,
+                  -1.0414698613271556
                 ],
                 "cameraTarget": [
-                  0.3076373101761199,
-                  -0.2441486014821239,
-                  -0.30698387519449105
+                  -0.016082041182878974,
+                  0.4033970758682367,
+                  -0.07566937400437512
                 ]
               },
               "controlsHeight": 287
@@ -247,5 +254,5 @@
     }
   ],
   "satellites": [],
-  "version": "26.0.1"
+  "version": "26.0.2"
 }
