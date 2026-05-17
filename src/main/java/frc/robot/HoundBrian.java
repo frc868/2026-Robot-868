@@ -16,7 +16,7 @@ import frc.robot.subsystems.Turret;
 
 /**
  * Bindings for HoundBrian, a custom button board we use to zero our subsystems'
- * positions
+ * positions.
  */
 @LoggedObject
 public class HoundBrian {

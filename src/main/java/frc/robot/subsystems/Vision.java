@@ -3,45 +3,34 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.*;
 import static frc.robot.subsystems.Vision.Constants.*;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Supplier;
 
-import org.photonvision.EstimatedRobotPose;
-import org.photonvision.simulation.VisionSystemSim;
-
-import com.techhounds.houndutil.houndlib.AprilTagPhotonCamera;
-import com.techhounds.houndutil.houndlib.AprilTagPhotonCamera.PhotonCameraConstants;
+import com.techhounds.houndutil.houndlib.vision.AprilTagPhotonCamera;
+import com.techhounds.houndutil.houndlib.vision.AprilTagPhotonCameraGroup;
+import com.techhounds.houndutil.houndlib.vision.AprilTagPhotonCamera.PhotonCameraConstants;
 import com.techhounds.houndutil.houndlib.TriConsumer;
-import com.techhounds.houndutil.houndlib.subsystems.BaseVision;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
-import edu.wpi.first.apriltag.AprilTag;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.Pair;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 /** The robot's vision subsystem for x, y positioning. */
 @LoggedObject
-public class Vision extends SubsystemBase implements BaseVision {
+public class Vision extends SubsystemBase {
     public static final class Constants {
         /**
          * The transformations from the center of the robot to each camera's sensor
@@ -99,6 +88,10 @@ public class Vision extends SubsystemBase implements BaseVision {
             CAMERA_CONSTANTS.FPS = 30.0;
             CAMERA_CONSTANTS.AVG_LATENCY = 30;
             CAMERA_CONSTANTS.STDDEV_LATENCY = 15;
+            CAMERA_CONSTANTS.TRIG_POSE_REJECT_DIST = Meters.of(4.0);
+            CAMERA_CONSTANTS.MIN_POSE_REJECT_HEIGHT = Meters.of(1.0).unaryMinus();
+            CAMERA_CONSTANTS.MAX_POSE_REJECT_HEIGHT = Meters.of(1.0);
+            CAMERA_CONSTANTS.TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
         }
 
         /**
@@ -122,263 +115,87 @@ public class Vision extends SubsystemBase implements BaseVision {
          */
         public static final Matrix<N3, N1> SINGLE_TAG_PRECISE_STD_DEVS = VecBuilder.fill(0.15, 0.15, Double.MAX_VALUE);
 
-        /** The layout of the AprilTags on the field. */
-        public static final AprilTagFieldLayout field = AprilTagFieldLayout
-                .loadField(AprilTagFields.k2026RebuiltWelded);
+        /**
+         * The max speed the robot can be travelling and still provide pose estimates.
+         */
+        public static final LinearVelocity MAX_POSE_ESTIMATION_SPEED = MetersPerSecond.of(0.8);
+        /**
+         * The max speed the robot can be travelling and still provide trig pose
+         * estimates.
+         */
+        public static final LinearVelocity MAX_PRECISE_POSE_ESTIMATION_SPEED = MetersPerSecond.of(2.0);
     }
-
-    /**
-     * The consumer for vision measurements, taking in the pose, the timestamp, and
-     * the standard deviations.
-     */
-    private TriConsumer<Pose2d, Double, Matrix<N3, N1>> visionMeasurementConsumer = null;
-
-    /**
-     * The consumer for trig vision measurements, taking in the pose, the timestamp,
-     * and the standard deviations.
-     */
-    private TriConsumer<Pose2d, Double, Matrix<N3, N1>> preciseVisionMeasurementConsumer = null;
-
-    /**
-     * The pose estimator to receive the latest robot position from (used for
-     * logging and the "closest to last pose" strategy).
-     */
-    private SwerveDrivePoseEstimator poseEstimator = null;
-
-    /**
-     * Pose supplier for a ground source of truth pose via odometry, for simulation.
-     */
-    private Supplier<Pose2d> simPoseSupplier = null;
-
-    /** Supplier for drivetrain heading, used to provide rotation information. */
-    private Supplier<Rotation2d> headingSupplier = null;
-
-    /**
-     * Supplier for drivetrain chassis speeds, used to disable pose estimation when
-     * moving too quickly.
-     */
-    private Supplier<ChassisSpeeds> chassisSpeedsSupplier = null;
-
-    /** A simulation of this vision subsystem. */
-    private final VisionSystemSim sim = new VisionSystemSim("main");
 
     /** A ThriftyCam on the back left of the robot, facing backwards. */
     private final AprilTagPhotonCamera camBackLeftBack = new AprilTagPhotonCamera("backLeftBack", ROBOT_TO_CAMS[0],
-            CAMERA_CONSTANTS, 0.2, 0.1, field);
+            CAMERA_CONSTANTS, 0.2, 0.1);
 
     /** A ThriftyCam on the back left of the robot, facing left. */
     private final AprilTagPhotonCamera camBackLeftLeft = new AprilTagPhotonCamera("backLeftLeft", ROBOT_TO_CAMS[1],
-            CAMERA_CONSTANTS, 0.2, 0.1, field);
+            CAMERA_CONSTANTS, 0.2, 0.1);
 
     /** A ThriftyCam on the back right of the robot, facing backwards. */
     private final AprilTagPhotonCamera camBackRightBack = new AprilTagPhotonCamera("backRightBack", ROBOT_TO_CAMS[2],
-            CAMERA_CONSTANTS, 0.2, 0.1, field);
+            CAMERA_CONSTANTS, 0.2, 0.1);
 
     /** A ThriftyCam on the back right of the robot, facing right. */
     private final AprilTagPhotonCamera camBackRightRight = new AprilTagPhotonCamera("backRightRight", ROBOT_TO_CAMS[3],
-            CAMERA_CONSTANTS, 0.2, 0.1, field);
+            CAMERA_CONSTANTS, 0.2, 0.1);
 
-    /** An array of all the cameras. */
-    private final AprilTagPhotonCamera[] cameras = new AprilTagPhotonCamera[] {
-            camBackLeftBack,
-            camBackLeftLeft,
-            camBackRightBack,
-            camBackRightRight
-    };
+    /** A group of all the cameras. */
+    @Log
+    private final AprilTagPhotonCameraGroup cameraGroup;
 
-    /** The latest poses. */
-    private final Pose3d[] latestUsedPoses = new Pose3d[cameras.length];
-    /** The latest trig poses. */
-    private final Pose3d[] latestUsedTrigPoses = new Pose3d[cameras.length];
+    /**
+     * Initialize the vision subsystem.
+     * 
+     * @param headingSupplier                  a supplier of the robot chassis'
+     *                                         heading
+     * @param chassisSpeedsSupplier            a supplier of the robot chassis'
+     *                                         speeds
+     * @param simPoseSupplier                  a supplier of the robot's sim pose
+     * @param poseEstimator                    the robot's pose estimator
+     * @param visionMeasurementConsumer        a consumer of vision measurements
+     * @param preciseVisionMeasurementConsumer a consumer of trig vision
+     *                                         measurements
+     */
+    public Vision(
+            Supplier<Rotation2d> headingSupplier,
+            Supplier<ChassisSpeeds> chassisSpeedsSupplier,
+            Supplier<Pose2d> simPoseSupplier,
+            SwerveDrivePoseEstimator poseEstimator,
+            TriConsumer<Pose2d, Double, Matrix<N3, N1>> visionMeasurementConsumer,
+            TriConsumer<Pose2d, Double, Matrix<N3, N1>> preciseVisionMeasurementConsumer) {
 
-    /** Intialize vision. */
-    public Vision() {
-        for (int i = 0; i < cameras.length; i++) {
-            latestUsedPoses[i] = Pose3d.kZero;
-            latestUsedTrigPoses[i] = Pose3d.kZero;
-        }
-
-        if (RobotBase.isSimulation()) {
-            sim.addAprilTags(field);
-            for (AprilTagPhotonCamera camera : cameras) {
-                sim.addCamera(camera.getSim(), camera.getRobotToCam());
-            }
-        }
+        cameraGroup = new AprilTagPhotonCameraGroup(
+                CAMERA_CONSTANTS.TAG_LAYOUT,
+                headingSupplier,
+                chassisSpeedsSupplier,
+                simPoseSupplier,
+                poseEstimator,
+                visionMeasurementConsumer,
+                preciseVisionMeasurementConsumer,
+                SINGLE_TAG_STD_DEVS,
+                MULTI_TAG_STD_DEVS,
+                MULTI_TAG_TELEOP_STD_DEVS,
+                SINGLE_TAG_PRECISE_STD_DEVS,
+                MAX_POSE_ESTIMATION_SPEED,
+                MAX_PRECISE_POSE_ESTIMATION_SPEED,
+                camBackLeftBack,
+                camBackLeftLeft,
+                camBackRightBack,
+                camBackRightRight);
     }
 
     /** Periodically update vision estimates. */
     @Override
     public void periodic() {
-        updateVisionEstimates();
+        cameraGroup.updateVisionEstimates();
     }
 
     /** Periodically update the sim. */
     @Override
     public void simulationPeriodic() {
-        sim.update(simPoseSupplier.get());
-    }
-
-    @Override
-    public void updateVisionEstimates() {
-        Pose2d prevEstimatedRobotPose = poseEstimator.getEstimatedPosition();
-
-        final ChassisSpeeds speeds = chassisSpeedsSupplier.get();
-        final double normSpeed = new Translation2d(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond).getNorm();
-        final boolean isAuto = DriverStation.isAutonomous();
-
-        final Rotation2d heading = headingSupplier.get();
-        final double now = Timer.getFPGATimestamp();
-
-        for (int i = 0; i < cameras.length; i++) {
-            AprilTagPhotonCamera photonCamera = cameras[i];
-
-            photonCamera.addHeadingData(now, heading);
-            photonCamera.update(prevEstimatedRobotPose, SINGLE_TAG_STD_DEVS,
-                    isAuto ? MULTI_TAG_STD_DEVS : MULTI_TAG_TELEOP_STD_DEVS);
-
-            List<Pair<EstimatedRobotPose, Matrix<N3, N1>>> robotPoses = photonCamera.getEstimatedRobotPoses();
-            List<EstimatedRobotPose> trigPoses = photonCamera.getEstimatedTrigPoses();
-
-            latestUsedPoses[i] = Pose3d.kZero;
-            latestUsedTrigPoses[i] = Pose3d.kZero;
-
-            for (Pair<EstimatedRobotPose, Matrix<N3, N1>> item : robotPoses) {
-                EstimatedRobotPose estPose = item.getFirst();
-                Matrix<N3, N1> stddevs = item.getSecond();
-
-                latestUsedPoses[i] = estPose.estimatedPose;
-
-                if (!isAuto || normSpeed < 0.8) {
-                    visionMeasurementConsumer.accept(estPose.estimatedPose.toPose2d(), estPose.timestampSeconds,
-                            stddevs);
-                }
-            }
-
-            for (EstimatedRobotPose trigPose : trigPoses) {
-                latestUsedTrigPoses[i] = trigPose.estimatedPose;
-
-                if (!isAuto || normSpeed < 2.0) {
-                    preciseVisionMeasurementConsumer.accept(
-                            trigPose.estimatedPose.toPose2d(),
-                            trigPose.timestampSeconds,
-                            SINGLE_TAG_PRECISE_STD_DEVS);
-                }
-            }
-        }
-    }
-
-    @Log
-    @Override
-    public Pose3d[] getCameraPoses() {
-        if (poseEstimator == null) {
-            return new Pose3d[0];
-        }
-
-        List<Pose3d> poses = new ArrayList<>();
-        Pose2d robotPose = poseEstimator.getEstimatedPosition();
-        for (Transform3d transform : ROBOT_TO_CAMS) {
-            poses.add(new Pose3d(robotPose).plus(transform));
-        }
-        return poses.toArray(Pose3d[]::new);
-    }
-
-    @Override
-    public Pose3d[] getAprilTagPoses() {
-        List<Pose3d> poses = new ArrayList<>();
-        for (AprilTag tag : field.getTags()) {
-            poses.add(tag.pose);
-        }
-        return poses.toArray(Pose3d[]::new);
-    }
-
-    @Override
-    public void setPoseEstimator(SwerveDrivePoseEstimator poseEstimator) {
-        this.poseEstimator = poseEstimator;
-    }
-
-    @Override
-    public void setVisionMeasurementConsumer(TriConsumer<Pose2d, Double, Matrix<N3, N1>> visionMeasurementConsumer) {
-        this.visionMeasurementConsumer = visionMeasurementConsumer;
-    }
-
-    @Override
-    public void setPreciseVisionMeasurementConsumer(
-            TriConsumer<Pose2d, Double, Matrix<N3, N1>> preciseVisionMeasurementConsumer) {
-        this.preciseVisionMeasurementConsumer = preciseVisionMeasurementConsumer;
-    }
-
-    @Override
-    public void setSimPoseSupplier(Supplier<Pose2d> simPoseSupplier) {
-        this.simPoseSupplier = simPoseSupplier;
-    }
-
-    @Override
-    public void setChassisSpeedsSupplier(Supplier<ChassisSpeeds> chassisSpeedsSupplier) {
-        this.chassisSpeedsSupplier = chassisSpeedsSupplier;
-    }
-
-    @Override
-    public void setHeadingSupplier(Supplier<Rotation2d> headingSupplier) {
-        this.headingSupplier = headingSupplier;
-    }
-
-    @Log
-    @Override
-    public Pose3d[] getEstimatedRobotPoses() {
-        return new Pose3d[] {
-                camBackLeftBack.getLoggedEstimatedRobotPose(),
-                camBackLeftLeft.getLoggedEstimatedRobotPose(),
-                camBackRightBack.getLoggedEstimatedRobotPose(),
-                camBackRightRight.getLoggedEstimatedRobotPose()
-        };
-    }
-
-    @Log
-    @Override
-    public Pose3d[] getEstimatedPreciseRobotPoses() {
-        return new Pose3d[] {
-                camBackLeftBack.getLoggedEstimatedTrigRobotPose(),
-                camBackLeftLeft.getLoggedEstimatedTrigRobotPose(),
-                camBackRightBack.getLoggedEstimatedTrigRobotPose(),
-                camBackRightRight.getLoggedEstimatedTrigRobotPose()
-        };
-    }
-
-    @Log
-    @Override
-    public Pose3d[] getLastUsedRobotPoses() {
-        return latestUsedPoses.clone();
-    }
-
-    @Log
-    @Override
-    public Pose3d[] getLastUsedPreciseRobotPoses() {
-        return latestUsedTrigPoses.clone();
-    }
-
-    @Log
-    @Override
-    public Pose3d[] getDetectedAprilTags() {
-        Pose3d[][] detectedTags = {
-                camBackLeftBack.getLoggedDetectedAprilTags(),
-                camBackLeftLeft.getLoggedDetectedAprilTags(),
-                camBackRightBack.getLoggedDetectedAprilTags(),
-                camBackRightRight.getLoggedDetectedAprilTags()
-        };
-
-        int totalSize = 0;
-        for (Pose3d[] tags : detectedTags) {
-            totalSize += tags.length;
-        }
-
-        Pose3d[] result = new Pose3d[totalSize];
-        int index = 0;
-        for (Pose3d[] tags : detectedTags) {
-            for (Pose3d tag : tags) {
-                result[index++] = tag;
-            }
-        }
-
-        return result;
+        cameraGroup.updateSim();
     }
 }

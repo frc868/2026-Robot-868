@@ -136,10 +136,12 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
     private Angle goalPosition = POSITION.ZERO.value;
 
     /** The controller to request a position. */
+    @Log
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(goalPosition, MAX_VELOCITY,
             MAX_ACCELERATION).withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a voltage. */
-    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    @Log
+    private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
     /** The controller to request neutral output */
     private final NeutralOut stopRequest = new NeutralOut();
 

@@ -56,10 +56,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.Controls;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.BACK_RIGHT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_LEFT;
-import frc.robot.subsystems.Drivetrain.Constants.FRONT_RIGHT;
 
 /**
  * The robot's swerve drive subsystem, comprised of four SDS Mk5n swerve

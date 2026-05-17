@@ -157,9 +157,11 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
     public AngularVelocity goalVelocity = IDLE_VELOCITY;
 
     /** The controller to request a velocity. */
+    @Log
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(goalVelocity)
             .withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a voltage. */
+    @Log
     private final VoltageOut voltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
 
     /** A signal containing the velocity of the flywheel. */

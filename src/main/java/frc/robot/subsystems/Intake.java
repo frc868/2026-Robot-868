@@ -164,6 +164,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     private Distance goalPosition = LINEAR.POSITION.ZERO.value;
 
     /** The controller to request a position. */
+    @Log
     private final DynamicMotionMagicVoltage positionRequest = new DynamicMotionMagicVoltage(
             Rotations.of(goalPosition.in(Meters) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)),
             RotationsPerSecond
@@ -172,11 +173,13 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
                     / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)))
             .withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a linear voltage. */
-    private final VoltageOut linearVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    @Log
+    private final VoltageOut linearVoltageRequest = new VoltageOut(0.0).withEnableFOC(true).withUseTimesync(true);
     /** The controller to request neutral linear output */
     private final NeutralOut stopRequest = new NeutralOut();
     /** The controller to set a roller voltage. */
-    private final VoltageOut rollerVoltageRequest = new VoltageOut(0).withEnableFOC(true).withUseTimesync(true);
+    @Log
+    private final VoltageOut rollerVoltageRequest = new VoltageOut(0.0);
 
     /** A signal containing the angle of the intake pinions. */
     private final StatusSignal<Angle> positionLinearSignal;

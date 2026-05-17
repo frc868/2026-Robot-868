@@ -42,7 +42,14 @@ public class RobotContainer {
     @Log(groups = "subsystems")
     Drivetrain drivetrain = new Drivetrain();
     @Log(groups = "subsystems")
-    Vision vision = new Vision();
+    Vision vision = new Vision(
+        drivetrain.swerve::getRotation,
+        drivetrain.swerve::getChassisSpeeds,
+        drivetrain.swerve::getSimPose,
+        drivetrain.swerve.getPoseEstimator(),
+        drivetrain.swerve::addVisionMeasurement,
+        drivetrain.swerve::addPreciseVisionMeasurement
+    );
     @Log(groups = "subsystems")
     Turret turret = new Turret(drivetrain);
     @Log(groups = "subsystems")
@@ -83,13 +90,6 @@ public class RobotContainer {
         }
 
         RobotController.setBrownoutVoltage(Volts.of(6.0));
-
-        vision.setSimPoseSupplier(drivetrain.swerve::getSimPose);
-        vision.setPoseEstimator(drivetrain.swerve.getPoseEstimator());
-        vision.setChassisSpeedsSupplier(drivetrain.swerve::getChassisSpeeds);
-        vision.setHeadingSupplier(drivetrain.swerve::getRotation);
-        vision.setVisionMeasurementConsumer(drivetrain.swerve::addVisionMeasurement);
-        vision.setPreciseVisionMeasurementConsumer(drivetrain.swerve::addPreciseVisionMeasurement);
 
         configureBindings();
         configureAuto();
