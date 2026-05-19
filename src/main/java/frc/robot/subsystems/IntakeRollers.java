@@ -3,6 +3,7 @@ package frc.robot.subsystems;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
@@ -11,13 +12,18 @@ import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
 import com.techhounds.houndutil.houndlog.annotations.Log;
 import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static frc.robot.subsystems.IntakeRollers.Constants.*;
 @LoggedObject
@@ -46,6 +52,9 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
         public static final double INTAKE_KV = 0.0;
         public static final double INTAKE_KA = 0.0;
 
+        //Intake system characteristics for simulation
+        public static final DCMotor INTAKE_MOTOR = DCMotor.getKrakenX60Foc(2);
+        public static final MomentOfInertia INTAKE_MOI = KilogramSquareMeters.of(0.0003025894*5);
     }
     //Creates things to be later configured
     //Intake motors
@@ -60,7 +69,7 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
     private AngularVelocity intakeVelo = RotationsPerSecond.of(50);
     @Log
     private AngularVelocity outtakeVelo = RotationsPerSecond.of(-50);
-
+    private FlywheelSim intakeSim;
     public IntakeRollers() {
         //Initializes intake motors
         intakeRight = new TalonFX(Constants.INTAKE_RIGHT_ID,INTAKE_CANBUS);
@@ -87,11 +96,17 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
         intakeLeft.setControl(new Follower(INTAKE_RIGHT_ID, MotorAlignmentValue.Opposed));
 
         intakeControl = new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
+
+        intakeSim = new FlywheelSim(
+            LinearSystemId.createFlywheelSystem(INTAKE_MOTOR, INTAKE_MOI.in(KilogramSquareMeters), INTAKE_SENSOR_TO_MECHANISM_RATIO), 
+            INTAKE_MOTOR,
+             0.02);
     }
 
     @Override
     public Command runRollersCommand() {
-        return run(() -> intakeRight.setControl(intakeControl.withVelocity(intakeVelo))).withName("Intaking");
+        return run(()->intakeRight.setControl(new VoltageOut(12.0))).withName("Intaking");
+        //return run(() -> intakeRight.setControl(intakeControl.withVelocity(intakeVelo))).withName("Intaking");
     }
 
     @Override
@@ -103,5 +118,11 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
     public Command stopRollersCommand() {
         return run(() -> intakeRight.setControl(intakeControl.withVelocity(RotationsPerSecond.zero()))).withName("Stopping");
     }
-    
+    @Override
+    public void simulationPeriodic() {
+        intakeSim.setInput(intakeRight.getSimState().getMotorVoltage());
+        intakeSim.update(0.02);
+        intakeRight.getSimState().setRotorVelocity(intakeSim.getAngularVelocity());
+        intakeRight.getSimState().setRotorAcceleration(intakeSim.getAngularAcceleration());
+    }
 }
