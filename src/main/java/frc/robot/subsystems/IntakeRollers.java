@@ -34,14 +34,14 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
 public static final class Constants {
     
     // CAN IDs for intake roller motors
-    public static final int CAN_ID_RIGHT = 8;
-    public static final int CAN_ID_LEFT = 9;
+    public static final int CAN_ID_RIGHT_ROLLER = 8;
+    public static final int CAN_ID_LEFT_ROLLER = 9;
 
      // General current limit
     public static final int CURRENT_LIMIT = 20;
 
     // CAN bus name
-    public static final String INTAKE_CAN_BUS = "CANivore";
+    public static final String INTAKE_ROLLER_CAN_BUS = "roboRIO";
 
      // Supply current limit applied on real robot
     public static final Current CURRENT_LIMIT_INTAKE_ROLLERS = Amps.of(40);
@@ -94,8 +94,8 @@ public static final class Constants {
     public IntakeRollers() {
 
          // Initialize TalonFX motors on CANivore bus
-        rightRollerMotor = new TalonFX(CAN_ID_RIGHT, INTAKE_CAN_BUS);
-        leftRollerMotor = new TalonFX(CAN_ID_LEFT, INTAKE_CAN_BUS);
+        rightRollerMotor = new TalonFX(CAN_ID_RIGHT_ROLLER, INTAKE_ROLLER_CAN_BUS);
+        leftRollerMotor = new TalonFX(CAN_ID_LEFT_ROLLER, INTAKE_ROLLER_CAN_BUS);
 
         // Base TalonFX configuration for both motors
         TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
@@ -127,7 +127,7 @@ public static final class Constants {
         leftRollerMotor.getConfigurator().apply(intakeConfig);
 
         // Set left motor to follow right motor with opposed output so they spin in same direction
-        leftRollerMotor.setControl(new Follower(CAN_ID_RIGHT, MotorAlignmentValue.Opposed));
+        leftRollerMotor.setControl(new Follower(CAN_ID_RIGHT_ROLLER, MotorAlignmentValue.Opposed));
 
         // Initialize velocity control request
         intakeRollersControl = new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
