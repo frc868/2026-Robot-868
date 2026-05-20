@@ -43,16 +43,6 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism {
 
         public static final double LINEAR_SENSOR_TO_MECHANISM_RATIO = 48.0/11.0;
         public static final double ROTATIONS_TO_DISTANCE_RATIO = 1.0;
-
-         // Gear ratio between sensor and mechanism
-         public static final double INTAKE_LINEAR_SENSOR_TO_MECHANISM_RATIO = 1.0;
-
-         // PID + feedforward gains for velocity control
-         public static final double INTAKE_LINEAR_kP = 0.0;
-         public static final double INTAKE_LINEAR_kI = 0.0;
-         public static final double INTAKE_LINEAR_kD = 0.0;
-         public static final double INTAKE_LINEAR_kA = 0.0;
-         public static final double INTAKE_LINEAR_kS = 0.0;
     }
     
     @Log 
