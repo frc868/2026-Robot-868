@@ -4,17 +4,49 @@
 
 package frc.robot;
 
+import com.ctre.phoenix6.SignalLogger;
+import com.techhounds.houndutil.houndlog.LogProfiles;
+import com.techhounds.houndutil.houndlog.LoggingManager;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.loggers.BooleanLogItem;
+import com.techhounds.houndutil.houndlog.loggers.LogGroup;
+
+import edu.wpi.first.wpilibj.DataLogManager;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.IntakeRollers;
 
 public class RobotContainer {
+      @Log(groups = "subsystems")
       Drivetrain drivetrain = new Drivetrain();
+      IntakeRollers intakeRollers = new IntakeRollers();
+
   public RobotContainer() {
+      LoggingManager.getInstance().registerObject(this);
+      LoggingManager.getInstance().addGroup(new LogGroup("roboRIO", LogProfiles.logRobotController()));
+      LoggingManager.getInstance().addLogger(new BooleanLogItem("isDSAttached", DriverStation::isDSAttached));
+
+    if (RobotBase.isReal()) {
+      SignalLogger.enableAutoLogging(true);
+      DataLogManager.logNetworkTables(true);
+      DriverStation.startDataLog(DataLogManager.getLog());
+      DataLogManager.start();
+    } else {
+      DriverStation.silenceJoystickConnectionWarning(true);    
+    }
+
+
     configureBindings();
+    RobotController.setBrownoutVoltage(6.0);
   }
 
-  private void configureBindings() {}
+  private void configureBindings() {
+    
+  }
 
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");

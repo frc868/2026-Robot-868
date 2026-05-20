@@ -11,6 +11,8 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BaseIntake;
+import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -18,6 +20,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+@LoggedObject
 public class IntakeRollers extends SubsystemBase implements BaseIntake {
 
 public static final class Constants {
@@ -39,12 +42,15 @@ public static final class Constants {
     public static final double INTAKE_kV = 0.0;
 
 }
+    @Log
     private TalonFX rightRollerMotor;
+    @Log
     private TalonFX leftRollerMotor;
     
     private VelocityTorqueCurrentFOC intakeRollersControl;
-
+    @Log
     private AngularVelocity intakeVelocity = RotationsPerSecond.of(50);
+    @Log
     private AngularVelocity outtakeVelocity = RotationsPerSecond.of(-50);
     
     public IntakeRollers() {
@@ -79,20 +85,17 @@ public static final class Constants {
 
     @Override
     public Command runRollersCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'runRollersCommand'");
+        return run(()->rightRollerMotor.setControl(intakeRollersControl.withVelocity(intakeVelocity))).withName("Intaking");
     }
 
     @Override
     public Command reverseRollersCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'reverseRollersCommand'");
+        return run(()->rightRollerMotor.setControl(intakeRollersControl.withVelocity(outtakeVelocity))).withName("Outtaking");
     }
 
     @Override
     public Command stopRollersCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'stopRollersCommand'");
+        return run(()->rightRollerMotor.setControl(intakeRollersControl.withVelocity(RotationsPerSecond.zero()))).withName("Stopping Intake Rollers");
     }
     
 }
