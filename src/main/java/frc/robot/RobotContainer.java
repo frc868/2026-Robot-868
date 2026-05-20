@@ -45,7 +45,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    
+    Controls.configureControls(intakeRollers, 0);
   }
 
   public Command getAutonomousCommand() {

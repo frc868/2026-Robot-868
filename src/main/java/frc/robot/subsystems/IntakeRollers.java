@@ -33,15 +33,26 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
 
 public static final class Constants {
     
+    // CAN IDs for intake roller motors
     public static final int CAN_ID_RIGHT = 8;
     public static final int CAN_ID_LEFT = 9;
+
+     // General current limit
     public static final int CURRENT_LIMIT = 20;
+
+    // CAN bus name
     public static final String INTAKE_CAN_BUS = "CANivore";
+
+     // Supply current limit applied on real robot
     public static final Current CURRENT_LIMIT_INTAKE_ROLLERS = Amps.of(40);
+
+      // Motor inversion so rollers spin in correct intake direction
     public static final InvertedValue INVERTED_RIGHT_ROLLER = InvertedValue.CounterClockwise_Positive;
+
+    // Gear ratio between sensor and roller mechanism
     public static final double INTAKE_SENSOR_TO_MECHANISM_RATIO = 1.5;
 
-    // Gain values for rollers
+    // PID + feedforward gains for velocity control
     public static final double INTAKE_kP = 0.0;
     public static final double INTAKE_kI = 0.0;
     public static final double INTAKE_kD = 0.0;
@@ -49,36 +60,58 @@ public static final class Constants {
     public static final double INTAKE_kS = 0.0;
     public static final double INTAKE_kV = 0.0;
 
+    // Motor model used for simulation
     public static final DCMotor INTAKE_MOTOR = DCMotor.getKrakenX60Foc(2);
+
+    // Estimated moment of inertia for intake rollers
     public static final MomentOfInertia INTAKE_ROLLER_MOI = KilogramSquareMeters.of(0.0003025894*5);
 
 }
+
+    // Primary intake roller motor
     @Log
     private TalonFX rightRollerMotor;
+
+    // Secondary roller motor following the primary
     @Log
     private TalonFX leftRollerMotor;
     
+    // Velocity-based FOC control request
     private VelocityTorqueCurrentFOC intakeRollersControl;
+
+    // Desired intake velocity
     @Log
     private AngularVelocity intakeVelocity = RotationsPerSecond.of(20);
+
+    // Desired outtake velocity
     @Log
     private AngularVelocity outtakeVelocity = RotationsPerSecond.of(-20);
     
+     // Flywheel simulation used during robot simulation
     private FlywheelSim intakeRollerSim;
     
+    // Creates and configures the intake rollers subsystem
     public IntakeRollers() {
+
+         // Initialize TalonFX motors on CANivore bus
         rightRollerMotor = new TalonFX(CAN_ID_RIGHT, INTAKE_CAN_BUS);
         leftRollerMotor = new TalonFX(CAN_ID_LEFT, INTAKE_CAN_BUS);
 
+        // Base TalonFX configuration for both motors
         TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
+
+         // Enable brake mode so rollers resist motion when idle
         intakeConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
+        // Only apply current limits on real hardware to prevent simulation issues
         if (RobotBase.isReal()){
             intakeConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT_INTAKE_ROLLERS);
             intakeConfig.CurrentLimits.withSupplyCurrentLimitEnable(true); 
         }
-
+        // Configure motor inversion so rollers spin in correct direction for intake when positive voltage is applied
         intakeConfig.MotorOutput.withInverted(INVERTED_RIGHT_ROLLER);
+
+        // Configure velocity PID + feedforward gains
         intakeConfig.Slot0
             .withKP(INTAKE_kP)
             .withKI(INTAKE_kI)
@@ -86,14 +119,20 @@ public static final class Constants {
             .withKA(INTAKE_kA)
             .withKS(INTAKE_kS)
             .withKV(INTAKE_kV);
-        
+        // Configure gear ratio
         intakeConfig.Feedback.withSensorToMechanismRatio(INTAKE_SENSOR_TO_MECHANISM_RATIO);
+
+        // Apply configuration to both motors
         rightRollerMotor.getConfigurator().apply(intakeConfig);
         leftRollerMotor.getConfigurator().apply(intakeConfig);
+
+        // Set left motor to follow right motor with opposed output so they spin in same direction
         leftRollerMotor.setControl(new Follower(CAN_ID_RIGHT, MotorAlignmentValue.Opposed));
 
+        // Initialize velocity control request
         intakeRollersControl = new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
         
+        // Initialize flywheel simulation with same parameters as real mechanism for accurate simulation behavior
         intakeRollerSim = new FlywheelSim(
             LinearSystemId.createFlywheelSystem(INTAKE_MOTOR, INTAKE_ROLLER_MOI.in(KilogramSquareMeters), INTAKE_SENSOR_TO_MECHANISM_RATIO),
             INTAKE_MOTOR, 0.02
@@ -119,9 +158,15 @@ public static final class Constants {
     
      @Override
      public void simulationPeriodic(){
+         // Apply motor voltage to simulation model
         intakeRollerSim.setInput(rightRollerMotor.getSimState().getMotorVoltage());
+
         intakeRollerSim.update(0.02);
+
+        // Update simulated sensor velocity
         rightRollerMotor.getSimState().setRotorVelocity(intakeRollerSim.getAngularVelocity());
+
+         // Update simulated acceleration
         rightRollerMotor.getSimState().setRotorAcceleration(intakeRollerSim.getAngularAcceleration());
      }
     
