@@ -7,7 +7,7 @@ import frc.robot.subsystems.*;
 public class Controls {
     public static void configureControls(IntakeRollers intake,int port){
         CommandXboxController controller = new CommandXboxController(port);
-        intake.setDefaultCommand(intake.stopRollersCommand());
+        intake.setDefaultCommand(intake.coastRollersCommand());
         controller.leftBumper().whileTrue(intake.runRollersCommand());
         controller.rightBumper().whileTrue(intake.reverseRollersCommand());
     }
