@@ -97,7 +97,7 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
         intakeLeft.getConfigurator().apply(intakeConfig);
         //Sets left motor to follow right motor
         intakeLeft.setControl(new Follower(INTAKE_RIGHT_ID, MotorAlignmentValue.Opposed));
-
+        
         intakeControl = new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
 
         intakeSim = new FlywheelSim(
@@ -118,7 +118,7 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
 
     @Override
     public Command stopRollersCommand() {
-        return run(() -> intakeRight.setControl(intakeControl.withVelocity(RotationsPerSecond.zero()))).withName("Stopping");
+        return run(() -> intakeRight.stopMotor()).withName("Stopping");
     }
     
     public Command coastRollersCommand() {
