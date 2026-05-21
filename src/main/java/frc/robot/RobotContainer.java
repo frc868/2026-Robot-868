@@ -23,6 +23,8 @@ import frc.robot.subsystems.IntakeRollers;
 public class RobotContainer {
       @Log(groups = "subsystems")
       Drivetrain drivetrain = new Drivetrain();
+
+      @Log(groups = "subsystems")
       IntakeRollers intakeRollers = new IntakeRollers();
 
   public RobotContainer() {
