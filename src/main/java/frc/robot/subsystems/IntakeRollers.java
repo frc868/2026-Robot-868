@@ -18,6 +18,7 @@ import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.MomentOfInertia;
@@ -37,14 +38,13 @@ public static final class Constants {
     public static final int CAN_ID_RIGHT_ROLLER = 8;
     public static final int CAN_ID_LEFT_ROLLER = 9;
 
-     // General current limit
-    public static final int CURRENT_LIMIT = 20;
-
-    // CAN bus name
-    public static final String INTAKE_ROLLER_CAN_BUS = "roboRIO";
-
      // Supply current limit applied on real robot
     public static final Current CURRENT_LIMIT_INTAKE_ROLLERS = Amps.of(40);
+
+    // CAN bus name
+    public static final String INTAKE_ROLLER_CANBUS = "roboRIO";
+
+
 
       // Motor inversion so rollers spin in correct intake direction
     public static final InvertedValue INVERTED_RIGHT_ROLLER = InvertedValue.CounterClockwise_Positive;
@@ -64,8 +64,12 @@ public static final class Constants {
     public static final DCMotor INTAKE_MOTOR = DCMotor.getKrakenX60Foc(2);
 
     // Estimated moment of inertia for intake rollers
-    public static final MomentOfInertia INTAKE_ROLLER_MOI = KilogramSquareMeters.of(0.0003025894*5);
+    public static final MomentOfInertia INTAKE_ROLLER_MOI = KilogramSquareMeters.of(0.0003025894);
 
+
+     //Intake goal velocities for intaking and outtaking
+        public static final AngularVelocity intakeVelocity = RotationsPerSecond.of(50);
+        public static final AngularVelocity outtakeVelocity  = RotationsPerSecond.of(-50);
 }
 
     // Primary intake roller motor
@@ -78,30 +82,23 @@ public static final class Constants {
     
     // Velocity-based FOC control request
     private VelocityTorqueCurrentFOC intakeRollersControl;
-
-    // Desired intake velocity
-    @Log
-    private AngularVelocity intakeVelocity = RotationsPerSecond.of(20);
-
-    // Desired outtake velocity
-    @Log
-    private AngularVelocity outtakeVelocity = RotationsPerSecond.of(-20);
     
      // Flywheel simulation used during robot simulation
+    private AngularVelocity goalVelocity = RotationsPerSecond.zero();
     private FlywheelSim intakeRollerSim;
     
     // Creates and configures the intake rollers subsystem
     public IntakeRollers() {
 
          // Initialize TalonFX motors on CANivore bus
-        rightRollerMotor = new TalonFX(CAN_ID_RIGHT_ROLLER, INTAKE_ROLLER_CAN_BUS);
-        leftRollerMotor = new TalonFX(CAN_ID_LEFT_ROLLER, INTAKE_ROLLER_CAN_BUS);
+        rightRollerMotor = new TalonFX(CAN_ID_RIGHT_ROLLER, INTAKE_ROLLER_CANBUS);
+        leftRollerMotor = new TalonFX(CAN_ID_LEFT_ROLLER, INTAKE_ROLLER_CANBUS);
 
         // Base TalonFX configuration for both motors
         TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
 
          // Enable brake mode so rollers resist motion when idle
-        intakeConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
+        intakeConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
 
         // Only apply current limits on real hardware to prevent simulation issues
         if (RobotBase.isReal()){
@@ -135,8 +132,7 @@ public static final class Constants {
         // Initialize flywheel simulation with same parameters as real mechanism for accurate simulation behavior
         intakeRollerSim = new FlywheelSim(
             LinearSystemId.createFlywheelSystem(INTAKE_MOTOR, INTAKE_ROLLER_MOI.in(KilogramSquareMeters), INTAKE_SENSOR_TO_MECHANISM_RATIO),
-            INTAKE_MOTOR, 0.02
-            );
+            INTAKE_MOTOR, 0.02);
 
     }
 
@@ -153,21 +149,28 @@ public static final class Constants {
 
     @Override
     public Command stopRollersCommand() {
-        return run(()->rightRollerMotor.setControl(intakeRollersControl.withVelocity(RotationsPerSecond.zero()))).withName("Stopping Intake Rollers");
+        return run(()->rightRollerMotor.stopMotor()).withName("Stopping Intake Rollers");
     }
-    
+
+     public Command coastRollersCommand() {
+        return run(() -> rightRollerMotor.setControl(new VoltageOut(0.0).withEnableFOC(true))).withName("Coasting");
+    }
      @Override
      public void simulationPeriodic(){
          // Apply motor voltage to simulation model
         intakeRollerSim.setInput(rightRollerMotor.getSimState().getMotorVoltage());
-
+        intakeRollerSim.setInput(rightRollerMotor.getSimState().getTorqueCurrent());
         intakeRollerSim.update(0.02);
-
+        AngularVelocity angularVelocity = intakeRollerSim.getAngularVelocity().times(INTAKE_SENSOR_TO_MECHANISM_RATIO);
+        AngularAcceleration angularAcceleration = intakeRollerSim.getAngularAcceleration().times(INTAKE_SENSOR_TO_MECHANISM_RATIO);
         // Update simulated sensor velocity
-        rightRollerMotor.getSimState().setRotorVelocity(intakeRollerSim.getAngularVelocity());
-
+        rightRollerMotor.getSimState().setRotorVelocity(angularVelocity);
+        leftRollerMotor.getSimState().setRotorVelocity(angularVelocity);
          // Update simulated acceleration
-        rightRollerMotor.getSimState().setRotorAcceleration(intakeRollerSim.getAngularAcceleration());
+        rightRollerMotor.getSimState().setRotorAcceleration(angularAcceleration);
+        leftRollerMotor.getSimState().setRotorAcceleration(angularAcceleration);
      }
-    
+     public void periodic() {
+        goalVelocity = intakeRollersControl.getVelocityMeasure();
+    }
 }
