@@ -1,8 +1,9 @@
-package frc.robot.subsystems;
+package frc.robot.subsystems.Intake;
 
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static frc.robot.subsystems.Intake.IntakeRollers.Constants.*;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -26,7 +27,6 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import static frc.robot.subsystems.IntakeRollers.Constants.*;
 
 
 @LoggedObject
@@ -53,18 +53,18 @@ public static final class Constants {
     public static final double INTAKE_SENSOR_TO_MECHANISM_RATIO = 1.5;
 
     // PID + feedforward gains for velocity control
-    public static final double INTAKE_kP = 0.0;
+    public static final double INTAKE_kP = 0.30;
     public static final double INTAKE_kI = 0.0;
     public static final double INTAKE_kD = 0.0;
     public static final double INTAKE_kA = 0.0;
-    public static final double INTAKE_kS = 0.0;
-    public static final double INTAKE_kV = 0.0;
+    public static final double INTAKE_kS = 0.05;
+    public static final double INTAKE_kV = 0.180;
 
     // Motor model used for simulation
     public static final DCMotor INTAKE_MOTOR = DCMotor.getKrakenX60Foc(2);
 
     // Estimated moment of inertia for intake rollers
-    public static final MomentOfInertia INTAKE_ROLLER_MOI = KilogramSquareMeters.of(0.0003025894);
+    public static final MomentOfInertia INTAKE_ROLLER_MOI = KilogramSquareMeters.of(0.0003025894*10);
 
 
      //Intake goal velocities for intaking and outtaking
@@ -95,21 +95,21 @@ public static final class Constants {
         leftRollerMotor = new TalonFX(CAN_ID_LEFT_ROLLER, INTAKE_ROLLER_CANBUS);
 
         // Base TalonFX configuration for both motors
-        TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
+        TalonFXConfiguration rollerConfig = new TalonFXConfiguration();
 
          // Enable brake mode so rollers resist motion when idle
-        intakeConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
+        rollerConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
 
         // Only apply current limits on real hardware to prevent simulation issues
         if (RobotBase.isReal()){
-            intakeConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT_INTAKE_ROLLERS);
-            intakeConfig.CurrentLimits.withSupplyCurrentLimitEnable(true); 
+            rollerConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT_INTAKE_ROLLERS);
+            rollerConfig.CurrentLimits.withSupplyCurrentLimitEnable(true); 
         }
         // Configure motor inversion so rollers spin in correct direction for intake when positive voltage is applied
-        intakeConfig.MotorOutput.withInverted(INVERTED_RIGHT_ROLLER);
+        rollerConfig.MotorOutput.withInverted(INVERTED_RIGHT_ROLLER);
 
         // Configure velocity PID + feedforward gains
-        intakeConfig.Slot0
+        rollerConfig.Slot0
             .withKP(INTAKE_kP)
             .withKI(INTAKE_kI)
             .withKD(INTAKE_kD)
@@ -117,12 +117,11 @@ public static final class Constants {
             .withKS(INTAKE_kS)
             .withKV(INTAKE_kV);
         // Configure gear ratio
-        intakeConfig.Feedback.withSensorToMechanismRatio(INTAKE_SENSOR_TO_MECHANISM_RATIO);
+        rollerConfig.Feedback.withSensorToMechanismRatio(INTAKE_SENSOR_TO_MECHANISM_RATIO);
 
         // Apply configuration to both motors
-        rightRollerMotor.getConfigurator().apply(intakeConfig);
-        leftRollerMotor.getConfigurator().apply(intakeConfig);
-
+        rightRollerMotor.getConfigurator().apply(rollerConfig);
+        leftRollerMotor.getConfigurator().apply(rollerConfig);
         // Set left motor to follow right motor with opposed output so they spin in same direction
         leftRollerMotor.setControl(new Follower(CAN_ID_RIGHT_ROLLER, MotorAlignmentValue.Opposed));
 
