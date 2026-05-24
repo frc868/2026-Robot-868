@@ -60,7 +60,7 @@ public class Superstructure extends SubsystemBase {
         isReadyToShoot = turret.isAtGoal.debounce(0.05, DebounceType.kFalling);
         isInitialized = new Trigger(() -> drivetrain.getInitialized() && turret.getInitialized()
                 && intake.getInitialized() && shooterHood.getInitialized());
-        isPassing = new Trigger(() -> shotCalculator.isPassing());
+        isPassing = new Trigger(shotCalculator::isPassing);
     }
 
     // @Override

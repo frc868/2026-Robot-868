@@ -48,8 +48,7 @@ public class RobotContainer {
         drivetrain.swerve::getSimPose,
         drivetrain.swerve.getPoseEstimator(),
         drivetrain.swerve::addVisionMeasurement,
-        drivetrain.swerve::addPreciseVisionMeasurement
-    );
+        drivetrain.swerve::addPreciseVisionMeasurement);
     @Log(groups = "subsystems")
     Turret turret = new Turret(drivetrain);
     @Log(groups = "subsystems")
