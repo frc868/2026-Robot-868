@@ -16,6 +16,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.ElevatorSim;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -72,7 +73,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
         public static final AngularAcceleration MAX_ACCELERATION = RotationsPerSecondPerSecond.of(32);
 
         // Intake linear tolerance
-        public static final Distance TOLERANCE = Inches.of(0.25);
+        public static final Distance TOLERANCE = Inches.of(1); 
 
         // Intake linear system characteristics for simulation
         public static final DCMotor GEARBOX = DCMotor.getKrakenX44(2);
@@ -143,10 +144,11 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
 
     @Override
     public Distance getPosition() {
-        return Inches.of(rightLinear.getPosition().getValue().plus(leftLinear.getPosition().getValue()).in(Rotations)
+        return Inches.of(leftLinear.getPosition().getValue().minus(rightLinear.getPosition().getValue()).in(Rotations)
                 * DISTANCE_PER_ROTATION / 2.0);
     }
 
+    @Log
     public boolean atGoal() {
         return getPosition().isNear(goalPosition, TOLERANCE);
     }
@@ -229,7 +231,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
             rightLinear.setNeutralMode(NeutralModeValue.Coast);
         }).withName("Coasting Motors");
     }
-
+    
     @Override
     public void simulationPeriodic(){
         linearSim.setInput(leftLinear.getSimState().getMotorVoltage());
@@ -245,6 +247,8 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
     @Override
     public void periodic() {
         currentPosition = getPosition();
+        SmartDashboard.putData(this);
     }
+    
 }
 
