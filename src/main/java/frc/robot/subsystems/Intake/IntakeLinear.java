@@ -1,4 +1,4 @@
-package frc.robot.subsystems;
+package frc.robot.subsystems.Intake;
 
 import java.util.function.Supplier;
 
@@ -20,11 +20,12 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.IntakeLinear.Constants.POSITIONS;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import frc.robot.subsystems.Intake.IntakeLinear.Constants.POSITIONS;
 
 import static edu.wpi.first.units.Units.*;
-import static frc.robot.subsystems.IntakeLinear.Constants.*;
-import static frc.robot.subsystems.IntakeRollers.Constants.INTAKE_SENSOR_TO_MECHANISM_RATIO;
+import static frc.robot.subsystems.Intake.IntakeLinear.Constants.*;
+import static frc.robot.subsystems.Intake.IntakeRollers.Constants.INTAKE_SENSOR_TO_MECHANISM_RATIO;
 
 @LoggedObject
 public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<POSITIONS> {
@@ -47,7 +48,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
         public static final int RIGHT_ID = 7;
 
         // Current limits for intake linear motors
-        public static final Current CURRENT_LIMIT_SUPPLY = Amps.of(60);
+        public static final Current CURRENT_LIMIT_SUPPLY = Amps.of(40);
 
         // Intake linear canbus name
         public static final String CANBUS = "canivore";
@@ -73,7 +74,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
         public static final AngularAcceleration MAX_ACCELERATION = RotationsPerSecondPerSecond.of(32);
 
         // Intake linear tolerance
-        public static final Distance TOLERANCE = Inches.of(1); 
+        public static final Distance TOLERANCE = Inches.of(1);
 
         // Intake linear system characteristics for simulation
         public static final DCMotor GEARBOX = DCMotor.getKrakenX44(2);
@@ -98,10 +99,9 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
     // this control loop
     private MotionMagicTorqueCurrentFOC linearControl;
     // Intake linear goal position
+
     @Log
     private Distance goalPosition = Inches.zero();
-    @Log
-    private Distance currentPosition = Inches.zero();
 
     private ElevatorSim linearSim;
 
@@ -120,8 +120,8 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
                 .withKA(KA)
                 .withKG(KG);
         linearConfig.MotionMagic
-            .withMotionMagicCruiseVelocity(MAX_VELOCITY)
-            .withMotionMagicAcceleration(MAX_ACCELERATION);
+                .withMotionMagicCruiseVelocity(MAX_VELOCITY)
+                .withMotionMagicAcceleration(MAX_ACCELERATION);
         if (RobotBase.isReal()) {
             linearConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT_SUPPLY);
             linearConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
@@ -136,12 +136,14 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
 
         // Initializes intake linear simulation
         linearSim = new ElevatorSim(GEARBOX, INTAKE_SENSOR_TO_MECHANISM_RATIO, INTAKE_MASS.in(Kilograms),
-                Inches.of(1.0).in(Meters), POSITIONS.EXTENDED.position.in(Meters), POSITIONS.RETRACTED.position.in(Meters),
+                Inches.of(1.0).in(Meters), POSITIONS.EXTENDED.position.in(Meters),
+                POSITIONS.RETRACTED.position.in(Meters),
                 true, POSITIONS.RETRACTED.position.in(Meters));
         rightLinear.setPosition(Rotations.of(0.0));
         leftLinear.setPosition(Rotations.of(0.0));
     }
 
+    @Log
     @Override
     public Distance getPosition() {
         return Inches.of(leftLinear.getPosition().getValue().minus(rightLinear.getPosition().getValue()).in(Rotations)
@@ -151,15 +153,6 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
     @Log
     public boolean atGoal() {
         return getPosition().isNear(goalPosition, TOLERANCE);
-    }
-
-    public void setGoal(Supplier<Distance> goalPositionSupplier) {
-        goalPosition = goalPositionSupplier.get();
-    }
-    
-    public Command setGoalCommand(Supplier<Distance> goalPositionSupplier){
-        setGoal(goalPositionSupplier);
-        return Commands.none();
     }
 
     @Override
@@ -186,29 +179,29 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
 
     @Override
     public Command moveToPositionCommand(Supplier<POSITIONS> goalPositionSupplier) {
-        goalPosition = goalPositionSupplier.get().position;
-        return moveToCurrentGoalCommand().until(this::atGoal)
-                .withName("Moving to position " + goalPositionSupplier.get().name());
+        return Commands.runOnce(() -> goalPosition = goalPositionSupplier.get().position).andThen(
+                moveToCurrentGoalCommand().until(this::atGoal))
+                        .withName("Moving to position " + goalPositionSupplier.get().name());
     }
 
     @Override
     public Command moveToArbitraryPositionCommand(Supplier<Distance> goalPositionSupplier) {
-        goalPosition = goalPositionSupplier.get();
-        return moveToCurrentGoalCommand().until(this::atGoal)
-                .withName("Moving to arbitrary position " + goalPosition.in(Inches) + " inches");
+        return Commands.runOnce(() -> goalPosition = goalPositionSupplier.get()).andThen(
+                moveToCurrentGoalCommand().until(this::atGoal))
+                        .withName("Moving to arbitrary position " + goalPosition.in(Inches) + " inches");
     }
 
     @Override
     public Command movePositionDeltaCommand(Supplier<Distance> delta) {
-        goalPosition = goalPosition.plus(delta.get());
-        return moveToCurrentGoalCommand().until(this::atGoal)
-                .withName("Moving  " + delta.get().in(Inches) + " inches from current position");
+        return Commands.runOnce(() -> goalPosition = goalPosition.plus(delta.get())).andThen(
+                moveToCurrentGoalCommand().until(this::atGoal))
+                        .withName("Moving  " + delta.get().in(Inches) + " inches from current position");
     }
 
     @Override
     public Command holdCurrentPositionCommand() {
-        goalPosition = getPosition();
-        throw new UnsupportedOperationException("Unimplemented method 'holdCurrentPositionCommand'");
+        return Commands.runOnce(() -> goalPosition = getPosition()).andThen(moveToCurrentGoalCommand())
+                .withInterruptBehavior(InterruptionBehavior.kCancelSelf).withName("Holding current position");
     }
 
     @Override
@@ -224,31 +217,35 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
 
     @Override
     public Command coastMotorsCommand() {
-        return run(() -> {
+        return startEnd(() -> {
             leftLinear.stopMotor();
             rightLinear.stopMotor();
             leftLinear.setNeutralMode(NeutralModeValue.Coast);
             rightLinear.setNeutralMode(NeutralModeValue.Coast);
-        }).withName("Coasting Motors");
+        }, () -> {
+            leftLinear.setNeutralMode(NeutralModeValue.Brake);
+            rightLinear.setNeutralMode(NeutralModeValue.Brake);
+            goalPosition = getPosition();
+        }).withName("Coasting motors");
     }
-    
+
     @Override
-    public void simulationPeriodic(){
+    public void simulationPeriodic() {
         linearSim.setInput(leftLinear.getSimState().getMotorVoltage());
         linearSim.setInput(leftLinear.getSimState().getTorqueCurrent());
         linearSim.update(0.02);
-        Angle position  = Rotations.of(Meters.of(linearSim.getPositionMeters()).in(Inches)/DISTANCE_PER_ROTATION);
-        AngularVelocity velocity = RotationsPerSecond.of(MetersPerSecond.of(linearSim.getVelocityMetersPerSecond()).in(InchesPerSecond)/DISTANCE_PER_ROTATION);
-        rightLinear.getSimState().setRawRotorPosition(position.times(SENSOR_TO_MECHANISM_RATIO));
-        rightLinear.getSimState().setRotorVelocity(velocity.times(SENSOR_TO_MECHANISM_RATIO));
-        leftLinear.getSimState().setRawRotorPosition(position.times(SENSOR_TO_MECHANISM_RATIO));
-        leftLinear.getSimState().setRotorVelocity(velocity.times(SENSOR_TO_MECHANISM_RATIO));
+        double position = Meters.of(linearSim.getPositionMeters()).in(Inches) / DISTANCE_PER_ROTATION;
+        double velocity = MetersPerSecond.of(linearSim.getVelocityMetersPerSecond()).in(InchesPerSecond)
+                / DISTANCE_PER_ROTATION;
+        rightLinear.getSimState().setRawRotorPosition(position * SENSOR_TO_MECHANISM_RATIO);
+        rightLinear.getSimState().setRotorVelocity(velocity * SENSOR_TO_MECHANISM_RATIO);
+        leftLinear.getSimState().setRawRotorPosition(position * SENSOR_TO_MECHANISM_RATIO);
+        leftLinear.getSimState().setRotorVelocity(velocity * SENSOR_TO_MECHANISM_RATIO);
     }
+
     @Override
     public void periodic() {
-        currentPosition = getPosition();
         SmartDashboard.putData(this);
     }
-    
-}
 
+}

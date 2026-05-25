@@ -1,4 +1,4 @@
-package frc.robot.subsystems;
+package frc.robot.subsystems.Intake;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -24,7 +24,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import static edu.wpi.first.units.Units.*;
-import static frc.robot.subsystems.IntakeRollers.Constants.*;
+import static frc.robot.subsystems.Intake.IntakeRollers.Constants.*;
 
 @LoggedObject
 public class IntakeRollers extends SubsystemBase implements BaseIntake {

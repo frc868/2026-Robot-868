@@ -20,6 +20,8 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.*;
+import frc.robot.subsystems.Intake.IntakeLinear;
+import frc.robot.subsystems.Intake.IntakeRollers;
 
 public class RobotContainer {
   @Log(groups = "subsystems")
