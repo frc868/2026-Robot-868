@@ -3,6 +3,7 @@ package frc.robot.subsystems.Intake;
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static frc.robot.subsystems.Intake.IntakeRollers.Constants.*;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -79,11 +80,14 @@ public static final class Constants {
     private TalonFX leftRollerMotor;
     
     // Velocity-based FOC control request
-    private VelocityTorqueCurrentFOC intakeRollersControl;
+    private VelocityTorqueCurrentFOC intakeRollersControl =  new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
     
     // Flywheel simulation used during robot simulation
     private AngularVelocity goalVelocity = RotationsPerSecond.zero();
-    private FlywheelSim intakeRollerSim;
+    private FlywheelSim intakeRollerSim = new FlywheelSim(
+            LinearSystemId.createFlywheelSystem(INTAKE_MOTOR, INTAKE_ROLLER_MOI.in(KilogramSquareMeters), INTAKE_SENSOR_TO_MECHANISM_RATIO),
+            INTAKE_MOTOR, 0.02);
+
     
     // Creates and configures the intake rollers subsystem
     public IntakeRollers() {
@@ -122,15 +126,8 @@ public static final class Constants {
         leftRollerMotor.getConfigurator().apply(rollerConfig);
         // Set left motor to follow right motor with opposed output so they spin in same direction
         leftRollerMotor.setControl(new Follower(CAN_ID_RIGHT_ROLLER, MotorAlignmentValue.Opposed));
-
-        // Initialize velocity control request
-        intakeRollersControl = new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
         
-        // Initialize flywheel simulation with same parameters as real mechanism for accurate simulation behavior
-        intakeRollerSim = new FlywheelSim(
-            LinearSystemId.createFlywheelSystem(INTAKE_MOTOR, INTAKE_ROLLER_MOI.in(KilogramSquareMeters), INTAKE_SENSOR_TO_MECHANISM_RATIO),
-            INTAKE_MOTOR, 0.02);
-
+       
     }
 
     @Override
@@ -154,16 +151,15 @@ public static final class Constants {
     }
      @Override
      public void simulationPeriodic(){
-         // Apply motor voltage to simulation model
+        // Apply motor voltage to simulation model
         intakeRollerSim.setInput(rightRollerMotor.getSimState().getMotorVoltage());
-        intakeRollerSim.setInput(rightRollerMotor.getSimState().getTorqueCurrent());
         intakeRollerSim.update(0.02);
-        AngularVelocity angularVelocity = intakeRollerSim.getAngularVelocity().times(INTAKE_SENSOR_TO_MECHANISM_RATIO);
-        AngularAcceleration angularAcceleration = intakeRollerSim.getAngularAcceleration().times(INTAKE_SENSOR_TO_MECHANISM_RATIO);
+        double angularVelocity = intakeRollerSim.getAngularVelocity().times(INTAKE_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecond);
+        double angularAcceleration = intakeRollerSim.getAngularAcceleration().times(INTAKE_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecondPerSecond);
         // Update simulated sensor velocity
         rightRollerMotor.getSimState().setRotorVelocity(angularVelocity);
         leftRollerMotor.getSimState().setRotorVelocity(angularVelocity);
-         // Update simulated acceleration
+        // Update simulated acceleration
         rightRollerMotor.getSimState().setRotorAcceleration(angularAcceleration);
         leftRollerMotor.getSimState().setRotorAcceleration(angularAcceleration);
      }

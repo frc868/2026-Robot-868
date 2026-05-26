@@ -219,14 +219,13 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
      @Override
     public void simulationPeriodic(){
         linearSim.setInput(leftExtension.getSimState().getMotorVoltage());
-        linearSim.setInput(leftExtension.getSimState().getTorqueCurrent());
         linearSim.update(0.02);
-        Angle position  = Rotations.of(Meters.of(linearSim.getPositionMeters()).in(Inches)/Constants.DISTANCE_PER_ROTATION);
-        AngularVelocity velocity = RotationsPerSecond.of(MetersPerSecond.of(linearSim.getVelocityMetersPerSecond()).in(InchesPerSecond)/Constants.DISTANCE_PER_ROTATION);
-        rightExtension.getSimState().setRawRotorPosition(position.times(Constants.SENSOR_TO_MECHANISM_RATIO));
-        rightExtension.getSimState().setRotorVelocity(velocity.times(Constants.SENSOR_TO_MECHANISM_RATIO));
-        leftExtension.getSimState().setRawRotorPosition(position.times(Constants.SENSOR_TO_MECHANISM_RATIO));
-        leftExtension.getSimState().setRotorVelocity(velocity.times(Constants.SENSOR_TO_MECHANISM_RATIO));
+        double position  = Meters.of(linearSim.getPositionMeters()).in(Inches)/Constants.DISTANCE_PER_ROTATION;
+        double velocity = MetersPerSecond.of(linearSim.getVelocityMetersPerSecond()).in(InchesPerSecond)/Constants.DISTANCE_PER_ROTATION;
+        rightExtension.getSimState().setRawRotorPosition(position*Constants.SENSOR_TO_MECHANISM_RATIO);
+        rightExtension.getSimState().setRotorVelocity(velocity*Constants.SENSOR_TO_MECHANISM_RATIO);
+        leftExtension.getSimState().setRawRotorPosition(position*Constants.SENSOR_TO_MECHANISM_RATIO);
+        leftExtension.getSimState().setRotorVelocity(velocity*Constants.SENSOR_TO_MECHANISM_RATIO);
     }
     @Override
     public void periodic() {

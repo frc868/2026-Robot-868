@@ -3,9 +3,11 @@ package frc.robot.subsystems.Hopper;
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -14,6 +16,7 @@ import com.techhounds.houndutil.houndlog.annotations.Log;
 
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.MomentOfInertia;
@@ -113,20 +116,37 @@ public class Feeder extends SubsystemBase implements BaseIntake{
 
     @Override
     public Command runRollersCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'runRollersCommand'");
+        // return run (()->rightRollerMotor.setControl(new VoltageOut(12.0))).withName("Intaking at full voltage");
+        return run(()->feederMotor.setControl(feederControl.withVelocity(Constants.FEED_VELOCITY))).withName("Intaking");
     }
 
     @Override
     public Command reverseRollersCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'reverseRollersCommand'");
+        return run(()->feederMotor.setControl(feederControl.withVelocity(Constants.OUTFEED_VELOCITY))).withName("Outtaking");
     }
 
     @Override
     public Command stopRollersCommand() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'stopRollersCommand'");
+        return run(()->feederMotor.stopMotor()).withName("Stopping Feeding");
     }
-    
+
+     public Command coastRollersCommand() {
+        return run(() -> feederMotor.setControl(new VoltageOut(0.0).withEnableFOC(true))).withName("Coasting");
+    }
+
+    @Override
+    public void simulationPeriodic(){
+         // Apply motor voltage to simulation model
+        feederSim.setInput(feederMotor.getSimState().getMotorVoltage());
+        feederSim.update(0.02);
+        double angularVelocity = feederSim.getAngularVelocity().times(Constants.FEEDER_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecond);
+        double angularAcceleration = feederSim.getAngularAcceleration().times(Constants.FEEDER_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecondPerSecond);
+        // Update simulated sensor velocity
+        feederMotor.getSimState().setRotorVelocity(angularVelocity);
+         // Update simulated acceleration
+        feederMotor.getSimState().setRotorAcceleration(angularAcceleration);
+    }
+    public void periodic() {
+        goalVelocity = feederControl.getVelocityMeasure();
+    }
 }
