@@ -44,8 +44,6 @@ public static final class Constants {
     // CAN bus name
     public static final String INTAKE_ROLLER_CANBUS = "roboRIO";
 
-
-
       // Motor inversion so rollers spin in correct intake direction
     public static final InvertedValue INVERTED_RIGHT_ROLLER = InvertedValue.CounterClockwise_Positive;
 
@@ -67,9 +65,9 @@ public static final class Constants {
     public static final MomentOfInertia INTAKE_ROLLER_MOI = KilogramSquareMeters.of(0.0003025894*10);
 
 
-     //Intake goal velocities for intaking and outtaking
-        public static final AngularVelocity intakeVelocity = RotationsPerSecond.of(50);
-        public static final AngularVelocity outtakeVelocity  = RotationsPerSecond.of(-50);
+    //Intake goal velocities for intaking and outtaking
+        public static final AngularVelocity INTAKE_VELOCITY = RotationsPerSecond.of(50);
+        public static final AngularVelocity OUTTAKE_VELOCITY = RotationsPerSecond.of(-50);
 }
 
     // Primary intake roller motor
@@ -83,21 +81,21 @@ public static final class Constants {
     // Velocity-based FOC control request
     private VelocityTorqueCurrentFOC intakeRollersControl;
     
-     // Flywheel simulation used during robot simulation
+    // Flywheel simulation used during robot simulation
     private AngularVelocity goalVelocity = RotationsPerSecond.zero();
     private FlywheelSim intakeRollerSim;
     
     // Creates and configures the intake rollers subsystem
     public IntakeRollers() {
 
-         // Initialize TalonFX motors on CANivore bus
+        // Initialize TalonFX motors on CANivore bus
         rightRollerMotor = new TalonFX(CAN_ID_RIGHT_ROLLER, INTAKE_ROLLER_CANBUS);
         leftRollerMotor = new TalonFX(CAN_ID_LEFT_ROLLER, INTAKE_ROLLER_CANBUS);
 
         // Base TalonFX configuration for both motors
         TalonFXConfiguration rollerConfig = new TalonFXConfiguration();
 
-         // Enable brake mode so rollers resist motion when idle
+        // Enable Coast mode so rollers facilitate motion when idle
         rollerConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
 
         // Only apply current limits on real hardware to prevent simulation issues
@@ -137,13 +135,13 @@ public static final class Constants {
 
     @Override
     public Command runRollersCommand() {
-        return run (()->rightRollerMotor.setControl(new VoltageOut(12.0))).withName("Intaking at full voltage");
-        // return run(()->rightRollerMotor.setControl(intakeRollersControl.withVelocity(intakeVelocity))).withName("Intaking");
+        // return run (()->rightRollerMotor.setControl(new VoltageOut(12.0))).withName("Intaking at full voltage");
+        return run(()->rightRollerMotor.setControl(intakeRollersControl.withVelocity(INTAKE_VELOCITY))).withName("Intaking");
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return run(()->rightRollerMotor.setControl(intakeRollersControl.withVelocity(outtakeVelocity))).withName("Outtaking");
+        return run(()->rightRollerMotor.setControl(intakeRollersControl.withVelocity(OUTTAKE_VELOCITY))).withName("Outtaking");
     }
 
     @Override
