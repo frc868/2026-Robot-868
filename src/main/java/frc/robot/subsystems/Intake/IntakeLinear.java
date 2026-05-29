@@ -1,18 +1,8 @@
-package frc.robot.subsystems.Intake;
+package frc.robot.subsystems.intake;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Inches;
-import static edu.wpi.first.units.Units.InchesPerSecond;
-import static edu.wpi.first.units.Units.Kilograms;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.Pounds;
-import static edu.wpi.first.units.Units.Radians;
-import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Volts;
-import static frc.robot.subsystems.Intake.IntakeRollers.Constants.INTAKE_SENSOR_TO_MECHANISM_RATIO;
+import static edu.wpi.first.units.Units.*;
+import static frc.robot.subsystems.intake.IntakeLinear.Constants.*;
+import static frc.robot.subsystems.intake.IntakeRollers.Constants.INTAKE_SENSOR_TO_MECHANISM_RATIO;
 
 import java.util.function.Supplier;
 
@@ -38,18 +28,18 @@ import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.Intake.IntakeLinear.Constants.POSITIONS;
+import frc.robot.subsystems.intake.IntakeLinear.Constants.POSITIONS;
 
 public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<POSITIONS> {
     public static final class Constants {
-        public enum POSITIONS{
+        public enum POSITIONS {
             RETRACTED(Inches.of(0.0)),
             EXTENDED(Inches.of(-12.0)),
             STOWED(Inches.of(-2.0));
-            
 
             public final Distance position;
-            private POSITIONS(Distance position){
+
+            private POSITIONS(Distance position) {
                 this.position = position;
             }
 
@@ -65,7 +55,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
         public static final InvertedValue INTAKE_LINEAR_RIGHT_INVERTED = InvertedValue.Clockwise_Positive;
         public static final InvertedValue INTAKE_LINEAR_LEFT_INVERTED = InvertedValue.CounterClockwise_Positive;
 
-        public static final double SENSOR_TO_MECHANISM_RATIO = 48.0/11.0;
+        public static final double SENSOR_TO_MECHANISM_RATIO = 48.0 / 11.0;
         public static final double DISTANCE_PER_ROTATION = Math.PI * Math.cos(11.9089 * Math.PI / 180.0);
 
         // PID + feedforward gains for velocity control
@@ -88,8 +78,8 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
         public static final DCMotor GEARBOX = DCMotor.getKrakenX44(2);
         public static final Mass INTAKE_MASS = Pounds.of(10.0 * Math.sin(11.9089 * Math.PI / 180.0));
     }
-    
-    @Log 
+
+    @Log
     private TalonFX rightExtension;
     @Log
     private TalonFX leftExtension;
@@ -104,47 +94,50 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
 
     private ElevatorSim linearSim;
 
-    public IntakeLinear(){
-        leftExtension = new TalonFX(Constants.CAN_ID_LEFT_EXTENSION, Constants.INTAKE_LINEAR_CAN_BUS);
-        rightExtension = new TalonFX(Constants.CAN_ID_RIGHT_EXTENSION, Constants.INTAKE_LINEAR_CAN_BUS);
+    public IntakeLinear() {
+        leftExtension = new TalonFX(CAN_ID_LEFT_EXTENSION, INTAKE_LINEAR_CAN_BUS);
+        rightExtension = new TalonFX(CAN_ID_RIGHT_EXTENSION, INTAKE_LINEAR_CAN_BUS);
         TalonFXConfiguration linearConfig = new TalonFXConfiguration();
         linearConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
-        linearConfig.Slot0  
-                .withKP(Constants.INTAKE_kP)
-                .withKI(Constants.INTAKE_kI)
-                .withKD(Constants.INTAKE_kD)
-                .withKS(Constants.INTAKE_kS)
-                .withKV(Constants.INTAKE_kV)
-                .withKA(Constants.INTAKE_kA)
-                .withKG(Constants.INTAKE_kG);
+        linearConfig.Slot0
+                .withKP(INTAKE_kP)
+                .withKI(INTAKE_kI)
+                .withKD(INTAKE_kD)
+                .withKS(INTAKE_kS)
+                .withKV(INTAKE_kV)
+                .withKA(INTAKE_kA)
+                .withKG(INTAKE_kG);
         linearConfig.MotionMagic
-            .withMotionMagicCruiseVelocity(Constants.MAX_VELOCITY)
-            .withMotionMagicAcceleration(Constants.MAX_ACCELERATION);
+                .withMotionMagicCruiseVelocity(MAX_VELOCITY)
+                .withMotionMagicAcceleration(MAX_ACCELERATION);
         if (RobotBase.isReal()) {
-            linearConfig.CurrentLimits.withSupplyCurrentLimit(Constants.LINEAR_CURRENT_LIMIT_SUPPLY);
+            linearConfig.CurrentLimits.withSupplyCurrentLimit(LINEAR_CURRENT_LIMIT_SUPPLY);
             linearConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
         }
-        linearConfig.Feedback.withSensorToMechanismRatio(Constants.SENSOR_TO_MECHANISM_RATIO);
-        linearConfig.MotorOutput.withInverted(Constants.INTAKE_LINEAR_LEFT_INVERTED);
+        linearConfig.Feedback.withSensorToMechanismRatio(SENSOR_TO_MECHANISM_RATIO);
+        linearConfig.MotorOutput.withInverted(INTAKE_LINEAR_LEFT_INVERTED);
         leftExtension.getConfigurator().apply(linearConfig);
-        linearConfig.MotorOutput.withInverted(Constants.INTAKE_LINEAR_RIGHT_INVERTED);
+        linearConfig.MotorOutput.withInverted(INTAKE_LINEAR_RIGHT_INVERTED);
         rightExtension.getConfigurator().apply(linearConfig);
-        intakeLinearControl = new MotionMagicTorqueCurrentFOC(Radians.zero());  
-        linearSim = new ElevatorSim(Constants.GEARBOX, INTAKE_SENSOR_TO_MECHANISM_RATIO, Constants.INTAKE_MASS.in(Kilograms),
-                Inches.of(1.0).in(Meters), POSITIONS.EXTENDED.position.in(Meters), POSITIONS.RETRACTED.position.in(Meters),
+        intakeLinearControl = new MotionMagicTorqueCurrentFOC(Radians.zero());
+        linearSim = new ElevatorSim(GEARBOX, INTAKE_SENSOR_TO_MECHANISM_RATIO, INTAKE_MASS.in(Kilograms),
+                Inches.of(1.0).in(Meters), POSITIONS.EXTENDED.position.in(Meters),
+                POSITIONS.RETRACTED.position.in(Meters),
                 true, POSITIONS.RETRACTED.position.in(Meters));
         rightExtension.setPosition(Rotations.of(0.0));
         leftExtension.setPosition(Rotations.of(0.0));
-            
+
     }
+
     @Override
     public Distance getPosition() {
-        return Inches.of(rightExtension.getPosition().getValue().plus(leftExtension.getPosition().getValue()).in(Rotations)
-                * Constants.DISTANCE_PER_ROTATION / 2.0);
+        return Inches
+                .of(rightExtension.getPosition().getValue().plus(leftExtension.getPosition().getValue()).in(Rotations)
+                        * DISTANCE_PER_ROTATION / 2.0);
     }
 
     public boolean atGoal() {
-        return getPosition().isNear(goalPosition, Constants.TOLERANCE);
+        return getPosition().isNear(goalPosition, TOLERANCE);
     }
 
     @Override
@@ -163,7 +156,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {
-            Angle goalAngle = Rotations.of(goalPosition.in(Inches)/Constants.DISTANCE_PER_ROTATION);
+            Angle goalAngle = Rotations.of(goalPosition.in(Inches) / DISTANCE_PER_ROTATION);
             rightExtension.setControl(intakeLinearControl.withPosition(goalAngle));
             leftExtension.setControl(intakeLinearControl.withPosition(goalAngle));
         }).withName("Moving to current goal");
@@ -203,7 +196,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
 
     @Override
     public Command setOverridenSpeedCommand(Supplier<Double> speed) {
-                return run(() -> setVoltage(Volts.of(speed.get() * 12.0)))
+        return run(() -> setVoltage(Volts.of(speed.get() * 12.0)))
                 .withName("Setting overridden speed to " + speed.get());
     }
 
@@ -216,17 +209,20 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
             rightExtension.setNeutralMode(NeutralModeValue.Coast);
         }).withName("Coasting Motors");
     }
-     @Override
-    public void simulationPeriodic(){
+
+    @Override
+    public void simulationPeriodic() {
         linearSim.setInput(leftExtension.getSimState().getMotorVoltage());
         linearSim.update(0.02);
-        double position  = Meters.of(linearSim.getPositionMeters()).in(Inches)/Constants.DISTANCE_PER_ROTATION;
-        double velocity = MetersPerSecond.of(linearSim.getVelocityMetersPerSecond()).in(InchesPerSecond)/Constants.DISTANCE_PER_ROTATION;
-        rightExtension.getSimState().setRawRotorPosition(position*Constants.SENSOR_TO_MECHANISM_RATIO);
-        rightExtension.getSimState().setRotorVelocity(velocity*Constants.SENSOR_TO_MECHANISM_RATIO);
-        leftExtension.getSimState().setRawRotorPosition(position*Constants.SENSOR_TO_MECHANISM_RATIO);
-        leftExtension.getSimState().setRotorVelocity(velocity*Constants.SENSOR_TO_MECHANISM_RATIO);
+        double position = Meters.of(linearSim.getPositionMeters()).in(Inches) / DISTANCE_PER_ROTATION;
+        double velocity = MetersPerSecond.of(linearSim.getVelocityMetersPerSecond()).in(InchesPerSecond)
+                / DISTANCE_PER_ROTATION;
+        rightExtension.getSimState().setRawRotorPosition(position * SENSOR_TO_MECHANISM_RATIO);
+        rightExtension.getSimState().setRotorVelocity(velocity * SENSOR_TO_MECHANISM_RATIO);
+        leftExtension.getSimState().setRawRotorPosition(position * SENSOR_TO_MECHANISM_RATIO);
+        leftExtension.getSimState().setRotorVelocity(velocity * SENSOR_TO_MECHANISM_RATIO);
     }
+
     @Override
     public void periodic() {
         currentPosition = getPosition();
