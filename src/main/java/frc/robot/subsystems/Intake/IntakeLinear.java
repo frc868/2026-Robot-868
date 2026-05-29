@@ -232,7 +232,6 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
     @Override
     public void simulationPeriodic() {
         linearSim.setInput(leftLinear.getSimState().getMotorVoltage());
-        linearSim.setInput(leftLinear.getSimState().getTorqueCurrent());
         linearSim.update(0.02);
         double position = Meters.of(linearSim.getPositionMeters()).in(Inches) / DISTANCE_PER_ROTATION;
         double velocity = MetersPerSecond.of(linearSim.getVelocityMetersPerSecond()).in(InchesPerSecond)
