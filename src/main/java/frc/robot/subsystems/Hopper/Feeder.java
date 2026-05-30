@@ -15,7 +15,6 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -41,10 +40,11 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         public static final double FEEDER_SENSOR_TO_MECHANISM_RATIO = 5.0;
 
         // Feeder gains
-        public static final double KP = 0.3;
+        public static final double KP = 0.0;
         public static final double KS = 0.0;
         public static final double KV = 0.0;
         public static final double KA = 0.0;
+        public static final double SIMKP = 40.0;
 
         // Feeder system characteristics for simulation
         public static final DCMotor FEEDER_MOTOR = DCMotor.getKrakenX60Foc(1);
@@ -57,11 +57,15 @@ public class Feeder extends SubsystemBase implements BaseIntake {
 
     @Log
     private TalonFX feederMotor;
-    private VelocityTorqueCurrentFOC intakeControl;
+    private VelocityTorqueCurrentFOC feederControl = new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
     // Feeder goal velocities
     @Log
     private AngularVelocity goalVelocity = RotationsPerSecond.zero();
-    private FlywheelSim feederSim;
+    private FlywheelSim feederSim = new FlywheelSim(
+                LinearSystemId.createFlywheelSystem(FEEDER_MOTOR, FEEDER_MOI.in(KilogramSquareMeters),
+                        FEEDER_SENSOR_TO_MECHANISM_RATIO),
+                FEEDER_MOTOR,
+                0.0);
 
     public Feeder() {
         // Initialize feeder motor
@@ -75,6 +79,8 @@ public class Feeder extends SubsystemBase implements BaseIntake {
         if (RobotBase.isReal()) {
             feederConfig.CurrentLimits.withSupplyCurrentLimit(FEEDER_CURRENT_LIMIT_SUPPLY);
             feederConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
+        }else{
+            feederControl.withSlot(1);
         }
 
         feederConfig.Slot0
@@ -82,28 +88,21 @@ public class Feeder extends SubsystemBase implements BaseIntake {
                 .withKS(KS)
                 .withKV(KV)
                 .withKA(KA);
+        feederConfig.Slot1.withKP(SIMKP);
         feederConfig.MotorOutput.withInverted(FEEDER_INVERTED);
         feederConfig.Feedback.withSensorToMechanismRatio(FEEDER_SENSOR_TO_MECHANISM_RATIO);
         feederMotor.getConfigurator().apply(feederConfig);
 
-        // Control and simulation
-        intakeControl = new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
-
-        feederSim = new FlywheelSim(
-                LinearSystemId.createFlywheelSystem(FEEDER_MOTOR, FEEDER_MOI.in(KilogramSquareMeters),
-                        FEEDER_SENSOR_TO_MECHANISM_RATIO),
-                FEEDER_MOTOR,
-                0.0);
     }
 
     @Override
     public Command runRollersCommand() {
-        return run(() -> feederMotor.setControl(intakeControl.withVelocity(feedVelo))).withName("Intaking");
+        return run(() -> feederMotor.setControl(feederControl.withVelocity(feedVelo))).withName("Intaking");
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return run(() -> feederMotor.setControl(intakeControl.withVelocity(reverseVelo))).withName("Reversing");
+        return run(() -> feederMotor.setControl(feederControl.withVelocity(reverseVelo))).withName("Reversing");
     }
 
     @Override

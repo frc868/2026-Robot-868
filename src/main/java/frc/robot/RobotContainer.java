@@ -20,8 +20,10 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Hopper.Feeder;
+import frc.robot.subsystems.Hopper.Hopper;
 import frc.robot.subsystems.Intake.IntakeLinear;
 import frc.robot.subsystems.Intake.IntakeRollers;
+import frc.robot.subsystems.Turret.Flywheel;
 
 public class RobotContainer {
   @Log(groups = "subsystems")
@@ -30,6 +32,10 @@ public class RobotContainer {
   IntakeLinear intakeLinear = new IntakeLinear();
   @Log(groups = "subsystems")
   Feeder feeder = new Feeder();
+  @Log(groups = "subsystems")
+  Hopper hopper = new Hopper();
+  @Log(groups = "subsystems")
+  Flywheel flywheel = new Flywheel();
   public RobotContainer() {
     LoggingManager.getInstance().registerObject(this);
     LoggingManager.getInstance().addGroup(new LogGroup("roboRIO", LogProfiles.logRobotController()));
@@ -48,7 +54,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-      Controls.configureControls(intakeRollers, intakeLinear, feeder, 0);
+      Controls.configureControls(intakeRollers, intakeLinear, feeder, hopper, flywheel, 0);
   }
 
   public Command getAutonomousCommand() {
