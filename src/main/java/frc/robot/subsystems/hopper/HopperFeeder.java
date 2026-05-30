@@ -73,7 +73,7 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
     // Creates and configures the feeder subsystem
     public HopperFeeder() {
         // Initialize feeder motor
-        feederMotor = new TalonFX(Constants.CAN_ID_FEEDER, Constants.FEEDER_CANBUS);
+        feederMotor = new TalonFX(CAN_ID_FEEDER, FEEDER_CANBUS);
 
         // Configure motor
         TalonFXConfiguration feederConfig = new TalonFXConfiguration();
@@ -83,28 +83,28 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
 
         // Only apply current limits on real hardware to prevent simulation issues
         if (RobotBase.isReal()) {
-            feederConfig.CurrentLimits.withSupplyCurrentLimit(Constants.CURRENT_LIMIT_FEEDER);
+            feederConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT_FEEDER);
             feederConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
         } else {
             feederControl.withSlot(1);
         }
         // Configure velocity PID + feedforward gains
         feederConfig.Slot0
-                .withKP(Constants.FEEDER_kP)
-                .withKI(Constants.FEEDER_kI)
-                .withKD(Constants.FEEDER_kD)
-                .withKS(Constants.FEEDER_kS)
-                .withKV(Constants.FEEDER_kV)
-                .withKA(Constants.FEEDER_kA);
+                .withKP(FEEDER_kP)
+                .withKI(FEEDER_kI)
+                .withKD(FEEDER_kD)
+                .withKS(FEEDER_kS)
+                .withKV(FEEDER_kV)
+                .withKA(FEEDER_kA);
         feederConfig.Slot1
-                .withKP(Constants.FEEDER_SIM_kP);
+                .withKP(FEEDER_SIM_kP);
 
         // Configure gear ratio
-        feederConfig.Feedback.withSensorToMechanismRatio(Constants.FEEDER_SENSOR_TO_MECHANISM_RATIO);
+        feederConfig.Feedback.withSensorToMechanismRatio(FEEDER_SENSOR_TO_MECHANISM_RATIO);
 
         // Apply configuration to motor with inversion for correct intake direction when
         // positive voltage is applied
-        feederConfig.MotorOutput.withInverted(Constants.FEEDER_RIGHT_INVERTED);
+        feederConfig.MotorOutput.withInverted(FEEDER_RIGHT_INVERTED);
         feederMotor.getConfigurator().apply(feederConfig);
 
         // Initialize velocity control request
@@ -113,22 +113,22 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
         // Initialize flywheel simulation with same parameters as real mechanism for
         // accurate simulation behavior
         feederSim = new FlywheelSim(
-                LinearSystemId.createFlywheelSystem(Constants.FEEDER_MOTOR,
-                        Constants.FEEDER_MOI.in(KilogramSquareMeters), Constants.FEEDER_SENSOR_TO_MECHANISM_RATIO),
-                Constants.FEEDER_MOTOR, 0.2);
+                LinearSystemId.createFlywheelSystem(FEEDER_MOTOR,
+                        FEEDER_MOI.in(KilogramSquareMeters), FEEDER_SENSOR_TO_MECHANISM_RATIO),
+                FEEDER_MOTOR, 0.2);
     }
 
     @Override
     public Command runRollersCommand() {
         // return run (()->rightRollerMotor.setControl(new
         // VoltageOut(12.0))).withName("Intaking at full voltage");
-        return run(() -> feederMotor.setControl(feederControl.withVelocity(Constants.FEED_VELOCITY)))
+        return run(() -> feederMotor.setControl(feederControl.withVelocity(FEED_VELOCITY)))
                 .withName("Intaking");
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return run(() -> feederMotor.setControl(feederControl.withVelocity(Constants.OUTFEED_VELOCITY)))
+        return run(() -> feederMotor.setControl(feederControl.withVelocity(OUTFEED_VELOCITY)))
                 .withName("Outtaking");
     }
 
@@ -146,10 +146,10 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
         // Apply motor voltage to simulation model
         feederSim.setInput(feederMotor.getSimState().getMotorVoltage());
         feederSim.update(0.02);
-        double angularVelocity = feederSim.getAngularVelocity().times(Constants.FEEDER_SENSOR_TO_MECHANISM_RATIO)
+        double angularVelocity = feederSim.getAngularVelocity().times(FEEDER_SENSOR_TO_MECHANISM_RATIO)
                 .in(RotationsPerSecond);
         double angularAcceleration = feederSim.getAngularAcceleration()
-                .times(Constants.FEEDER_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecondPerSecond);
+                .times(FEEDER_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecondPerSecond);
         // Update simulated sensor velocity
         feederMotor.getSimState().setRotorVelocity(angularVelocity);
         // Update simulated acceleration

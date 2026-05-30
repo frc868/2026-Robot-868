@@ -72,7 +72,7 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
     // Creates and configures the Floor subsystem
     public HopperFloor() {
         // Initialize Floor motor
-        FloorMotor = new TalonFX(Constants.CAN_ID_FLOOR, Constants.FLOOR_CANBUS);
+        FloorMotor = new TalonFX(Constants.CAN_ID_FLOOR,FLOOR_CANBUS);
 
         // Configure motor
         TalonFXConfiguration FloorConfig = new TalonFXConfiguration();
@@ -82,28 +82,28 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
 
         // Only apply current limits on real hardware to prevent simulation issues
         if (RobotBase.isReal()) {
-            FloorConfig.CurrentLimits.withSupplyCurrentLimit(Constants.CURRENT_LIMIT_FLOOR);
+            FloorConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT_FLOOR);
             FloorConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
         } else {
             FloorControl.withSlot(1);
         }
         // Configure velocity PID + feedforward gains
         FloorConfig.Slot0
-                .withKP(Constants.FLOOR_kP)
-                .withKI(Constants.FLOOR_kI)
-                .withKD(Constants.FLOOR_kD)
-                .withKS(Constants.FLOOR_kS)
-                .withKV(Constants.FLOOR_kV)
-                .withKA(Constants.FLOOR_kA);
+                .withKP(FLOOR_kP)
+                .withKI(FLOOR_kI)
+                .withKD(FLOOR_kD)
+                .withKS(FLOOR_kS)
+                .withKV(FLOOR_kV)
+                .withKA(FLOOR_kA);
         FloorConfig.Slot1
-                .withKP(Constants.FLOOR_SIM_kP);
+                .withKP(FLOOR_SIM_kP);
 
         // Configure gear ratio
-        FloorConfig.Feedback.withSensorToMechanismRatio(Constants.FLOOR_SENSOR_TO_MECHANISM_RATIO);
+        FloorConfig.Feedback.withSensorToMechanismRatio(FLOOR_SENSOR_TO_MECHANISM_RATIO);
 
         // Apply configuration to motor with inversion for correct intake direction when
         // positive voltage is applied
-        FloorConfig.MotorOutput.withInverted(Constants.FLOOR_RIGHT_INVERTED);
+        FloorConfig.MotorOutput.withInverted(FLOOR_RIGHT_INVERTED);
         FloorMotor.getConfigurator().apply(FloorConfig);
 
         // Initialize velocity control request
@@ -112,22 +112,22 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
         // Initialize flywheel simulation with same parameters as real mechanism for
         // accurate simulation behavior
         FloorSim = new FlywheelSim(
-                LinearSystemId.createFlywheelSystem(Constants.FLOOR_MOTOR,
-                        Constants.FLOOR_MOI.in(KilogramSquareMeters), Constants.FLOOR_SENSOR_TO_MECHANISM_RATIO),
-                Constants.FLOOR_MOTOR, 0.2);
+                LinearSystemId.createFlywheelSystem(FLOOR_MOTOR,
+                        FLOOR_MOI.in(KilogramSquareMeters), FLOOR_SENSOR_TO_MECHANISM_RATIO),
+                        FLOOR_MOTOR, 0.2);
     }
 
     @Override
     public Command runRollersCommand() {
         // return run (()->rightRollerMotor.setControl(new
         // VoltageOut(12.0))).withName("Intaking at full voltage");
-        return run(() -> FloorMotor.setControl(FloorControl.withVelocity(Constants.FEED_VELOCITY)))
+        return run(() -> FloorMotor.setControl(FloorControl.withVelocity(FEED_VELOCITY)))
                 .withName("Intaking");
     }
 
     @Override
     public Command reverseRollersCommand() {
-        return run(() -> FloorMotor.setControl(FloorControl.withVelocity(Constants.OUTFEED_VELOCITY)))
+        return run(() -> FloorMotor.setControl(FloorControl.withVelocity(OUTFEED_VELOCITY)))
                 .withName("Outtaking");
     }
 
@@ -145,10 +145,10 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
         // Apply motor voltage to simulation model
         FloorSim.setInput(FloorMotor.getSimState().getMotorVoltage());
         FloorSim.update(0.02);
-        double angularVelocity = FloorSim.getAngularVelocity().times(Constants.FLOOR_SENSOR_TO_MECHANISM_RATIO)
+        double angularVelocity = FloorSim.getAngularVelocity().times(FLOOR_SENSOR_TO_MECHANISM_RATIO)
                 .in(RotationsPerSecond);
         double angularAcceleration = FloorSim.getAngularAcceleration()
-                .times(Constants.FLOOR_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecondPerSecond);
+                .times(FLOOR_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecondPerSecond);
         // Update simulated sensor velocity
         FloorMotor.getSimState().setRotorVelocity(angularVelocity);
         // Update simulated acceleration
