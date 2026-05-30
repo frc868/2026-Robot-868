@@ -31,7 +31,7 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
         public static final Current CURRENT_LIMIT_FEEDER = Amps.of(40);
 
         // CAN bus name
-        public static final String FEEDER_CANBUS = "CANivore";
+        public static final String FEEDER_CANBUS = "canivore";
 
         // Motor inversion
         public static final InvertedValue FEEDER_RIGHT_INVERTED = InvertedValue.CounterClockwise_Positive;
@@ -46,6 +46,7 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
         public static final double FEEDER_kS = 0.0;
         public static final double FEEDER_kV = 0.0;
         public static final double FEEDER_kA = 0.0;
+        public static final double FEEDER_SIM_kP = 0.0;
 
         // Motor model used for simulation
         public static final DCMotor FEEDER_MOTOR = DCMotor.getKrakenX60Foc(1);
@@ -84,6 +85,8 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
         if (RobotBase.isReal()) {
             feederConfig.CurrentLimits.withSupplyCurrentLimit(Constants.CURRENT_LIMIT_FEEDER);
             feederConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
+        } else {
+            feederControl.withSlot(1);
         }
         // Configure velocity PID + feedforward gains
         feederConfig.Slot0
@@ -93,6 +96,8 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
                 .withKS(Constants.FEEDER_kS)
                 .withKV(Constants.FEEDER_kV)
                 .withKA(Constants.FEEDER_kA);
+        feederConfig.Slot1
+                .withKP(Constants.FEEDER_SIM_kP);
 
         // Configure gear ratio
         feederConfig.Feedback.withSensorToMechanismRatio(Constants.FEEDER_SENSOR_TO_MECHANISM_RATIO);

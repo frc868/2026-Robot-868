@@ -18,6 +18,9 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.hopper.HopperFeeder;
+import frc.robot.subsystems.hopper.HopperFloor;
+import frc.robot.subsystems.intake.IntakeLinear;
 import frc.robot.subsystems.intake.IntakeRollers;
 
 public class RobotContainer {
@@ -26,6 +29,17 @@ public class RobotContainer {
 
       @Log(groups = "subsystems")
       IntakeRollers intakeRollers = new IntakeRollers();
+
+      @Log(groups = "subsystems")
+      IntakeLinear intakeLinear = new IntakeLinear();
+
+      @Log(groups = "subsystems")
+      HopperFeeder hopperFeeder = new HopperFeeder();
+
+      @Log(groups = "subsystems")
+      HopperFloor hopperFloor = new HopperFloor();
+      
+
 
   public RobotContainer() {
       LoggingManager.getInstance().registerObject(this);
@@ -47,7 +61,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControls(intakeRollers, 0);
+    Controls.configureControls(intakeRollers, intakeLinear, hopperFeeder,hopperFloor, 0);
   }
 
   public Command getAutonomousCommand() {

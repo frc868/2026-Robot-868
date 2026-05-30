@@ -2,7 +2,6 @@ package frc.robot.subsystems.intake;
 
 import static edu.wpi.first.units.Units.*;
 import static frc.robot.subsystems.intake.IntakeLinear.Constants.*;
-import static frc.robot.subsystems.intake.IntakeRollers.Constants.INTAKE_SENSOR_TO_MECHANISM_RATIO;
 
 import java.util.function.Supplier;
 
@@ -55,7 +54,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
         public static final InvertedValue INTAKE_LINEAR_RIGHT_INVERTED = InvertedValue.Clockwise_Positive;
         public static final InvertedValue INTAKE_LINEAR_LEFT_INVERTED = InvertedValue.CounterClockwise_Positive;
 
-        public static final double SENSOR_TO_MECHANISM_RATIO = 48.0 / 11.0;
+        public static final double GEAR_RATIO = 48.0 / 11.0;
         public static final double DISTANCE_PER_ROTATION = Math.PI * Math.cos(11.9089 * Math.PI / 180.0);
 
         // PID + feedforward gains for velocity control
@@ -66,6 +65,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
         public static final double INTAKE_kS = 0.0;
         public static final double INTAKE_kV = 0.0;
         public static final double INTAKE_kG = 0.0;
+        public static final double INTAKE_SIM_kP = 0.0;
 
         // Intake linear max velo and accel
         public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(16);
@@ -107,20 +107,24 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
                 .withKV(INTAKE_kV)
                 .withKA(INTAKE_kA)
                 .withKG(INTAKE_kG);
+        linearConfig.Slot1
+                .withKP(INTAKE_SIM_kP);
         linearConfig.MotionMagic
                 .withMotionMagicCruiseVelocity(MAX_VELOCITY)
                 .withMotionMagicAcceleration(MAX_ACCELERATION);
         if (RobotBase.isReal()) {
             linearConfig.CurrentLimits.withSupplyCurrentLimit(LINEAR_CURRENT_LIMIT_SUPPLY);
             linearConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
+        }else {
+            intakeLinearControl.withSlot(1);
         }
-        linearConfig.Feedback.withSensorToMechanismRatio(SENSOR_TO_MECHANISM_RATIO);
+        linearConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
         linearConfig.MotorOutput.withInverted(INTAKE_LINEAR_LEFT_INVERTED);
         leftExtension.getConfigurator().apply(linearConfig);
         linearConfig.MotorOutput.withInverted(INTAKE_LINEAR_RIGHT_INVERTED);
         rightExtension.getConfigurator().apply(linearConfig);
         intakeLinearControl = new MotionMagicTorqueCurrentFOC(Radians.zero());
-        linearSim = new ElevatorSim(GEARBOX, INTAKE_SENSOR_TO_MECHANISM_RATIO, INTAKE_MASS.in(Kilograms),
+        linearSim = new ElevatorSim(GEARBOX, GEAR_RATIO, INTAKE_MASS.in(Kilograms),
                 Inches.of(1.0).in(Meters), POSITIONS.EXTENDED.position.in(Meters),
                 POSITIONS.RETRACTED.position.in(Meters),
                 true, POSITIONS.RETRACTED.position.in(Meters));
@@ -217,10 +221,10 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
         double position = Meters.of(linearSim.getPositionMeters()).in(Inches) / DISTANCE_PER_ROTATION;
         double velocity = MetersPerSecond.of(linearSim.getVelocityMetersPerSecond()).in(InchesPerSecond)
                 / DISTANCE_PER_ROTATION;
-        rightExtension.getSimState().setRawRotorPosition(position * SENSOR_TO_MECHANISM_RATIO);
-        rightExtension.getSimState().setRotorVelocity(velocity * SENSOR_TO_MECHANISM_RATIO);
-        leftExtension.getSimState().setRawRotorPosition(position * SENSOR_TO_MECHANISM_RATIO);
-        leftExtension.getSimState().setRotorVelocity(velocity * SENSOR_TO_MECHANISM_RATIO);
+        rightExtension.getSimState().setRawRotorPosition(position * GEAR_RATIO);
+        rightExtension.getSimState().setRotorVelocity(velocity * GEAR_RATIO);
+        leftExtension.getSimState().setRawRotorPosition(position * GEAR_RATIO);
+        leftExtension.getSimState().setRotorVelocity(velocity * GEAR_RATIO);
     }
 
     @Override
