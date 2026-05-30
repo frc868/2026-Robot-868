@@ -206,11 +206,14 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
 
     @Override
     public Command coastMotorsCommand() {
-        return run(() -> {
+        return startEnd(() -> {
             leftExtension.stopMotor();
             rightExtension.stopMotor();
             leftExtension.setNeutralMode(NeutralModeValue.Coast);
             rightExtension.setNeutralMode(NeutralModeValue.Coast);
+        }, () -> {
+            leftExtension.setNeutralMode(NeutralModeValue.Brake);
+            rightExtension.setNeutralMode(NeutralModeValue.Brake);
         }).withName("Coasting Motors");
     }
 

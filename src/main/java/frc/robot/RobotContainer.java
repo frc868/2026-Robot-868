@@ -22,6 +22,7 @@ import frc.robot.subsystems.hopper.HopperFeeder;
 import frc.robot.subsystems.hopper.HopperFloor;
 import frc.robot.subsystems.intake.IntakeLinear;
 import frc.robot.subsystems.intake.IntakeRollers;
+import frc.robot.subsystems.turret.Flywheel;
 
 public class RobotContainer {
       @Log(groups = "subsystems")
@@ -38,6 +39,9 @@ public class RobotContainer {
 
       @Log(groups = "subsystems")
       HopperFloor hopperFloor = new HopperFloor();
+
+      @Log(groups = "subsystems")
+      Flywheel flywheel = new Flywheel();
       
 
 
@@ -61,7 +65,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControls(intakeRollers, intakeLinear, hopperFeeder,hopperFloor, 0);
+    Controls.configureControls(intakeRollers, intakeLinear, hopperFeeder,hopperFloor,flywheel, 0);
   }
 
   public Command getAutonomousCommand() {
