@@ -112,8 +112,7 @@ public class Flywheel extends SubsystemBase implements BaseFlywheel {
         } else {
             flywheelControl.withSlot(1);
         }
-        // Configure motor inversion so rollers spin in correct direction for FLYWHEEL
-        // when positive voltage is applied
+        // Configure motor inversion so rollers spin in correct direction for FLYWHEELmwhen positive voltage is applied
         flywheelConfig.MotorOutput.withInverted(INVERTED_RIGHT_ROLLER);
 
         // Configure velocity PID + feedforward gains
@@ -132,8 +131,7 @@ public class Flywheel extends SubsystemBase implements BaseFlywheel {
         // Apply configuration to both motors
         rightMotor.getConfigurator().apply(flywheelConfig);
         leftMotor.getConfigurator().apply(flywheelConfig);
-        // Set left motor to follow right motor with opposed output so they spin in same
-        // direction
+        // Set left motor to follow right motor with opposed output so they spin in same direction
         leftMotor.setControl(new Follower(CAN_ID_RIGHT, MotorAlignmentValue.Opposed));
 
     }

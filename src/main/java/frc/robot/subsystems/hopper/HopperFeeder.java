@@ -18,6 +18,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.MomentOfInertia;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -154,6 +155,7 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
         feederMotor.getSimState().setRotorVelocity(angularVelocity);
         // Update simulated acceleration
         feederMotor.getSimState().setRotorAcceleration(angularAcceleration);
+        feederMotor.getSimState().setSupplyVoltage(RobotController.getBatteryVoltage());
     }
 
     public void periodic() {

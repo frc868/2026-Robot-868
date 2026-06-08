@@ -44,12 +44,12 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
 
         }
 
-        public static final int CAN_ID_RIGHT_EXTENSION = 7;
-        public static final int CAN_ID_LEFT_EXTENSION = 2;
+        public static final int CAN_ID_RIGHT = 7;
+        public static final int CAN_ID_LEFT = 2;
 
-        public static final Current LINEAR_CURRENT_LIMIT_SUPPLY = Amps.of(50);
+        public static final Current CURRENT_LIMIT = Amps.of(50);
 
-        public static final String INTAKE_LINEAR_CAN_BUS = "CANivore";
+        public static final String CAN_BUS = "canivore";
 
         public static final InvertedValue INTAKE_LINEAR_RIGHT_INVERTED = InvertedValue.Clockwise_Positive;
         public static final InvertedValue INTAKE_LINEAR_LEFT_INVERTED = InvertedValue.CounterClockwise_Positive;
@@ -95,8 +95,8 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
     private ElevatorSim linearSim;
 
     public IntakeLinear() {
-        leftExtension = new TalonFX(CAN_ID_LEFT_EXTENSION, INTAKE_LINEAR_CAN_BUS);
-        rightExtension = new TalonFX(CAN_ID_RIGHT_EXTENSION, INTAKE_LINEAR_CAN_BUS);
+        leftExtension = new TalonFX(CAN_ID_LEFT, CAN_BUS);
+        rightExtension = new TalonFX(CAN_ID_RIGHT, CAN_BUS);
         TalonFXConfiguration linearConfig = new TalonFXConfiguration();
         linearConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
         linearConfig.Slot0
@@ -113,7 +113,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
                 .withMotionMagicCruiseVelocity(MAX_VELOCITY)
                 .withMotionMagicAcceleration(MAX_ACCELERATION);
         if (RobotBase.isReal()) {
-            linearConfig.CurrentLimits.withSupplyCurrentLimit(LINEAR_CURRENT_LIMIT_SUPPLY);
+            linearConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT);
             linearConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
         }else {
             intakeLinearControl.withSlot(1);

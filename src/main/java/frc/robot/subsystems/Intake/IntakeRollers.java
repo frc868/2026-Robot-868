@@ -42,7 +42,7 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
         public static final Current CURRENT_LIMIT = Amps.of(40);
 
         // CAN bus name
-        public static final String CANBUS = "roboRIO";
+        public static final String CAN_BUS = "roboRIO";
 
         // Motor inversion so rollers spin in correct intake direction
         public static final InvertedValue INVERTED_RIGHT_ROLLER = InvertedValue.CounterClockwise_Positive;
@@ -91,8 +91,8 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
     public IntakeRollers() {
 
         // Initialize TalonFX motors on CANivore bus
-        rightMotor = new TalonFX(CAN_ID_RIGHT, CANBUS);
-        leftMotor = new TalonFX(CAN_ID_LEFT, CANBUS);
+        rightMotor = new TalonFX(CAN_ID_RIGHT, CAN_BUS);
+        leftMotor = new TalonFX(CAN_ID_LEFT, CAN_BUS);
 
         // Base TalonFX configuration for both motors
         TalonFXConfiguration rollerConfig = new TalonFXConfiguration();

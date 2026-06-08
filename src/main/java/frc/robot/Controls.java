@@ -8,8 +8,9 @@ import frc.robot.subsystems.hopper.HopperFloor;
 import frc.robot.subsystems.intake.IntakeLinear;
 import frc.robot.subsystems.intake.IntakeRollers;
 import frc.robot.subsystems.turret.Flywheel;
+import frc.robot.subsystems.turret.Rotation;
 public class Controls {
-    public static void configureControls(IntakeRollers intakeRollers, IntakeLinear intakeLinear, HopperFeeder hopperFeeder, HopperFloor hopperFloor, Flywheel flywheel, int port) {
+    public static void configureControls(IntakeRollers intakeRollers, IntakeLinear intakeLinear, HopperFeeder hopperFeeder, HopperFloor hopperFloor, Flywheel flywheel, Rotation rotation, int port) {
         CommandXboxController controller = new CommandXboxController(port);
         intakeLinear.setDefaultCommand(intakeLinear.moveToCurrentGoalCommand());
         controller.rightBumper().whileTrue(intakeRollers.runRollersCommand());

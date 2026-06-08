@@ -28,16 +28,16 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
         public static final int CAN_ID_FLOOR = 1;
 
         // Supply current limit applied on real robot
-        public static final Current CURRENT_LIMIT_FLOOR = Amps.of(40);
+        public static final Current CURRENT_LIMIT = Amps.of(40);
 
         // CAN bus name
-        public static final String FLOOR_CANBUS = "canivore";
+        public static final String CAN_BUS = "canivore";
 
         // Motor inversion
         public static final InvertedValue FLOOR_RIGHT_INVERTED = InvertedValue.CounterClockwise_Positive;
 
         // Gear ratio between sensor and Floor mechanism
-        public static final double FLOOR_SENSOR_TO_MECHANISM_RATIO = 12.0/7.0;
+        public static final double GEAR_RATIO = 12.0/7.0;
 
         // PID + feedforward gains for velocity control
         public static final double FLOOR_kP = 0.0;
@@ -72,7 +72,7 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
     // Creates and configures the Floor subsystem
     public HopperFloor() {
         // Initialize Floor motor
-        FloorMotor = new TalonFX(Constants.CAN_ID_FLOOR,FLOOR_CANBUS);
+        FloorMotor = new TalonFX(Constants.CAN_ID_FLOOR, Constants.CAN_BUS);
 
         // Configure motor
         TalonFXConfiguration FloorConfig = new TalonFXConfiguration();
@@ -82,7 +82,7 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
 
         // Only apply current limits on real hardware to prevent simulation issues
         if (RobotBase.isReal()) {
-            FloorConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT_FLOOR);
+            FloorConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT);
             FloorConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
         } else {
             FloorControl.withSlot(1);
@@ -99,7 +99,7 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
                 .withKP(FLOOR_SIM_kP);
 
         // Configure gear ratio
-        FloorConfig.Feedback.withSensorToMechanismRatio(FLOOR_SENSOR_TO_MECHANISM_RATIO);
+        FloorConfig.Feedback.withSensorToMechanismRatio(GEAR_RATIO);
 
         // Apply configuration to motor with inversion for correct intake direction when
         // positive voltage is applied
@@ -113,7 +113,7 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
         // accurate simulation behavior
         FloorSim = new FlywheelSim(
                 LinearSystemId.createFlywheelSystem(FLOOR_MOTOR,
-                        FLOOR_MOI.in(KilogramSquareMeters), FLOOR_SENSOR_TO_MECHANISM_RATIO),
+                        FLOOR_MOI.in(KilogramSquareMeters), GEAR_RATIO),
                         FLOOR_MOTOR, 0.2);
     }
 
@@ -145,10 +145,10 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
         // Apply motor voltage to simulation model
         FloorSim.setInput(FloorMotor.getSimState().getMotorVoltage());
         FloorSim.update(0.02);
-        double angularVelocity = FloorSim.getAngularVelocity().times(FLOOR_SENSOR_TO_MECHANISM_RATIO)
+        double angularVelocity = FloorSim.getAngularVelocity().times(GEAR_RATIO)
                 .in(RotationsPerSecond);
         double angularAcceleration = FloorSim.getAngularAcceleration()
-                .times(FLOOR_SENSOR_TO_MECHANISM_RATIO).in(RotationsPerSecondPerSecond);
+                .times(GEAR_RATIO).in(RotationsPerSecondPerSecond);
         // Update simulated sensor velocity
         FloorMotor.getSimState().setRotorVelocity(angularVelocity);
         // Update simulated acceleration
