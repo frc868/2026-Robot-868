@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.techhounds.houndutil.houndlib.subsystems.BasePivot;
 import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.LoggedObject;
 
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.measure.*;
@@ -22,13 +23,14 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.Turret.Rotation.Constants.POSITIONS;
 import static frc.robot.subsystems.Turret.Rotation.Constants.*;
 
+@LoggedObject
 public class Rotation extends SubsystemBase implements BasePivot<POSITIONS> {
     // Constants for rotation subsystem
     public static final class Constants {
         public enum POSITIONS {
-            MINIMUM(Degrees.of(150.0)),
-            MAXIMUM(Degrees.of(-180.0)),
-            STOWED(Degrees.of(-2.0));
+            MINIMUM(Degrees.of(-280.0)),
+            MAXIMUM(Degrees.of(230.0)),
+            STOWED(Degrees.of(0.0));
 
             public final Angle position;
 
@@ -58,11 +60,13 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITIONS> {
         public static final double KS = 0.0;
         public static final double KV = 0.0;
         public static final double KA = 0.0;
-        public static final double SIMKP = 40.0;
+        public static final double SIMKP = 1000.0;
+        public static final double SIMKD = 100.0;
+        public static final double SIMKA = 5.0;
 
         // Rotation max velo and accel
-        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(2);
-        public static final AngularAcceleration MAX_ACCELERATION = RotationsPerSecondPerSecond.of(4);
+        public static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(1.85);
+        public static final AngularAcceleration MAX_ACCELERATION = RotationsPerSecondPerSecond.of(8.0);
 
         // Rotation tolerance
         public static final Angle TOLERANCE = Degrees.of(3);
@@ -90,10 +94,10 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITIONS> {
 
     public Rotation() {
         rotationMotor = new TalonFX(ROTATION_ID, CANBUS);
-        rotationControl = new MotionMagicTorqueCurrentFOC(POSITIONS.MINIMUM.position.in(Radians));
+        rotationControl = new MotionMagicTorqueCurrentFOC(POSITIONS.MINIMUM.position);
 
         TalonFXConfiguration rotationConfig = new TalonFXConfiguration();
-        rotationConfig.MotorOutput.withNeutralMode(NeutralModeValue.Coast);
+        rotationConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
         rotationConfig.Slot0
                 .withKP(KP)
@@ -101,7 +105,10 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITIONS> {
                 .withKS(KS)
                 .withKV(KV)
                 .withKA(KA);
-        rotationConfig.Slot1.withKP(SIMKP);
+        rotationConfig.Slot1
+                .withKP(SIMKP)
+                .withKD(SIMKD)
+                .withKA(SIMKA);
         rotationConfig.MotionMagic
                 .withMotionMagicCruiseVelocity(MAX_VELOCITY.in(RotationsPerSecond))
                 .withMotionMagicAcceleration(MAX_ACCELERATION.in(RotationsPerSecondPerSecond));
@@ -200,8 +207,8 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITIONS> {
      public void simulationPeriodic() {
         rotationSim.setInput(rotationMotor.getSimState().getMotorVoltage());
         rotationSim.update(0.02);
-        rotationMotor.getSimState().setRawRotorPosition(rotationSim.getAngleRads()*SENSOR_TO_MECHANISM_RATIO);
-        rotationMotor.getSimState().setRotorVelocity(rotationSim.getVelocityRadPerSec()*SENSOR_TO_MECHANISM_RATIO);
+        rotationMotor.getSimState().setRawRotorPosition(rotationSim.getAngleRads()/(Math.PI*2)*SENSOR_TO_MECHANISM_RATIO);
+        rotationMotor.getSimState().setRotorVelocity(rotationSim.getVelocityRadPerSec()/(Math.PI*2)*SENSOR_TO_MECHANISM_RATIO);
      }
 
 }
