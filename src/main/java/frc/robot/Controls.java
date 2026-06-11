@@ -9,9 +9,10 @@ import frc.robot.subsystems.Hopper.Hopper;
 import frc.robot.subsystems.Intake.IntakeLinear;
 import frc.robot.subsystems.Intake.IntakeRollers;
 import frc.robot.subsystems.Turret.Flywheel;
+import frc.robot.subsystems.Turret.Rotation;
 
 public class Controls {
-    public static void configureControls(IntakeRollers intakeRollers, IntakeLinear intakeLinear, Feeder feeder, Hopper hopper, Flywheel flywheel, int port){
+    public static void configureControls(IntakeRollers intakeRollers, IntakeLinear intakeLinear, Feeder feeder, Hopper hopper, Flywheel flywheel, Rotation rotation, int port){
 
         CommandXboxController controller = new CommandXboxController(port);
         intakeLinear.setDefaultCommand(intakeLinear.moveToCurrentGoalCommand());
@@ -25,6 +26,8 @@ public class Controls {
         controller.rightBumper().onTrue(intakeLinear.moveToPositionCommand(() ->IntakeLinear.Constants.POSITIONS.STOWED));
         controller.leftBumper().onTrue(flywheel.spinAtVelocityCommand(()->Flywheel.Constants.IDLE_VELOCITY));
         controller.rightBumper().onTrue(flywheel.spinAtVelocityCommand(()->RotationsPerSecond.of(15)));
+        controller.leftBumper().onTrue(rotation.moveToPositionCommand(() -> Rotation.Constants.POSITIONS.MINIMUM));
+        controller.rightBumper().onTrue(rotation.moveToPositionCommand(() -> Rotation.Constants.POSITIONS.MAXIMUM));
 
     }
 }

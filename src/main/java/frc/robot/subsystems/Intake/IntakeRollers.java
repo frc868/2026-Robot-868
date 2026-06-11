@@ -94,7 +94,7 @@ public class IntakeRollers extends SubsystemBase implements BaseIntake {
             intakeControl.withSlot(1);
         }
 
-        intakeConfig.Slot1.kP = SIMKP;
+        intakeConfig.Slot1.withKP(SIMKP);
         intakeConfig.Slot0
                 .withKP(KP)
                 .withKS(KS)

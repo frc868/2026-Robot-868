@@ -24,6 +24,7 @@ import frc.robot.subsystems.Hopper.Hopper;
 import frc.robot.subsystems.Intake.IntakeLinear;
 import frc.robot.subsystems.Intake.IntakeRollers;
 import frc.robot.subsystems.Turret.Flywheel;
+import frc.robot.subsystems.Turret.Rotation;
 
 public class RobotContainer {
   @Log(groups = "subsystems")
@@ -36,6 +37,9 @@ public class RobotContainer {
   Hopper hopper = new Hopper();
   @Log(groups = "subsystems")
   Flywheel flywheel = new Flywheel();
+  @Log(groups = "subsystems")
+  Rotation rotation = new Rotation();
+
   public RobotContainer() {
     LoggingManager.getInstance().registerObject(this);
     LoggingManager.getInstance().addGroup(new LogGroup("roboRIO", LogProfiles.logRobotController()));
@@ -54,9 +58,9 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-      Controls.configureControls(intakeRollers, intakeLinear, feeder, hopper, flywheel, 0);
+      Controls.configureControls(intakeRollers, intakeLinear, feeder, hopper, flywheel, rotation,0);
   }
-
+  
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
   }
