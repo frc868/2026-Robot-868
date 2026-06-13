@@ -27,7 +27,7 @@ import frc.robot.subsystems.turret.Rotation.Constants.POSITION;
 // Subsystem for controlling turret rotation
 @LoggedObject
 public class Rotation extends SubsystemBase implements BasePivot<POSITION> {
-    
+
     // Subsystem hardware and tuning constants
     public static final class Constants {
         // Target encoder positions
@@ -56,7 +56,7 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITION> {
         public static final double ROTATION_kA = 0.0;
         public static final double ROTATION_kS = 0.0;
         public static final double ROTATION_kV = 0.0;
-        
+
         // Simulation PID constants
         public static final double ROTATION_SIM_kP = 0.0;
         public static final double ROTATION_SIM_kD = 0.0;
@@ -90,11 +90,11 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITION> {
     public Rotation() {
         rotationMotor = new TalonFX(CAN_ID, CAN_BUS);
         rotationControl = new MotionMagicTorqueCurrentFOC(POSITION.MINIMUM.value);
-        
+
         TalonFXConfiguration rotationConfig = new TalonFXConfiguration();
         rotationConfig.MotorOutput.withNeutralMode(NeutralModeValue.Brake);
 
-        // Separate real robot current limits from simulation profile setup
+        // Separate real robot current limits from simulation setup
         if (RobotBase.isReal()) {
             rotationConfig.CurrentLimits.withSupplyCurrentLimit(CURRENT_LIMIT);
             rotationConfig.CurrentLimits.withSupplyCurrentLimitEnable(true);
@@ -110,7 +110,7 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITION> {
                 .withKA(ROTATION_kA)
                 .withKS(ROTATION_kS)
                 .withKV(ROTATION_kV);
-                
+
         // Apply simulation slot gains
         rotationConfig.Slot1
                 .withKP(ROTATION_SIM_kP)
@@ -223,7 +223,7 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITION> {
     public void simulationPeriodic() {
         rotationSim.setInput(rotationMotor.getSimState().getMotorVoltage());
         rotationSim.update(0.02);
-        
+
         rotationMotor.getSimState().setRawRotorPosition(rotationSim.getAngleRads() / (Math.PI * 2) * GEAR_RATIO);
         rotationMotor.getSimState().setRotorVelocity(rotationSim.getVelocityRadPerSec() / (Math.PI * 2) * GEAR_RATIO);
     }

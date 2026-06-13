@@ -22,6 +22,7 @@ import frc.robot.subsystems.hopper.HopperFeeder;
 import frc.robot.subsystems.hopper.HopperFloor;
 import frc.robot.subsystems.intake.IntakeLinear;
 import frc.robot.subsystems.intake.IntakeRollers;
+import frc.robot.subsystems.turret.AngleAdjust;
 import frc.robot.subsystems.turret.Flywheel;
 import frc.robot.subsystems.turret.Rotation;
 
@@ -46,7 +47,9 @@ public class RobotContainer {
 
        @Log(groups = "subsystems")
       Rotation rotation = new Rotation();
-      
+
+      @Log(groups = "subsystems")
+      AngleAdjust angleAdjust = new AngleAdjust();
 
 
   public RobotContainer() {
@@ -69,7 +72,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Controls.configureControls(intakeRollers, intakeLinear, hopperFeeder,hopperFloor,flywheel, rotation, 0);
+    Controls.configureControls(intakeRollers, intakeLinear, hopperFeeder,hopperFloor,flywheel, rotation, angleAdjust, 0);
   }
 
   public Command getAutonomousCommand() {

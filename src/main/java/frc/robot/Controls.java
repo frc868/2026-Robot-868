@@ -1,16 +1,19 @@
 package frc.robot;
 
 import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Degrees;
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.hopper.HopperFeeder;
 import frc.robot.subsystems.hopper.HopperFloor;
 import frc.robot.subsystems.intake.IntakeLinear;
 import frc.robot.subsystems.intake.IntakeRollers;
+import frc.robot.subsystems.turret.AngleAdjust;
 import frc.robot.subsystems.turret.Flywheel;
 import frc.robot.subsystems.turret.Rotation;
+
 public class Controls {
-    public static void configureControls(IntakeRollers intakeRollers, IntakeLinear intakeLinear, HopperFeeder hopperFeeder, HopperFloor hopperFloor, Flywheel flywheel, Rotation rotation, int port) {
+    public static void configureControls(IntakeRollers intakeRollers, IntakeLinear intakeLinear, HopperFeeder hopperFeeder, HopperFloor hopperFloor, Flywheel flywheel, Rotation rotation, AngleAdjust angleAdjust, int port) {
         CommandXboxController controller = new CommandXboxController(port);
         intakeLinear.setDefaultCommand(intakeLinear.moveToCurrentGoalCommand());
         controller.rightBumper().whileTrue(intakeRollers.runRollersCommand());
@@ -23,5 +26,9 @@ public class Controls {
         controller.leftBumper().whileTrue(hopperFloor.reverseRollersCommand());
         controller.rightBumper().whileTrue(flywheel.spinAtVelocityCommand(()->RotationsPerSecond.of(15)));
         controller.leftBumper().whileTrue(flywheel.spinAtVelocityCommand(()->Flywheel.Constants.IDLE_VELOCITY));
+        controller.rightBumper().whileTrue(rotation.moveToArbitraryPositionCommand(() -> Degrees.of(-90)));
+        controller.leftBumper().whileTrue(rotation.moveToArbitraryPositionCommand(() -> Degrees.of(90)));
+        controller.rightBumper().whileTrue(angleAdjust.moveToArbitraryPositionCommand(() -> Degrees.of(40)));
+        controller.leftBumper().whileTrue(angleAdjust.moveToArbitraryPositionCommand(() -> Degrees.of(20)));
     }
 }
