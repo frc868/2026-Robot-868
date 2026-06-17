@@ -127,11 +127,6 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITIONS> {
         rotationMotor.setPosition(POSITIONS.STOWED.position);
     }
 
-    @Log
-    @Override
-    public Angle getPosition() {
-        return rotationMotor.getPosition().getValue();
-    }
 
     @Log
     public boolean atGoal() {
@@ -147,7 +142,12 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITIONS> {
     public void setVoltage(Voltage voltage) {
         rotationMotor.setControl(new VoltageOut(voltage));
     }
-
+    
+    @Log
+    @Override
+    public Angle getPosition() {
+        return rotationMotor.getPosition().getValue();
+    }
     @Override
     public Command moveToCurrentGoalCommand() {
         return run(() -> {

@@ -10,6 +10,7 @@ import com.ctre.phoenix6.SignalLogger;
 import com.techhounds.houndutil.houndlog.LogProfiles;
 import com.techhounds.houndutil.houndlog.LoggingManager;
 import com.techhounds.houndutil.houndlog.annotations.Log;
+import com.techhounds.houndutil.houndlog.annotations.SendableLog;
 import com.techhounds.houndutil.houndlog.loggers.BooleanLogItem;
 import com.techhounds.houndutil.houndlog.loggers.LogGroup;
 
@@ -18,7 +19,10 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.subsystems.Drivetrain;
+import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.Hopper.Feeder;
 import frc.robot.subsystems.Hopper.Hopper;
 import frc.robot.subsystems.Intake.IntakeLinear;
@@ -28,6 +32,10 @@ import frc.robot.subsystems.Turret.Flywheel;
 import frc.robot.subsystems.Turret.Rotation;
 
 public class RobotContainer {
+  @SendableLog
+  CommandScheduler commandScheduler = CommandScheduler.getInstance();
+  @Log(groups = "subsystems")
+  Drivetrain drivetrain = new Drivetrain();
   @Log(groups = "subsystems")
   IntakeRollers intakeRollers = new IntakeRollers();
   @Log(groups = "subsystems")
@@ -42,6 +50,8 @@ public class RobotContainer {
   Rotation rotation = new Rotation();
   @Log(groups = "subsystems")
   AngleAdjust angleAdjust = new AngleAdjust();
+  @Log(groups = "subsystems")
+  Superstructure superstructure = new Superstructure(drivetrain, intakeLinear, intakeRollers, feeder, hopper, flywheel, rotation, angleAdjust);
 
   public RobotContainer() {
     LoggingManager.getInstance().registerObject(this);
@@ -61,7 +71,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-      Controls.configureControls(intakeRollers, intakeLinear, feeder, hopper, flywheel, rotation, angleAdjust, 0);
+      Controls.configureControls(superstructure, drivetrain, intakeRollers, intakeLinear, feeder, hopper, flywheel, rotation, angleAdjust, 0);
   }
   
   public Command getAutonomousCommand() {

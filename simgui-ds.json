@@ -7,14 +7,8 @@
   "keyboardJoysticks": [
     {
       "axisConfig": [
-        {
-          "decKey": 65,
-          "incKey": 68
-        },
-        {
-          "decKey": 87,
-          "incKey": 83
-        },
+        {},
+        {},
         {
           "decKey": 69,
           "decayRate": 0.0,
@@ -25,10 +19,10 @@
       "axisCount": 3,
       "buttonCount": 9,
       "buttonKeys": [
-        90,
-        88,
-        67,
-        86,
+        87,
+        83,
+        65,
+        68,
         66,
         78,
         77,
