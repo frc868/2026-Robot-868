@@ -1,0 +1,182 @@
+{
+    "name": "Dizzy",
+    "disableSimplification": true,
+    "rotations": [
+        {
+            "axis": "x",
+            "degrees": 90
+        },
+        {
+            "axis": "y",
+            "degrees": 0
+        },
+        {
+            "axis": "z",
+            "degrees": 0
+        }
+    ],
+    "position": [
+        0,
+        0,
+        0
+    ],
+    "cameras": [
+        {
+            "name": "backLeftBack",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -20
+                },
+                {
+                    "axis": "z",
+                    "degrees": -145
+                }
+            ],
+            "position": [
+                -0.29,
+                0.32,
+                0.39
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 92
+        },
+        {
+            "name": "backLeftLeft",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -20
+                },
+                {
+                    "axis": "z",
+                    "degrees": 45
+                }
+            ],
+            "position": [
+                -0.019,
+                0.33,
+                0.37
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 92
+        },
+        {
+            "name": "backRightBack",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -20
+                },
+                {
+                    "axis": "z",
+                    "degrees": 145
+                }
+            ],
+            "position": [
+                -0.16,
+                -0.23,
+                0.39
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 92
+        },
+        {
+            "name": "backRightRight",
+            "rotations": [
+                {
+                    "axis": "y",
+                    "degrees": -20
+                },
+                {
+                    "axis": "z",
+                    "degrees": -45
+                }
+            ],
+            "position": [
+                -0.13,
+                -0.33,
+                0.39
+            ],
+            "resolution": [
+                1600,
+                1304
+            ],
+            "fov": 92
+        }
+    ],
+    "components": [
+        {
+            "zeroedRotations": [
+                {
+                    "axis": "x",
+                    "degrees": 90
+                },
+                {
+                    "axis": "y",
+                    "degrees": 0
+                },
+                {
+                    "axis": "z",
+                    "degrees": 180
+                }
+            ],
+            "zeroedPosition": [
+                0,
+                0,
+                0
+            ]
+        },
+        {
+            "zeroedRotations": [
+                {
+                    "axis": "x",
+                    "degrees": 0
+                },
+                {
+                    "axis": "y",
+                    "degrees": 0
+                },
+                {
+                    "axis": "z",
+                    "degrees": 0
+                }
+            ],
+            "zeroedPosition": [
+                0,
+                0,
+                0
+            ]
+        },
+        {
+            "zeroedRotations": [
+                {
+                    "axis": "x",
+                    "degrees": 90
+                },
+                {
+                    "axis": "y",
+                    "degrees": 0
+                },
+                {
+                    "axis": "z",
+                    "degrees": 180
+                }
+            ],
+            "zeroedPosition": [
+                0,
+                0,
+                0
+            ]
+        }
+    ]
+}
