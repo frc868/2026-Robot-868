@@ -1,7 +1,7 @@
-package frc.robot.subsystems.hopper;
+package frc.robot.subsystems.Hopper;
 
 import static edu.wpi.first.units.Units.*;
-import static frc.robot.subsystems.hopper.HopperFloor.Constants.*;
+import static frc.robot.subsystems.Hopper.HopperFloor.Constants.*;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
@@ -63,7 +63,7 @@ public class HopperFloor extends SubsystemBase implements BaseIntake {
     private TalonFX FloorMotor;
 
     // Velocity-based FOC control request
-    private VelocityTorqueCurrentFOC FloorControl;
+    private VelocityTorqueCurrentFOC FloorControl = new VelocityTorqueCurrentFOC(RadiansPerSecond.zero());
 
     // Flywheel simulation used during robot simulation
     private AngularVelocity goalVelocity = RotationsPerSecond.zero();

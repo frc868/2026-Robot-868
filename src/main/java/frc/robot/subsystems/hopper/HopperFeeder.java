@@ -1,7 +1,7 @@
-package frc.robot.subsystems.hopper;
+package frc.robot.subsystems.Hopper;
 
 import static edu.wpi.first.units.Units.*;
-import static frc.robot.subsystems.hopper.HopperFeeder.Constants.*;
+import static frc.robot.subsystems.Hopper.HopperFeeder.Constants.*;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
@@ -65,7 +65,7 @@ public class HopperFeeder extends SubsystemBase implements BaseIntake {
     private TalonFX feederMotor;
 
     // Velocity-based FOC control request
-    private VelocityTorqueCurrentFOC feederControl;
+    private VelocityTorqueCurrentFOC feederControl = new VelocityTorqueCurrentFOC(RadiansPerSecond.zero());
 
     // Flywheel simulation used during robot simulation
     private AngularVelocity goalVelocity = RotationsPerSecond.zero();

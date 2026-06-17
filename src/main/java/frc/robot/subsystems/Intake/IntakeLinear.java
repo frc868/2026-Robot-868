@@ -1,7 +1,7 @@
-package frc.robot.subsystems.intake;
+package frc.robot.subsystems.Intake;
 
 import static edu.wpi.first.units.Units.*;
-import static frc.robot.subsystems.intake.IntakeLinear.Constants.*;
+import static frc.robot.subsystems.Intake.IntakeLinear.Constants.*;
 
 import java.util.function.Supplier;
 
@@ -27,7 +27,7 @@ import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.intake.IntakeLinear.Constants.POSITIONS;
+import frc.robot.subsystems.Intake.IntakeLinear.Constants.POSITIONS;
 
 public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<POSITIONS> {
     public static final class Constants {
@@ -84,7 +84,7 @@ public class IntakeLinear extends SubsystemBase implements BaseLinearMechanism<P
     @Log
     private TalonFX leftExtension;
 
-    private MotionMagicTorqueCurrentFOC intakeLinearControl;
+    private MotionMagicTorqueCurrentFOC intakeLinearControl = new MotionMagicTorqueCurrentFOC(Radians.zero());
 
     @Log
     private Distance goalPosition = Inches.zero();

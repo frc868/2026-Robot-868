@@ -21,13 +21,13 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Superstructure;
-import frc.robot.subsystems.hopper.HopperFeeder;
-import frc.robot.subsystems.hopper.HopperFloor;
-import frc.robot.subsystems.intake.IntakeLinear;
-import frc.robot.subsystems.intake.IntakeRollers;
-import frc.robot.subsystems.turret.AngleAdjust;
-import frc.robot.subsystems.turret.Flywheel;
-import frc.robot.subsystems.turret.Rotation;
+import frc.robot.subsystems.Hopper.HopperFeeder;
+import frc.robot.subsystems.Hopper.HopperFloor;
+import frc.robot.subsystems.Intake.IntakeLinear;
+import frc.robot.subsystems.Intake.IntakeRollers;
+import frc.robot.subsystems.Turret.AngleAdjust;
+import frc.robot.subsystems.Turret.Flywheel;
+import frc.robot.subsystems.Turret.Rotation;
 
 public class RobotContainer {
       @SendableLog

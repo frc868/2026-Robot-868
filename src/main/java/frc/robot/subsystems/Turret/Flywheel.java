@@ -1,7 +1,7 @@
-package frc.robot.subsystems.turret;
+package frc.robot.subsystems.Turret;
 
 import static edu.wpi.first.units.Units.*;
-import static frc.robot.subsystems.turret.Flywheel.Constants.*;
+import static frc.robot.subsystems.Turret.Flywheel.Constants.*;
 
 import java.util.function.Supplier;
 
@@ -59,7 +59,7 @@ public class Flywheel extends SubsystemBase implements BaseFlywheel {
     private TalonFX rightMotor;
     @Log
     private TalonFX leftMotor;
-    private VelocityTorqueCurrentFOC flywheelControl;
+    private VelocityTorqueCurrentFOC flywheelControl = new VelocityTorqueCurrentFOC(RotationsPerSecond.zero());
 
     // Simulation tool for physics modeling
     private FlywheelSim flywheelSim = new FlywheelSim(

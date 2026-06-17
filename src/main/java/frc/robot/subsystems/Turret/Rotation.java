@@ -1,7 +1,7 @@
-package frc.robot.subsystems.turret;
+package frc.robot.subsystems.Turret;
 
 import static edu.wpi.first.units.Units.*;
-import static frc.robot.subsystems.turret.Rotation.Constants.*;
+import static frc.robot.subsystems.Turret.Rotation.Constants.*;
 
 import java.util.function.Supplier;
 
@@ -21,8 +21,8 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import frc.robot.subsystems.Turret.Rotation.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.turret.Rotation.Constants.POSITION;
 
 // Subsystem for controlling turret rotation
 @LoggedObject
@@ -75,7 +75,7 @@ public class Rotation extends SubsystemBase implements BasePivot<POSITION> {
 
     @Log
     private TalonFX rotationMotor;
-    private MotionMagicTorqueCurrentFOC rotationControl;
+    private MotionMagicTorqueCurrentFOC rotationControl = new MotionMagicTorqueCurrentFOC(POSITION.STOWED.value);
 
     // Simulation tool for physics modeling
     private SingleJointedArmSim rotationSim = new SingleJointedArmSim(

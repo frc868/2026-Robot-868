@@ -1,7 +1,7 @@
-package frc.robot.subsystems.turret;
+package frc.robot.subsystems.Turret;
 
 import static edu.wpi.first.units.Units.*;
-import static frc.robot.subsystems.turret.AngleAdjust.Constants.*;
+import static frc.robot.subsystems.Turret.AngleAdjust.Constants.*;
 
 import java.util.function.Supplier;
 
@@ -22,8 +22,8 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import frc.robot.subsystems.Turret.AngleAdjust.Constants.POSITION;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.turret.AngleAdjust.Constants.POSITION;
 
 // Subsystem for controlling turret pitch/hood angle adjust
 @LoggedObject
@@ -76,7 +76,7 @@ public class AngleAdjust extends SubsystemBase implements BasePivot<POSITION> {
 
     @Log
     private TalonFX adjustMotor;
-    private MotionMagicTorqueCurrentFOC adjustControl;
+    private MotionMagicTorqueCurrentFOC adjustControl = new MotionMagicTorqueCurrentFOC(POSITION.MINIMUM.value);
 
     // Simulation tool for physics modeling
     private SingleJointedArmSim adjustSim = new SingleJointedArmSim(
