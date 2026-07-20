@@ -11,12 +11,11 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.FieldConstants;
 
 /** A utility to calculate different places the robot should shoot to. */
 @LoggedObject
-public class ShotCalculator extends SubsystemBase {
+public class ShotCalculator {
     /** The unchanging variables of this utility. */
     public static final class Constants {
         /**

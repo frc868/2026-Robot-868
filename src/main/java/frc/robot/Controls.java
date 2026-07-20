@@ -25,8 +25,8 @@ public class Controls {
         CommandVirpilAlphaPrime joystick = new CommandVirpilAlphaPrime(port);
 
         // DRIVETRAIN
-        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY(), () -> -joystick.getX(),
-                () -> -joystick.getTwist()));
+        drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(() -> -joystick.getY() * .5, () -> -joystick.getX() * .5,
+                () -> -joystick.getTwist() * .5));x
 
         joystick.centerBottomHatUp().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.zero()));
         joystick.centerBottomHatDown().onTrue(drivetrain.controlledRotateCommand(() -> Degrees.of(180)));
@@ -37,21 +37,22 @@ public class Controls {
 
         // drive to alliance HP
         // joystick.centerTopHatRight().whileTrue(drivetrain.driveToPoseCommand(
-        //         () -> Utils.isRobotRedAlliance() ? INTAKE_FROM_RED_HP : INTAKE_FROM_BLUE_HP));
+        // () -> Utils.isRobotRedAlliance() ? INTAKE_FROM_RED_HP :
+        // INTAKE_FROM_BLUE_HP));
         // lock to alliance DS line
-        joystick.centerTopHatLeft().whileTrue(drivetrain.lockToLineCommand(
-                () -> Utils.isRobotRedAlliance() ? RED_DRIVER_STATION_LINE
-                        : BLUE_DRIVER_STATION_LINE,
-                () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
+        // joystick.centerTopHatLeft().whileTrue(drivetrain.lockToLineCommand(
+        //         () -> Utils.isRobotRedAlliance() ? RED_DRIVER_STATION_LINE
+        //                 : BLUE_DRIVER_STATION_LINE,
+        //         () -> Rotation2d.kZero, () -> -joystick.getY(), () -> -joystick.getX()));
 
-        joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
+        // joystick.bottomHatUp().onTrue(drivetrain.snapToNearestDiagonalCommand());
 
         // TURRET
-        turret.setDefaultCommand(
-                Commands.either(
-                        turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose()),
-                        Commands.idle(turret),
-                        new Trigger(DriverStation::isTeleopEnabled)));
+        // turret.setDefaultCommand(
+        //         Commands.either(
+        //                 turret.trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose()),
+        //                 Commands.idle(turret),
+        //                 new Trigger(DriverStation::isTeleopEnabled)));
 
         // INTAKE
         RobotModeTriggers.teleop().onTrue(
@@ -63,21 +64,19 @@ public class Controls {
         // MULTIPLE
         joystick.triggerSoftPress().or(joystick.triggerHardPress())
                 .whileTrue(superstructure.prepareAdaptiveShootOnTheMoveCommand());
-        joystick.triggerHardPress().whileTrue(superstructure.feedWhileReadyCommand());
-        joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
-                .whileTrue(superstructure.feedReverseCommand());
+        // joystick.triggerHardPress().whileTrue(superstructure.feedWhileReadyCommand());
+        // joystick.pinkieButton().onTrue(intake.moveToPositionCommand(() -> Intake.Constants.LINEAR.POSITION.EXTENDED))
+        //         .whileTrue(superstructure.feedReverseCommand());
 
-        joystick.dialHardPress().or(joystick.dialSoftPress()).whileTrue(
-                superstructure.feedCommand().alongWith(superstructure.prepareAdaptiveShootOnTheMoveCommand()));
+        // joystick.dialHardPress().or(joystick.dialSoftPress()).whileTrue(
+        //         superstructure.feedCommand().alongWith(superstructure.prepareAdaptiveShootOnTheMoveCommand()));
 
         // joystick.triggerSoftPress().or(joystick.triggerHardPress())
-        // .whileTrue(shooter.spinAtVelocityCommand(() ->
-        // RPM.of(Shooter.shooterTestingVelocityRPM.get()))
-        // .alongWith(shooterHood.moveToArbitraryPositionCommand(
-        // () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get())))
-        // .alongWith(turret
-        // .trackTargetOnTheMoveCommand(() ->
-        // shotCalculator.getEffectiveAdaptiveShootingPose())));
+        //         .whileTrue(shooter.spinAtVelocityCommand(() -> RPM.of(Shooter.shooterTestingVelocityRPM.get()))
+        //                 .alongWith(shooterHood.moveToArbitraryPositionCommand(
+        //                         () -> Degrees.of(ShooterHood.shooterHoodTestingAngleDegrees.get())))
+        //                 .alongWith(turret
+        //                         .trackTargetOnTheMoveCommand(() -> shotCalculator.getEffectiveAdaptiveShootingPose())));
     }
 
     /**
@@ -112,16 +111,15 @@ public class Controls {
                 .alongWith(turret.resetPositionCommand().ignoringDisable(true))
                 .alongWith(shooterHood.resetPositionCommand().ignoringDisable(true))
                 .alongWith(drivetrain.resetGyroCommand().ignoringDisable(true)));
-        
+
         controller.x().whileTrue(turret.moveToArbitraryPositionCommand(() -> Degrees.of(-90.0)));
 
         // controller.back()
-        //         .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
-        //                 // .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
-        //                 .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
+        // .whileTrue(turret.coastMotorsCommand().ignoringDisable(true)
+        // // .alongWith(intake.coastMotorsCommand().ignoringDisable(true))
+        // .alongWith(shooterHood.coastMotorsCommand().ignoringDisable(true)));
 
         controller.y().whileTrue(superstructure.moveAllToZeroCommand());
-
 
         // controller.start().onTrue(Commands.runOnce(SignalLogger::start));
         // controller.back().onTrue(Commands.runOnce(SignalLogger::stop));

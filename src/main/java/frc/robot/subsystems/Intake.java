@@ -170,7 +170,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
             RotationsPerSecond
                     .of(LINEAR.MAX_VELOCITY.in(MetersPerSecond) / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)),
             RotationsPerSecondPerSecond.of(LINEAR.MAX_ACCELERATION.in(MetersPerSecondPerSecond)
-                    / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters)))
+                    / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))))
             .withEnableFOC(true).withUseTimesync(true);
     /** The controller to set a linear voltage. */
     @Log
@@ -179,7 +179,7 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
     private final NeutralOut stopRequest = new NeutralOut();
     /** The controller to set a roller voltage. */
     @Log
-    private final VoltageOut rollerVoltageRequest = new VoltageOut(0.0);
+    private final VoltageOut rollerVoltageRequest = new VoltageOut(0.0).withEnableFOC(true);
 
     /** A signal containing the angle of the intake pinions. */
     private final StatusSignal<Angle> positionLinearSignal;
@@ -300,8 +300,8 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
         isAtGoal = new Trigger(() -> atGoal());
 
-        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()))
-                .whileTrue(runRollersCommand());
+        new Trigger(DriverStation::isEnabled).onTrue(Commands.runOnce(() -> goalPosition = getPosition()));
+                // .whileTrue(runRollersCommand());
         isAtGoal.whileFalse(moveToCurrentGoalCommand());
 
         RobotModeTriggers.autonomous().onTrue(setRollerCurrentCommand(ROLLER.CURRENT_LIMIT_AUTO));
@@ -359,19 +359,21 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
 
     @Override
     public Command moveToCurrentGoalCommand() {
-        return run(() -> {
-            if (initialized) {
-                leftLinearMotor.setControl(positionRequest.withPosition(Utils
-                        .applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
-                        / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
-                rightLinearMotor.setControl(positionRequest.withPosition(Utils
-                        .applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
-                        / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
-            } else {
-                leftLinearMotor.setControl(stopRequest);
-                rightLinearMotor.setControl(stopRequest);
-            }
-        }).withName("intake.moveToCurrentGoal");
+        // return run(() -> {
+        //     if (initialized) {
+        //         leftLinearMotor.setControl(positionRequest.withPosition(Utils
+        //                 .applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
+        //                 / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
+        //         rightLinearMotor.setControl(positionRequest.withPosition(Utils
+        //                 .applySoftStops(goalPosition, LINEAR.POSITION.MIN.value, LINEAR.POSITION.MAX.value).in(Meters)
+        //                 / LINEAR.PINION_PITCH_CIRCUMFERENCE.in(Meters) / Math.cos(LINEAR.RACK_ANGLE.in(Radians))));
+        //     } else {
+        //         leftLinearMotor.setControl(stopRequest);
+        //         rightLinearMotor.setControl(stopRequest);
+        //     }
+        // })
+        return Commands.idle()
+        .withName("intake.moveToCurrentGoal");
     }
 
     @Override
@@ -518,15 +520,16 @@ public class Intake extends SubsystemBase implements BaseIntake, BaseLinearMecha
         // () ->
         // leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_TELEOP_VOLTAGE)),
         // () -> leftRollerMotor.stopMotor()).withName("intake.runRollers");
-        return new ContinuousConditionalCommand(
-                Commands.runEnd(
-                        () -> leftRollerMotor
-                                .setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_TELEOP_VOLTAGE)),
-                        () -> leftRollerMotor.stopMotor()),
-                Commands.runEnd(
-                        () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_AUTO_VOLTAGE)),
-                        () -> leftRollerMotor.stopMotor()),
-                DriverStation::isTeleop);
+        // return new ContinuousConditionalCommand(
+        //         Commands.runEnd(
+        //                 () -> leftRollerMotor
+        //                         .setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_TELEOP_VOLTAGE)),
+        //                 () -> leftRollerMotor.stopMotor()),
+        //         Commands.runEnd(
+        //                 () -> leftRollerMotor.setControl(rollerVoltageRequest.withOutput(ROLLER.FORWARD_AUTO_VOLTAGE)),
+        //                 () -> leftRollerMotor.stopMotor()),
+        //         DriverStation::isTeleop);
+        return Commands.none();
     }
 
     @Override

@@ -252,8 +252,8 @@ public class Shooter extends SubsystemBase implements BaseFlywheel {
         // update the sim
         sim.update(HoundConstants.LOOP_TIME.in(Seconds));
 
-        leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
-        rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().div(GEAR_RATIO));
+        leftMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().times(GEAR_RATIO));
+        rightMotor.getSimState().setRotorVelocity(sim.getAngularVelocity().times(GEAR_RATIO));
 
         leftMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));
         rightMotor.getSimState().setRotorAcceleration(sim.getAngularAcceleration().div(GEAR_RATIO));

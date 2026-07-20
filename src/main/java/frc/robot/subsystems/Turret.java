@@ -193,7 +193,7 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
         sysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(Volts.of(0.4).per(Second), Volts.of(2), Seconds.of(3),
-                        (state) -> SignalLogger.writeString("state", state.toString())),
+                        null),
                 new SysIdRoutine.Mechanism(
                         (Voltage volts) -> setVoltage(volts),
                         log -> {

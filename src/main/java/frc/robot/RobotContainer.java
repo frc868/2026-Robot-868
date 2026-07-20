@@ -98,7 +98,7 @@ public class RobotContainer {
     private void configureBindings() {
         Controls.configureControls(drivetrain, feeder, intake, shooter, shooterHood, hopper, superstructure,
                 turret, shotCalculator, VIRPIL_DRIVER_PORT);
-        // Controls.configureManualControls(climber, drivetrain, feeder, intake,
+        // Controls.configureManualControls(drivetrain, feeder, intake,
         // shooter, shooterHood, hopper,
         // superstructure, turret, shotCalculator, XBOX_MANUAL_PORT);
         Controls.configureTestingControls(drivetrain, feeder, intake, shooter, shooterHood, hopper,
