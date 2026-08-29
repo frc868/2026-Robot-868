@@ -122,6 +122,9 @@ tasks.withType(JavaCompile) {
 //   gpr.key=<personal access token with read:packages scope>
 // (CI sets GITHUB_ACTOR / GITHUB_TOKEN instead.)
 repositories {
+    // Local dev first: a houndutil built with `./gradlew publishToMavenLocal`
+    // in the houndutil repo is resolved here, ahead of the GitHub Packages copy.
+    mavenLocal()
     maven {
         name = "GitHubPackages"
         url = uri("https://maven.pkg.github.com/frc868/houndutil")
