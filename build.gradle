@@ -60,7 +60,7 @@ def includeDesktopSupport = false
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
 // Also defines JUnit 5.
 dependencies {
-    implementation project(":houndutil")
+    implementation "com.techhounds:houndutil:2026.0.0"
 
     annotationProcessor wpi.java.deps.wpilibAnnotations()
     implementation wpi.java.deps.wpilib()
@@ -113,4 +113,24 @@ wpi.java.configureTestTasks(test)
 // Configure string concat to always inline compile
 tasks.withType(JavaCompile) {
     options.compilerArgs.add '-XDstringConcat=inline'
+}
+
+// Pull the shared houndutil library from the team's Maven registry.
+// GitHub requires auth even for public Maven packages, so put your token in
+// ~/.gradle/gradle.properties:
+//   gpr.user=<github username>
+//   gpr.key=<personal access token with read:packages scope>
+// (CI sets GITHUB_ACTOR / GITHUB_TOKEN instead.)
+repositories {
+    // Local dev first: a houndutil built with `./gradlew publishToMavenLocal`
+    // in the houndutil repo is resolved here, ahead of the GitHub Packages copy.
+    mavenLocal()
+    maven {
+        name = "GitHubPackages"
+        url = uri("https://maven.pkg.github.com/frc868/houndutil")
+        credentials {
+            username = project.findProperty("gpr.user") ?: System.getenv("GITHUB_ACTOR")
+            password = project.findProperty("gpr.key") ?: System.getenv("GITHUB_TOKEN")
+        }
+    }
 }

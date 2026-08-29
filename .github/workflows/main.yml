@@ -13,7 +13,11 @@ jobs:
     runs-on: ubuntu-latest
 
     # This grabs the WPILib docker container
-    container: wpilib/roborio-cross-ubuntu:2025-22.04
+    container: wpilib/roborio-cross-ubuntu:2026-22.04-py314
+
+    permissions:
+      contents: read
+      packages: read
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -22,9 +26,6 @@ jobs:
     
     - name: Update Git settings to set directory as safe
       run: git config --global --add safe.directory /__w/2026-Robot-868/2026-Robot-868
-    
-    - name: Check out the submodule
-      run: git submodule update --init
 
     # Grant execute permission for gradlew
     - name: Grant execute permission for gradlew
@@ -33,3 +34,6 @@ jobs:
     # Runs a single command using the runners shell
     - name: Compile and run tests on robot code
       run: ./gradlew build
+      env:
+        GITHUB_ACTOR: ${{ github.actor }}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
