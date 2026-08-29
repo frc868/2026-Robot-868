@@ -28,3 +28,12 @@ pluginManagement {
 
 Properties props = System.getProperties();
 props.setProperty("org.gradle.internal.native.headers.unresolved.dependencies.ignore", "true");
+
+// Local development: if a sibling houndutil checkout exists, build it as part
+// of this build. Gradle automatically substitutes the local project for the
+// `com.techhounds:houndutil` dependency, so edits to houndutil are picked up
+// without publishing (and no repository credentials are needed).
+def localHoundutil = new File(settingsDir, "../houndutil")
+if (localHoundutil.exists()) {
+    includeBuild(localHoundutil)
+}

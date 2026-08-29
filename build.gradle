@@ -60,7 +60,7 @@ def includeDesktopSupport = false
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
 // Also defines JUnit 5.
 dependencies {
-    implementation(group: "com.techhounds", name: "houndutil", version: "2026.0.0", classifier: "lib")
+    implementation "com.techhounds:houndutil:2026.0.0"
 
     annotationProcessor wpi.java.deps.wpilibAnnotations()
     implementation wpi.java.deps.wpilib()
