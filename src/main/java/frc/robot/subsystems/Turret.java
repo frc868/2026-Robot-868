@@ -48,8 +48,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         public static enum POSITION {
             ZERO(Degrees.of(0.0)),
             STOW(Degrees.of(-45.0)),
-            MIN(Degrees.of(-280.0)),
-            MAX(Degrees.of(230.0));
+            MIN(Degrees.of(-200.0)),
+            MAX(Degrees.of(200.0));
 
             public final Angle value;
 
@@ -209,7 +209,8 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
         isAtGoal = new Trigger(() -> atGoal());
 
-        setDefaultCommand(moveToCurrentGoalCommand());
+        // setDefaultCommand(moveToCurrentGoalCommand());
+        setDefaultCommand(holdCurrentPositionCommand());
     }
 
     /** Update simulation specific stuff. */
@@ -252,9 +253,9 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
         return run(() -> {
             if (initialized) {
                 motor.setControl(positionRequest
-                        .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value))
-                        .withFeedForward(RadiansPerSecond.of(drivetrain.swerve.getChassisSpeeds().omegaRadiansPerSecond)
-                                .in(RotationsPerSecond) * kAngularVelocityCompensation));
+                        .withPosition(Utils.applySoftStops(goalPosition, POSITION.MIN.value, POSITION.MAX.value)));
+                        // .withFeedForward(RadiansPerSecond.of(drivetrain.swerve.getChassisSpeeds().omegaRadiansPerSecond)
+                        //         .in(RotationsPerSecond) * kAngularVelocityCompensation));
             } else {
                 motor.setControl(stopRequest);
             }
@@ -284,9 +285,9 @@ public class Turret extends SubsystemBase implements BasePivot<POSITION> {
 
     @Override
     public Command holdCurrentPositionCommand() {
-        return Commands.runOnce(() -> {
+        return Commands.run(() -> {
             goalPosition = getPosition();
-        }).andThen(moveToCurrentGoalCommand()).withName("turret.holdCurrentPosition");
+        }).alongWith(moveToCurrentGoalCommand()).withName("turret.holdCurrentPosition");
     }
 
     @Override
